@@ -1,0 +1,13 @@
+.news-placeholder {
+  min-height: 520px;
+}
+
+@media (max-width: 760px) {
+  .news-placeholder {
+    min-height: 1200px;
+  }
+}
+
+.alumni-placeholder {
+  min-height: 344px;
+}

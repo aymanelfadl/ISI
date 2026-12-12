@@ -1,0 +1,56 @@
+@reference '../../../../../theme.css';
+section {
+  @apply grid bg-mist overflow-clip;
+  grid-template-columns: 53.2% 1fr;
+  min-height: 378px;
+}
+.copy {
+  padding: 70px 32px 50px max(6.94vw, calc((100vw - 1240px) / 2));
+}
+h2 {
+  @apply text-fsac;
+  font-size: 2.875rem;
+}
+p {
+  margin: 36px 0 35px;
+  max-width: 470px;
+  font-size: 1.1875rem;
+  line-height: 30px;
+}
+.links {
+  @apply flex items-center gap-5 flex-wrap;
+}
+.contact {
+  @apply text-fsac px-0;
+}
+.photo {
+  @apply relative;
+}
+img {
+  @apply object-cover;
+}
+@media (max-width: 760px) {
+  section {
+    @apply grid-cols-1;
+  }
+  .photo {
+    grid-row: 1;
+    aspect-ratio: 390 / 194;
+  }
+  .copy {
+    padding: 36px 22px 24px;
+  }
+  h2 {
+    font-size: 1.875rem;
+  }
+  p {
+    margin: 23px 0 29px;
+    font-size: 1rem;
+    line-height: 25px;
+  }
+  .links {
+    @apply justify-between;
+    max-width: 330px;
+    gap: 10px;
+  }
+}

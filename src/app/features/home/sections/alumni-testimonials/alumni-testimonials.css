@@ -1,0 +1,148 @@
+@reference '../../../../../theme.css';
+
+section {
+  @apply bg-mist;
+}
+
+.content {
+  @apply mx-auto grid justify-between;
+  width: var(--page);
+  grid-template-columns: 38% 61%;
+  padding: 62px 0 58px;
+}
+
+.heading {
+  padding-top: 10px;
+}
+
+h2 {
+  @apply text-fsac;
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: 1.1;
+}
+
+h2 .icon,
+.mobile,
+.action {
+  @apply hidden;
+}
+
+.heading p {
+  @apply mt-6 ml-1 text-secondary;
+  font-size: 1.0625rem;
+  line-height: 23px;
+}
+
+.controls {
+  @apply flex gap-3 ml-1;
+  margin-top: 62px;
+}
+
+button {
+  @apply grid place-items-center rounded-full text-fsac;
+  width: 46px;
+  height: 46px;
+  border: 1.4px solid var(--color-fsac);
+  --size: 22px;
+}
+
+button:is(:hover, :focus-visible) {
+  @apply bg-fsac text-white;
+}
+
+.testimonials {
+  @apply grid;
+  max-width: 737px;
+  --reveal-delay: 140ms;
+}
+
+figure {
+  @apply m-0 flex flex-col justify-between;
+  grid-area: 1 / 1;
+  min-height: 224px;
+  gap: 24px;
+}
+
+figure[aria-hidden='true'] {
+  @apply opacity-0 pointer-events-none select-none;
+}
+
+blockquote {
+  @apply m-0 font-semibold;
+  font-size: 1.5rem;
+  line-height: 36px;
+  letter-spacing: -0.01em;
+}
+
+figcaption {
+  @apply text-secondary;
+  line-height: 22px;
+}
+
+strong {
+  @apply block mb-2.5 font-extrabold text-fsac;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  figure {
+    transition: opacity 260ms ease-out;
+  }
+}
+
+@media (max-width: 760px) {
+  .content {
+    @apply grid-cols-1;
+    padding: 37px 0 26px;
+    gap: 24px;
+  }
+
+  .heading {
+    @apply pt-0;
+  }
+
+  h2 {
+    @apply flex items-center font-sans not-italic;
+    gap: 11px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    --size: 24px;
+  }
+
+  h2 .icon {
+    @apply inline-block;
+  }
+
+  .heading p,
+  .controls,
+  .desktop,
+  figure[aria-hidden='true'] {
+    @apply hidden;
+  }
+
+  .mobile {
+    @apply inline;
+  }
+
+  figure {
+    min-height: 0;
+    gap: 19px;
+  }
+
+  blockquote {
+    font-size: 1.1875rem;
+    line-height: 28px;
+  }
+
+  figcaption {
+    font-size: 0.875rem;
+    line-height: 19px;
+  }
+
+  strong {
+    margin-bottom: 5px;
+  }
+
+  .action {
+    @apply inline-flex justify-self-start p-0 text-fsac;
+  }
+}

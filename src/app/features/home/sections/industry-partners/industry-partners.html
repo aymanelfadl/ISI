@@ -1,0 +1,14 @@
+<section aria-labelledby="partners-heading">
+  <h2 id="partners-heading" isiReveal>Partenaires industriels</h2>
+  <ul>
+    @for (partner of partners; track partner.id) {
+      <li isiReveal [style.--reveal-delay]="$index * 100 + 'ms'">
+        @if (partner.logo) {
+          <img [ngSrc]="partner.logo" [alt]="partner.name" fill />
+        } @else {
+          <span class="wordmark">{{ partner.name }}</span>
+        }
+      </li>
+    }
+  </ul>
+</section>

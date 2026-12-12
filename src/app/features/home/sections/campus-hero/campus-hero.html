@@ -1,0 +1,48 @@
+<section
+  class="hero"
+  aria-label="Découvrir le campus"
+  aria-roledescription="carrousel"
+  (keydown.arrowleft)="changeSlide(-1)"
+  (keydown.arrowright)="changeSlide(1)"
+>
+  @for (photo of photos; track photo.src; let i = $index) {
+    <img
+      class="scene"
+      [class.active]="activeSlide() === i"
+      fill
+      [ngSrc]="photo.src"
+      [alt]="photo.alt"
+      [attr.aria-hidden]="activeSlide() !== i"
+      [priority]="i === 0"
+    />
+  }
+  <div class="content">
+    <h1>{{ hero.title }}</h1>
+    <p class="degree">{{ hero.subtitle }}</p>
+    <p class="faculty">{{ hero.faculty }}<br />{{ hero.university }}</p>
+    <div class="actions">
+      <a class="action" href="#parcours">{{ hero.cta_primary }} <isi-icon name="arrow-right" /></a>
+      <a class="action" routerLink="/admission"
+        >{{ hero.cta_secondary }} <isi-icon name="arrow-right"
+      /></a>
+    </div>
+    <div class="gallery">
+      <div class="progress">
+        @for (photo of photos; track photo.src; let i = $index) {
+          <button
+            [attr.aria-label]="photo.caption"
+            [attr.aria-pressed]="activeSlide() === i"
+            (click)="activeSlide.set(i)"
+          ></button>
+        }
+      </div>
+      <span aria-live="polite">{{ photos[activeSlide()].caption }}</span>
+      <button class="circle" aria-label="Photo précédente" (click)="changeSlide(-1)">
+        <isi-icon name="arrow-left" />
+      </button>
+      <button class="circle" aria-label="Photo suivante" (click)="changeSlide(1)">
+        <isi-icon name="arrow-right" />
+      </button>
+    </div>
+  </div>
+</section>

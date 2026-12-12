@@ -1,0 +1,30 @@
+<header
+  (window:resize)="onResize(toggle)"
+  [class.open]="menuOpen()"
+  (keydown.escape)="closeMenu(toggle)"
+>
+  <a class="brand" routerLink="/" aria-label="Master ISI, accueil" (click)="menuOpen.set(false)">
+    <img src="assets/images/logo-isi.png" alt="Master ISI" />
+    <span><img src="assets/images/logo-fsac.png" alt="Université Hassan II, FSAC" /></span>
+  </a>
+  <button
+    #toggle
+    class="toggle"
+    aria-controls="navigation"
+    [attr.aria-expanded]="menuOpen()"
+    [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Menu'"
+    (click)="toggleMenu()"
+  >
+    <isi-icon [name]="menuOpen() ? 'x' : 'list'" />
+  </button>
+  <nav id="navigation" aria-label="Navigation principale">
+    @for (link of links; track link.path) {
+      <a [routerLink]="['/', link.path]" (click)="menuOpen.set(false)">
+        <isi-icon [name]="link.icon" />{{ link.label }}<isi-icon class="next" name="arrow-right" />
+      </a>
+    }
+    <a class="action" href="https://isi.badrabba.com/" target="_blank" rel="noopener">
+      Espace étudiant <isi-icon name="arrow-up-right" />
+    </a>
+  </nav>
+</header>

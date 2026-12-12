@@ -1,0 +1,99 @@
+@reference '../../../../../theme.css';
+
+#parcours {
+  @apply m-auto grid justify-between;
+  width: var(--page);
+  grid-template-columns: 40% 51.61%;
+  padding: 70px 0 88px;
+}
+h2,
+.tracks .icon {
+  @apply text-fsac;
+}
+h3 {
+  margin: 33px 0 21px;
+  font-size: 1.375rem;
+  line-height: 31px;
+  letter-spacing: -0.05em;
+}
+#parcours p {
+  @apply text-secondary;
+  font-size: 1.125rem;
+  line-height: 30px;
+  letter-spacing: -0.005em;
+}
+#parcours .action {
+  @apply mt-8 bg-mist text-fsac;
+}
+.tracks {
+  @apply self-start;
+  border-bottom: 1px solid var(--color-line);
+}
+details {
+  border-top: 1px solid var(--color-line);
+}
+summary,
+li {
+  @apply flex items-center;
+}
+summary {
+  @apply cursor-pointer font-bold;
+  min-height: 75px;
+  gap: 21px;
+  --size: 34px;
+  font-size: clamp(1.15rem, 1.88vw, 1.6875rem);
+  letter-spacing: -0.018em;
+}
+summary::-webkit-details-marker {
+  @apply hidden;
+}
+summary::after {
+  @apply flex-none ml-auto;
+  content: '';
+  width: 26px;
+  height: 26px;
+  background:
+    linear-gradient(var(--color-fsac) 0 0) center / 100% 3px no-repeat,
+    linear-gradient(var(--color-fsac) 0 0) center / 3px 100% no-repeat;
+}
+details[open] summary::after {
+  height: 3px;
+}
+ul {
+  @apply m-0 px-5 py-4 bg-mist;
+}
+li {
+  @apply gap-4 py-1.5 px-0;
+  --size: 22px;
+}
+@media (max-width: 760px) {
+  #parcours {
+    @apply grid-cols-1;
+    gap: 37px;
+    padding: 42px 0;
+  }
+  h3 {
+    margin: 26px 0 19px;
+    font-size: 1.1875rem;
+  }
+  #parcours p {
+    font-size: 1rem;
+    line-height: 25px;
+  }
+  #parcours .action {
+    margin-top: 15px;
+  }
+  summary {
+    @apply gap-3;
+    min-height: 61px;
+    --size: 28px;
+    font-size: 1.1875rem;
+  }
+  summary::after {
+    @apply w-5 h-5;
+  }
+  ul {
+    @apply p-3;
+    font-size: 0.875rem;
+  }
+}

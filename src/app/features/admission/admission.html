@@ -1,0 +1,33 @@
+<isi-page-intro heading="Admission" icon="clipboard-text"
+  >Vérifiez les conditions d’accès et préparez votre dossier pour le Master ISI.</isi-page-intro
+>
+<div class="wrap page-content">
+  <aside>
+    <isi-icon name="calendar-check" />
+    <h2>Prochaine campagne</h2>
+    <p>{{ campaign.message }}</p>
+    <a class="action" routerLink="/contact"
+      >Contacter le secrétariat <isi-icon name="envelope"
+    /></a>
+  </aside>
+  @for (section of sections; track section.heading) {
+    <section>
+      <h2>{{ section.heading }}</h2>
+      <ul>
+        @for (item of section.items; track item.label) {
+          <li><isi-icon [name]="item.icon" />{{ item.label }}</li>
+        }
+      </ul>
+    </section>
+  }
+  <h2>Questions fréquentes</h2>
+  @for (item of questions; track item.q) {
+    <details>
+      <summary>{{ item.q }}</summary>
+      <p>{{ item.a }}</p>
+    </details>
+  }
+</div>
+<isi-next-page path="/contact" heading="Nous contacter"
+  >Le secrétariat répond à vos questions.</isi-next-page
+>

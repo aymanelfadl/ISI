@@ -1,0 +1,53 @@
+@reference '../../../theme.css';
+
+section {
+  @apply grid items-center;
+  grid-template-columns: 1fr 52%;
+  gap: 5%;
+  padding-block: clamp(48px, 7vw, 110px);
+}
+
+h1 {
+  @apply text-fsac;
+  font-size: clamp(2.75rem, 5.3vw, 4.75rem);
+  margin: 18px 0 24px;
+}
+
+h1 + p {
+  @apply text-secondary;
+  font-size: 1.125rem;
+}
+
+.action {
+  @apply mt-8;
+}
+
+img {
+  @apply w-full h-auto;
+}
+
+@media (max-width: 760px) {
+  section {
+    @apply grid-cols-1 gap-7 text-center;
+    padding-block: 24px 56px;
+  }
+
+  img {
+    @apply mx-auto;
+    grid-row: 1;
+    max-width: 360px;
+  }
+
+  .eyebrow {
+    @apply justify-center;
+  }
+
+  h1 {
+    font-size: clamp(1.875rem, 7.8vw, 2.75rem);
+    margin: 12px 0 16px;
+  }
+
+  h1 + p {
+    font-size: 1rem;
+  }
+}

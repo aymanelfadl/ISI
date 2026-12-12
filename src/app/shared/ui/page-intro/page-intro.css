@@ -1,0 +1,28 @@
+@reference '../../../../theme.css';
+header {
+  @apply bg-mist text-fsac;
+  padding: 55px 0;
+}
+h1 {
+  margin: 25px 0 20px;
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+}
+p {
+  @apply text-secondary;
+  line-height: 31px;
+  font-size: 1.1875rem;
+  max-width: 1030px;
+}
+@media (max-width: 760px) {
+  header {
+    @apply py-8;
+  }
+  h1 {
+    margin: 18px 0;
+    font-size: clamp(1.85rem, 9vw, 2.4375rem);
+  }
+  p {
+    font-size: 1rem;
+    line-height: 25px;
+  }
+}

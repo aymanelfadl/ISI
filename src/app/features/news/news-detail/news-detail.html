@@ -1,0 +1,44 @@
+<article>
+  <a routerLink="/actualites"><isi-icon name="arrow-left" />Toutes les actualités</a>
+  @if (article(); as story) {
+    <p class="category"><isi-icon [name]="story.icon" />{{ story.category }}</p>
+    <h1>{{ story.headline }}</h1>
+    <p>{{ story.author }} / {{ story.date }}</p>
+    <div class="cover"><img [ngSrc]="story.image" fill priority alt="" /></div>
+    <div class="body">
+      @if (story.category === 'Archives') {
+        <aside>
+          Cette campagne est terminée.<br /><a routerLink="/admission"
+            >Consulter la page Admission <isi-icon name="arrow-right"
+          /></a>
+        </aside>
+      }
+      @for (block of story.blocks; track $index) {
+        @switch (block.type) {
+          @case ('h2') {
+            <h2>{{ block.text }}</h2>
+          }
+          @case ('li') {
+            <p class="point"><isi-icon [name]="block.icon || 'books'" />{{ block.text }}</p>
+          }
+          @default {
+            <p>{{ block.text }}</p>
+          }
+        }
+      }
+    </div>
+  } @else {
+    <h1>Article introuvable</h1>
+  }
+</article>
+@if (article()) {
+  @if (next(); as following) {
+    <isi-next-page [path]="'/actualites/' + following.slug" heading="Article suivant">{{
+      following.headline
+    }}</isi-next-page>
+  } @else {
+    <isi-next-page path="/admission" heading="Admission"
+      >Consulter les conditions d’accès</isi-next-page
+    >
+  }
+}

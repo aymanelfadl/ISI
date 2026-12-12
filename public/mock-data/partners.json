@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "name": "Oracle",
+    "logo": "/assets/images/partner-oracle.png"
+  },
+  {
+    "id": 2,
+    "name": "OCP Group",
+    "logo": "/assets/images/partner-ocp.png"
+  },
+  {
+    "id": 3,
+    "name": "Spotify",
+    "logo": "/assets/images/partner-spotify.png"
+  },
+  {
+    "id": 4,
+    "name": "DataProtect",
+    "logo": "/assets/images/partner-dataprotect.png"
+  },
+  {
+    "id": 5,
+    "name": "CBI",
+    "logo": null
+  }
+]

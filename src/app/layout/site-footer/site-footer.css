@@ -1,0 +1,92 @@
+@reference '../../../theme.css';
+footer {
+  @apply bg-ink text-white;
+  font-size: 0.9375rem;
+}
+.columns {
+  @apply grid;
+  grid-template-columns: 35% 37% 28%;
+  padding: 54px 0 57px;
+}
+.logos {
+  @apply flex items-center gap-5;
+}
+img {
+  @apply object-contain;
+  max-width: 100%;
+}
+.faculty {
+  background: linear-gradient(white 68%, transparent 68%);
+}
+p {
+  @apply font-semibold;
+  font-size: 1.0625rem;
+  line-height: 26px;
+  margin-top: 29px;
+}
+nav {
+  @apply grid grid-flow-col grid-rows-4 font-semibold;
+  row-gap: 17px;
+}
+a:hover {
+  @apply underline underline-offset-4;
+}
+address {
+  @apply not-italic;
+}
+address a {
+  @apply flex gap-3 mb-4;
+}
+.legal {
+  @apply flex items-center gap-16 text-sm font-bold;
+  min-height: 75px;
+  border-top: 1px solid #385469;
+}
+.legal > span {
+  @apply mr-auto font-medium;
+  font-size: 0.8125rem;
+  color: #d1e4f1;
+}
+abbr {
+  @apply hidden;
+}
+@media (max-width: 1100px) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  address {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 760px) {
+  .columns {
+    @apply grid-cols-1;
+    padding: 34px 0 15px;
+    gap: 32px;
+  }
+  .logos {
+    max-width: 291px;
+  }
+  p {
+    font-size: 0.9375rem;
+    margin-top: 19px;
+  }
+  address .address,
+  .legal a span {
+    @apply hidden;
+  }
+  abbr {
+    @apply inline;
+  }
+  .legal {
+    gap: clamp(6px, 4vw, 22px);
+    font-size: 0.8125rem;
+  }
+}
+.legal small {
+  @apply block mt-1 text-xs opacity-80 hover:opacity-100 focus-within:opacity-100;
+}
+.legal small a {
+  @apply font-semibold text-white underline underline-offset-2 hover:text-orange-300;
+}

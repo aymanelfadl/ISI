@@ -1,0 +1,21 @@
+<section>
+  <div class="copy" isiReveal>
+    <h2>{{ invitation.title }}</h2>
+    <p>{{ invitation.description }}</p>
+    <div class="links">
+      <a class="action primary" routerLink="/admission"
+        >{{ invitation.cta_primary }}<isi-icon name="arrow-right"
+      /></a>
+      <a class="action contact" routerLink="/contact"
+        >{{ invitation.cta_secondary }}<isi-icon name="envelope"
+      /></a>
+    </div>
+  </div>
+  <div class="photo" isiReveal="left">
+    <img
+      ngSrc="assets/images/faculty-entrance.png"
+      alt="Entrée de la Faculté des Sciences Aïn Chock"
+      fill
+    />
+  </div>
+</section>

@@ -1,0 +1,11 @@
+@import 'tailwindcss/theme.css' theme(inline);
+
+@theme static {
+  --color-fsac: #0a4a7a;
+  --color-ink: #082942;
+  --color-secondary: #42596a;
+  --color-mist: #f1f6f9;
+  --color-line: #c8d8e1;
+  --font-display: 'Archivo', sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', sans-serif;
+}

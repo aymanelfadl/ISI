@@ -1,0 +1,9 @@
+<section class="wrap">
+  <div>
+    <p class="eyebrow">Erreur {{ error.code }}</p>
+    <h1>{{ error.heading }}</h1>
+    <p>{{ error.message }}</p>
+    <a class="action primary" routerLink="/"> <isi-icon name="house" /> Retour à l’accueil </a>
+  </div>
+  <img ngSrc="assets/images/{{ error.code }}.png" width="1448" height="1086" priority alt="" />
+</section>

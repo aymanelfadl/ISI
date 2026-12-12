@@ -1,0 +1,33 @@
+<isi-page-intro heading="Alumni" icon="graduation-cap"
+  >De Casablanca à Montréal, les diplômés racontent leur premier poste, leurs recherches et leurs
+  projets.</isi-page-intro
+>
+<isi-feature-band
+  class="reverse"
+  image="assets/images/campus-walkway.png"
+  description="Allée du campus de la FSAC"
+>
+  <isi-icon name="quotes" />
+  <blockquote>« {{ featured.review }} »</blockquote>
+  <strong>{{ featured.name }}</strong>
+  <p>{{ featured.role }} chez {{ featured.company }} &nbsp; / &nbsp; {{ featured.promo }}</p>
+</isi-feature-band>
+<div class="wrap page-content">
+  @for (graduate of graduates; track graduate.id) {
+    <article>
+      <isi-icon name="graduation-cap" />
+      <div>
+        <h2>{{ graduate.name }}</h2>
+        <strong>{{ graduate.role }} / {{ graduate.promo }}</strong>
+        <p>{{ graduate.company }}</p>
+      </div>
+      <blockquote>« {{ graduate.review }} »</blockquote>
+    </article>
+  }
+  <a class="action primary" href="https://www.linkedin.com/company/master-isi-fsac/"
+    >Rejoindre le réseau sur LinkedIn <isi-icon name="linkedin-logo"
+  /></a>
+</div>
+<isi-next-page path="/promotions" heading="Les promotions"
+  >Retrouver une promotion du Master ISI</isi-next-page
+>

@@ -1,0 +1,317 @@
+[
+  {
+    "id": 1,
+    "slug": "irict-2025",
+    "title": "IRICT 2025 : 8e Conférence Internationale à l'Université Hassan II",
+    "excerpt": "Contribution majeure du Master ISI à la 8th International Conference on Reliable Information and Communication Technology.",
+    "category": "Conférence",
+    "date": "Mars 2025",
+    "readTime": "4 min",
+    "author": "Équipe de Recherche ISI",
+    "image": "/assets/images/event-irict.jpg",
+    "views": 0,
+    "featured": true,
+    "homepage": false,
+    "headline": "IRICT 2025 à l’Université Hassan II",
+    "icon": "presentation-chart",
+    "month": "2025-03",
+    "monthLabel": "Mars 2025",
+    "lead": true,
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Le Master Ingénierie des Systèmes Intelligents (ISI) est fier d'annoncer sa participation active à l'IRICT 2025, la 8ème édition de la prestigieuse Conférence Internationale sur les Technologies de l'Information et de la Communication Fiables, accueillie par l'Université Hassan II de Casablanca.",
+        "icon": ""
+      },
+      {
+        "type": "h2",
+        "text": "Innovation et Recherche de Pointe",
+        "icon": ""
+      },
+      {
+        "type": "p",
+        "text": "Cet événement scientifique de premier plan a été l'occasion pour nos chercheurs et étudiants de présenter des travaux novateurs. Les présentations ont porté sur l'optimisation des algorithmes d'Intelligence Artificielle et l'intégration de la blockchain pour la conformité PCI DSS dans des environnements cloud sécurisés.",
+        "icon": ""
+      },
+      {
+        "type": "p",
+        "text": "Ces recherches abordent des problématiques critiques telles que :",
+        "icon": ""
+      },
+      {
+        "type": "li",
+        "text": "IA & Sécurité : La détection automatisée d'anomalies par Machine Learning.",
+        "icon": "shield-check"
+      },
+      {
+        "type": "li",
+        "text": "Blockchain : L'intégrité des données via des registres distribués.",
+        "icon": "cube"
+      },
+      {
+        "type": "li",
+        "text": "Compliance : Le reporting de conformité automatisé pour les secteurs financiers.",
+        "icon": "clipboard-text"
+      },
+      {
+        "type": "li",
+        "text": "Souveraineté : La souveraineté numérique et la cyber-résilience des infrastructures cloud.",
+        "icon": "globe"
+      },
+      {
+        "type": "h2",
+        "text": "Un Leadership Visionnaire",
+        "icon": ""
+      },
+      {
+        "type": "p",
+        "text": "Nous tenons à exprimer notre profonde gratitude aux co-présidents Med Amine Errais et Faical Saïd pour leur leadership exemplaire. Leur vision continue d'inspirer les futures générations d'ingénieurs ISI, positionnant le Master comme un acteur majeur de la recherche technologique au Maroc.",
+        "icon": ""
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "slug": "cyber-women-awards-2025",
+    "title": "Excellence : Distinction aux Cyber Women Global Awards 2025",
+    "excerpt": "Une chercheuse de l'équipe Master ISI honorée dans la catégorie Monde lors d'une cérémonie prestigieuse à Paris.",
+    "category": "Distinction",
+    "date": "Mars 2025",
+    "readTime": "3 min",
+    "author": "Administration FSAC",
+    "image": "/assets/images/event-cyber-women.jpg",
+    "views": 0,
+    "featured": true,
+    "homepage": true,
+    "headline": "Cyber Women Global Awards à Paris",
+    "icon": "certificate",
+    "month": "2025-03",
+    "monthLabel": "Mars 2025",
+    "lead": false,
+    "blocks": [
+      {
+        "type": "p",
+        "text": "C'est avec une immense fierté que le Master ISI annonce la distinction exceptionnelle de l'une de ses chercheuses éminentes, honorée lors des Cyber Women Global Awards 2025 à Paris.",
+        "icon": ""
+      },
+      {
+        "type": "h2",
+        "text": "Une Reconnaissance Internationale",
+        "icon": ""
+      },
+      {
+        "type": "p",
+        "text": "Organisés par le CEFCYS (Cercle des Femmes de la Cybersécurité), ces trophées célèbrent les parcours remarquables des femmes leaders dans le domaine de la sécurité numérique. Notre chercheuse a été distinguée dans la catégorie \"Monde\", soulignant l'impact global de ses travaux sur la sécurité des systèmes complexes.",
+        "icon": ""
+      },
+      {
+        "type": "h2",
+        "text": "Le Master ISI : Un Berceau de Talents",
+        "icon": ""
+      },
+      {
+        "type": "p",
+        "text": "Cette récompense témoigne de l'excellence académique cultivée au sein de notre formation. Elle démontre que la recherche marocaine en cybersécurité se hisse au plus haut niveau international. C'est également un message inspirant pour toutes nos étudiantes : le domaine de la cybersécurité est un terrain d'excellence et d'avenir.",
+        "icon": ""
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "slug": "formation-ia-agentique",
+    "title": "Formation Intensive : L'Ère des Agents Autonomes (IA Agentique)",
+    "excerpt": "Immersion dans les nouvelles frontières de l'IA avec une formation dédiée aux systèmes décisionnels autonomes.",
+    "category": "Formation",
+    "date": "10 Mars 2025",
+    "readTime": "5 min",
+    "author": "Pr. DEHBI",
+    "image": "/assets/images/event-ai-workshop.jpg",
+    "views": 0,
+    "featured": false,
+    "homepage": true,
+    "headline": "Atelier sur l’intelligence artificielle agentique",
+    "icon": "robot",
+    "month": "2025-03",
+    "monthLabel": "Mars 2025",
+    "lead": false,
+    "blocks": [
+      {
+        "type": "p",
+        "text": "L'intelligence artificielle entre dans une nouvelle phase : celle de l'IA Agentique. Le Master ISI a récemment organisé une session de formation intensive dédiée aux systèmes autonomes, marquant une étape clé dans l'actualisation continue de son programme pédagogique.",
+        "icon": ""
+      },
+      {
+        "type": "h2",
+        "text": "Au-delà de la Générativité",
+        "icon": ""
+      },
+      {
+        "type": "p",
+        "text": "Contrairement aux modèles d'IA classiques, les agents autonomes sont capables de planifier, d'interagir et d'agir de manière indépendante pour atteindre des objectifs complexes. La formation a permis de décortiquer les points suivants :",
+        "icon": ""
+      },
+      {
+        "type": "li",
+        "text": "Multi-Agent Systems (MAS) : Collaboration entre agents spécialisés.",
+        "icon": "users-three"
+      },
+      {
+        "type": "li",
+        "text": "Reasoning & Planning : Mécanismes de Chain-of-Thought et auto-correction.",
+        "icon": "brain"
+      },
+      {
+        "type": "li",
+        "text": "Moteurs LLM : Utilisation des modèles de langage comme centres de décision.",
+        "icon": "robot"
+      },
+      {
+        "type": "li",
+        "text": "Frameworks : Mise en pratique avec LangChain, CrewAI et AutoGPT.",
+        "icon": "wrench"
+      },
+      {
+        "type": "h2",
+        "text": "Préparer les Ingénieurs de Demain",
+        "icon": ""
+      },
+      {
+        "type": "p",
+        "text": "Encadrée par des experts, cette session a combiné théorie rigoureuse et ateliers pratiques. En maîtrisant ces technologies, les étudiants du Master ISI se positionnent aux avant-postes du marché du travail, là où l'automatisation intelligente devient la norme.",
+        "icon": ""
+      },
+      {
+        "type": "p",
+        "text": "Le Master ISI réaffirme ainsi son engagement à fournir une formation d'avant-garde, en phase avec les révolutions technologiques mondiales.",
+        "icon": ""
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "slug": "oracle-office-tour",
+    "title": "Oracle Office Tour : Immersion et Networking Professionnel",
+    "excerpt": "Une journée d'échanges privilégiés entre les étudiants du Master ISI et les experts d'Oracle Maroc.",
+    "category": "Visite d’entreprise",
+    "date": "Mars 2025",
+    "readTime": "4 min",
+    "author": "Relations Entreprises",
+    "image": "/assets/images/event-oracle.jpg",
+    "views": 0,
+    "featured": false,
+    "homepage": true,
+    "headline": "Les étudiants du Master ISI chez Oracle Maroc",
+    "icon": "building-office",
+    "month": "2025-03",
+    "monthLabel": "Mars 2025",
+    "lead": false,
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Dans le cadre de son programme d'ouverture sur le monde professionnel, les étudiants du Master ISI ont été accueillis dans les locaux d'Oracle Maroc pour une journée d'immersion riche en enseignements et en opportunités.",
+        "icon": ""
+      },
+      {
+        "type": "h2",
+        "text": "Découvrir l'Excellence Technologique",
+        "icon": ""
+      },
+      {
+        "type": "p",
+        "text": "Le \"Kick-off\" officiel, animé par les équipes d'Oracle, a permis aux étudiants de découvrir les coulisses de l'un des leaders mondiaux du cloud et des bases de données. Les présentations ont mis en lumière les projets innovants portés par Oracle au Maroc et en Afrique.",
+        "icon": ""
+      },
+      {
+        "type": "h2",
+        "text": "Networking et Carrière",
+        "icon": ""
+      },
+      {
+        "type": "p",
+        "text": "L'un des moments forts de la visite a été la rencontre avec les équipes de recrutement. Les échanges ont porté sur :",
+        "icon": ""
+      },
+      {
+        "type": "li",
+        "text": "Les métiers du Cloud et de la Data chez Oracle.",
+        "icon": "cloud"
+      },
+      {
+        "type": "li",
+        "text": "Le programme d'ambassadeurs OMAP.",
+        "icon": "megaphone"
+      },
+      {
+        "type": "li",
+        "text": "Les opportunités de stages de fin d'études.",
+        "icon": "briefcase"
+      },
+      {
+        "type": "p",
+        "text": "Cette initiative souligne la force du partenariat entre le Master ISI et les grands acteurs de l'industrie numérique.",
+        "icon": ""
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "slug": "admission-2025-2026",
+    "title": "Admissions 2025–2026",
+    "excerpt": "Cette campagne est terminée.",
+    "category": "Archives",
+    "date": "15 Mars 2025",
+    "readTime": "3 min",
+    "author": "Direction Master ISI",
+    "image": "/assets/images/faculty.jpg",
+    "views": 0,
+    "featured": false,
+    "homepage": false,
+    "headline": "Admissions 2025–2026",
+    "icon": "calendar-dots",
+    "month": "2025-03",
+    "monthLabel": "Mars 2025",
+    "lead": false,
+    "blocks": [
+      {
+        "type": "p",
+        "text": "La Faculté des Sciences Aïn Chock a ouvert cette campagne de recrutement pour l’année universitaire 2025–2026.",
+        "icon": ""
+      },
+      {
+        "type": "h2",
+        "text": "Pourquoi choisir le Master ISI ?",
+        "icon": ""
+      },
+      {
+        "type": "p",
+        "text": "Le Master ISI n'est pas seulement une formation académique, c'est un accélérateur de carrière. Accrédité par l'État et soutenu par un corps professoral de haut niveau, il offre un équilibre parfait entre fondements théoriques et compétences pratiques de pointe.",
+        "icon": ""
+      },
+      {
+        "type": "h2",
+        "text": "Critères de Sélection",
+        "icon": ""
+      },
+      {
+        "type": "p",
+        "text": "L'admission est rigoureuse pour garantir le haut niveau de la promotion :",
+        "icon": ""
+      },
+      {
+        "type": "li",
+        "text": "Présélection : Sur dossier (notes du cursus de licence).",
+        "icon": "file-text"
+      },
+      {
+        "type": "li",
+        "text": "Épreuves Écrites : Algorithmique, Programmation et Mathématiques.",
+        "icon": "terminal-window"
+      },
+      {
+        "type": "li",
+        "text": "Entretien Oral : Motivation et projet professionnel.",
+        "icon": "chalkboard-teacher"
+      }
+    ]
+  }
+]

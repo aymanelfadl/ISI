@@ -1,0 +1,73 @@
+@reference '../../../../theme.css';
+
+:host,
+a {
+  @apply block;
+}
+
+.photo {
+  @apply relative overflow-hidden bg-mist;
+  aspect-ratio: 396 / 218;
+}
+
+img {
+  @apply object-cover;
+}
+
+.metadata {
+  @apply flex items-center gap-2 text-fsac font-bold;
+  margin: 17px 0 15px;
+  font-size: 0.875rem;
+  --size: 22px;
+}
+
+time {
+  @apply ml-auto font-medium text-secondary;
+}
+
+h3 {
+  @apply m-0 flex justify-between items-start font-bold;
+  gap: 14px;
+  font-size: 1.3125rem;
+  line-height: 29px;
+  letter-spacing: -0.013em;
+}
+
+h3 .icon {
+  @apply text-fsac;
+  margin-top: 3px;
+  --size: 24px;
+}
+
+a:is(:hover, :focus-visible) h3 {
+  @apply text-fsac;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  img {
+    transition: transform 550ms ease-out;
+  }
+
+  h3 .icon {
+    transition: transform 300ms ease-out;
+  }
+
+  a:is(:hover, :focus-visible) img {
+    transform: scale(1.045);
+  }
+
+  a:is(:hover, :focus-visible) h3 .icon {
+    transform: translateX(4px);
+  }
+}
+
+@media (max-width: 760px) {
+  .photo {
+    aspect-ratio: 346 / 190;
+  }
+
+  h3 {
+    font-size: 1.1875rem;
+    line-height: 26px;
+  }
+}

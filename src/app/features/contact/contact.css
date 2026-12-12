@@ -1,0 +1,74 @@
+@reference '../../../theme.css';
+.wrap {
+  @apply grid justify-between;
+  grid-template-columns: 46% 49%;
+}
+.campus {
+  @apply relative;
+}
+img {
+  @apply object-cover;
+}
+.line {
+  @apply grid gap-4 py-6 font-semibold;
+  grid-template-columns: 28px 1fr 22px;
+  border-top: 1px solid var(--color-line);
+  font-size: clamp(1rem, 1.3vw, 1.1875rem);
+  overflow-wrap: anywhere;
+}
+.line:hover {
+  @apply text-fsac;
+}
+.line .icon {
+  @apply text-fsac;
+  --size: 28px;
+}
+.line .icon:last-child {
+  --size: 22px;
+}
+small {
+  @apply block text-secondary mb-2;
+  font-size: 0.875rem;
+}
+.links {
+  @apply flex flex-wrap mt-4 gap-4;
+}
+.links a:last-child {
+  @apply text-fsac bg-mist;
+}
+.hours {
+  @apply bg-mist py-12;
+}
+.eyebrow {
+  @apply self-start;
+}
+dl {
+  @apply grid m-0 gap-5;
+  grid-template-columns: 1fr 1.3fr;
+}
+dt {
+  @apply font-bold;
+}
+dd {
+  @apply text-secondary m-0;
+}
+@media (max-width: 850px) {
+  .wrap {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .campus {
+    grid-row: 1;
+    aspect-ratio: 390/228;
+  }
+  dl {
+    font-size: 0.875rem;
+    grid-template-columns: 1fr 1fr;
+  }
+  .line {
+    gap: 10px;
+  }
+  .links {
+    gap: 8px;
+  }
+}

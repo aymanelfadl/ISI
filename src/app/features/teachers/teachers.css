@@ -1,0 +1,51 @@
+@reference '../../../theme.css';
+isi-feature-band {
+  @apply block;
+  margin-top: clamp(40px, 5vw, 70px);
+}
+isi-feature-band h2 {
+  @apply font-sans not-italic normal-case;
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+  margin: 32px 0 20px;
+}
+.eyebrow {
+  @apply text-white;
+}
+.action {
+  @apply mt-9 bg-white text-fsac;
+}
+.teacher {
+  @apply grid items-center gap-5 text-fsac;
+  grid-template-columns: 42px 1.15fr 1fr 1.2fr;
+  min-height: 96px;
+  border-top: 1px solid var(--color-line);
+  padding: 22px 0;
+  --size: 36px;
+}
+h3 {
+  @apply m-0 text-ink font-extrabold;
+  font-size: 1.0625rem;
+  letter-spacing: -0.025em;
+}
+small {
+  @apply text-secondary;
+  font-size: 0.9375rem;
+}
+@media (max-width: 760px) {
+  .teacher {
+    grid-template-columns: 28px 1fr;
+    gap: 8px 14px;
+    --size: 28px;
+    font-size: 0.9375rem;
+  }
+  .teacher .icon {
+    grid-row: 1/4;
+    align-self: start;
+  }
+  h3 {
+    font-size: 0.9375rem;
+  }
+  small {
+    font-size: 0.8125rem;
+  }
+}

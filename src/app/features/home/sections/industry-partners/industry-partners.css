@@ -1,0 +1,64 @@
+@reference '../../../../../theme.css';
+
+section {
+  @apply mx-auto;
+  width: var(--page);
+  padding: 51px 0 63px;
+}
+
+h2 {
+  @apply text-center text-fsac;
+  font-size: 1.75rem;
+  line-height: 48px;
+  letter-spacing: -0.02em;
+}
+
+ul {
+  @apply grid items-center justify-items-center list-none p-0;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 36px 0 0;
+}
+
+li {
+  @apply relative grid place-items-center h-20;
+  width: 82%;
+}
+
+img {
+  @apply object-contain;
+}
+
+.wordmark {
+  @apply font-extrabold;
+  font-size: 2.875rem;
+  letter-spacing: -0.04em;
+  color: #00528d;
+}
+
+@media (max-width: 760px) {
+  section {
+    padding: 40px 0 42px;
+  }
+
+  h2 {
+    @apply text-left;
+    font-size: clamp(1.125rem, 5.4vw, 1.3125rem);
+    line-height: 23px;
+    letter-spacing: -0.03em;
+  }
+
+  ul {
+    @apply flex flex-wrap justify-center;
+    margin-top: 31px;
+    gap: 19px 6%;
+  }
+
+  li {
+    @apply h-11;
+    width: min(28%, 120px);
+  }
+
+  .wordmark {
+    font-size: 1.625rem;
+  }
+}

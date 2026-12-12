@@ -1,0 +1,23 @@
+<section id="parcours">
+  <div isiReveal>
+    <h2>Le programme</h2>
+    <h3>Deux ans, quatre semestres.</h3>
+    <p>
+      Après une première année commune, choisissez un parcours au troisième semestre. Le dernier
+      semestre est consacré à un stage ou à un mémoire de recherche.
+    </p>
+    <a class="action" routerLink="/programme">Voir le programme <isi-icon name="arrow-right" /></a>
+  </div>
+  <div class="tracks">
+    @for (track of tracks; track track.key) {
+      <details name="specialisation" isiReveal [style.--reveal-delay]="($index + 1) * 140 + 'ms'">
+        <summary><isi-icon [name]="track.icon" />{{ track.shortName }}</summary>
+        <ul>
+          @for (subject of track.modules; track subject.name) {
+            <li><isi-icon [name]="subject.icon" />{{ subject.name }}</li>
+          }
+        </ul>
+      </details>
+    }
+  </div>
+</section>

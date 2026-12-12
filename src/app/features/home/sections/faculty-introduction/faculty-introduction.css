@@ -1,0 +1,87 @@
+@reference '../../../../../theme.css';
+
+section {
+  overflow: clip;
+  @apply grid bg-fsac text-white;
+  grid-template-columns: 47.64% 1fr;
+  column-gap: 4.8%;
+  min-height: 430px;
+}
+
+.campus-photo {
+  @apply relative;
+}
+
+img {
+  @apply object-cover;
+}
+
+.introduction {
+  --reveal-delay: 190ms;
+  @apply pt-12 pb-9;
+  width: min(585px, 86%);
+}
+
+h2 {
+  @apply flex items-center font-sans not-italic;
+  --size: 24px;
+  gap: 11px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+}
+
+figure {
+  margin: 29px 0 25px;
+}
+
+blockquote {
+  @apply m-0 font-semibold;
+  font-size: 1.4375rem;
+  line-height: 34px;
+  letter-spacing: -0.013em;
+}
+
+figcaption {
+  @apply mt-6;
+  color: #d1e4f1;
+  font-size: 0.875rem;
+  line-height: 19px;
+}
+
+strong {
+  @apply block mb-1.5 text-white font-extrabold;
+  font-size: 0.9375rem;
+  line-height: 20px;
+}
+
+.action {
+  @apply min-h-11 gap-2.5 bg-white text-fsac;
+  --size: 20px;
+  padding-inline: 15px;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 760px) {
+  section {
+    @apply grid-cols-1;
+  }
+
+  .campus-photo {
+    aspect-ratio: 390 / 231;
+  }
+
+  .introduction {
+    @apply mx-auto;
+    width: var(--page);
+    padding-top: 35px;
+  }
+
+  figure {
+    @apply mt-5;
+  }
+
+  blockquote {
+    font-size: 1.125rem;
+    line-height: 27px;
+  }
+}

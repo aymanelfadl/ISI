@@ -1,0 +1,27 @@
+@reference '../../../../theme.css';
+a {
+  @apply block bg-fsac text-white;
+}
+.wrap {
+  @apply flex justify-between items-center gap-4 py-10;
+  --size: 48px;
+}
+p {
+  margin-top: 10px;
+  color: #d1e4f1;
+}
+a:hover h2 {
+  @apply underline underline-offset-4;
+}
+@media (max-width: 760px) {
+  .wrap {
+    @apply py-7;
+    --size: 32px;
+  }
+  h2 {
+    font-size: clamp(1.2rem, 6vw, 1.625rem);
+  }
+  p {
+    font-size: 0.875rem;
+  }
+}

@@ -1,0 +1,95 @@
+@reference '../../../../theme.css';
+
+section {
+  @apply mx-auto grid items-start text-fsac;
+  width: var(--page);
+  padding: 60px 0 74px;
+  grid-template-columns: 1fr auto;
+  row-gap: 42px;
+}
+
+h2 {
+  font-size: 2.4375rem;
+}
+
+.articles {
+  @apply grid grid-cols-3 text-ink;
+  grid-column: 1 / -1;
+  gap: 40px 26px;
+}
+
+.action {
+  @apply bg-mist;
+  grid-area: 1 / 2;
+}
+
+@media (max-width: 760px) {
+  section {
+    @apply grid-cols-1 justify-items-start;
+    row-gap: 32px;
+    padding: 42px 0;
+  }
+
+  h2 {
+    font-size: 1.6875rem;
+  }
+
+  .articles {
+    @apply grid-cols-1 w-full gap-10;
+  }
+
+  .action {
+    grid-area: auto;
+    margin-top: -4px;
+  }
+}
+.lead {
+  @apply grid bg-fsac text-white;
+  grid-template-columns: 55% 45%;
+  min-height: 418px;
+  margin-top: clamp(40px, 5vw, 70px);
+}
+.photo {
+  @apply relative;
+}
+img {
+  @apply object-cover;
+}
+.intro {
+  @apply self-center;
+  padding: 9%;
+}
+.intro .eyebrow {
+  @apply text-white;
+}
+.intro h2 {
+  @apply font-sans normal-case not-italic;
+  font-size: clamp(1.6rem, 2.65vw, 2.375rem);
+  line-height: 1.22;
+  margin: 30px 0 17px;
+}
+.intro span {
+  @apply flex gap-3 font-bold mt-6;
+}
+.lead:hover span {
+  @apply underline;
+}
+.archives {
+  @apply pt-8 pb-14;
+  border-top: 1px solid var(--color-line);
+}
+.archives a {
+  @apply flex justify-between font-bold mt-6;
+  font-size: 1.25rem;
+}
+@media (max-width: 760px) {
+  .lead {
+    grid-template-columns: 1fr;
+  }
+  .photo {
+    aspect-ratio: 346/196;
+  }
+  .intro {
+    padding: 24px 20px 35px;
+  }
+}

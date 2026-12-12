@@ -1,0 +1,36 @@
+@reference '../../../../theme.css';
+section {
+  @apply grid bg-fsac text-white;
+  grid-template-columns: 48% 52%;
+  min-height: 354px;
+}
+.photo {
+  @apply relative;
+}
+img {
+  @apply object-cover;
+}
+.copy {
+  @apply self-center;
+  padding: 50px 9%;
+}
+:host(.reverse) section {
+  grid-template-columns: 54% 46%;
+}
+:host(.reverse) .photo {
+  grid-area: 1 / 2;
+}
+@media (max-width: 760px) {
+  section,
+  :host(.reverse) section {
+    grid-template-columns: 1fr;
+  }
+  .photo,
+  :host(.reverse) .photo {
+    grid-area: auto;
+    aspect-ratio: 390 / 216;
+  }
+  .copy {
+    padding: 30px 22px 40px;
+  }
+}

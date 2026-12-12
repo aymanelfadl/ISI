@@ -1,0 +1,51 @@
+@reference '../../../theme.css';
+isi-feature-band {
+  @apply block;
+  margin-top: clamp(40px, 5vw, 70px);
+  --size: 36px;
+}
+blockquote {
+  @apply m-0;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  line-height: 1.6;
+}
+isi-feature-band blockquote {
+  @apply my-6 font-semibold;
+  font-size: clamp(1.125rem, 1.8vw, 1.5625rem);
+  letter-spacing: -0.01em;
+}
+p {
+  margin-top: 6px;
+}
+article {
+  @apply grid py-10 gap-4;
+  grid-template-columns: 30px 34% 1fr;
+  border-top: 1px solid var(--color-line);
+  --size: 30px;
+}
+article strong,
+article .icon {
+  @apply text-fsac;
+}
+article p {
+  @apply text-secondary;
+}
+h2 {
+  @apply font-sans not-italic normal-case mb-3;
+  font-size: 1.25rem;
+}
+@media (max-width: 760px) {
+  article {
+    grid-template-columns: 30px 1fr;
+    padding: 26px 0;
+  }
+  article blockquote {
+    grid-column: 1/-1;
+  }
+  h2 {
+    font-size: 1.0625rem;
+  }
+  article div {
+    font-size: 0.875rem;
+  }
+}

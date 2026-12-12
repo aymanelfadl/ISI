@@ -1,0 +1,51 @@
+<isi-page-intro heading="Contact" icon="envelope"
+  >Pour toute question sur le programme ou votre candidature, contactez le secrétariat du Master
+  ISI.</isi-page-intro
+>
+<section class="wrap page-content">
+  <div>
+    <h2 class="section-title">Secrétariat</h2>
+    <a class="line" [href]="'mailto:' + contact.email"
+      ><isi-icon name="envelope" /><span><small>E-mail</small>{{ contact.email }}</span
+      ><isi-icon name="arrow-up-right"
+    /></a>
+    <a class="line" [href]="'tel:' + contact.phone.replaceAll(' ', '')"
+      ><isi-icon name="phone" /><span><small>Téléphone</small>{{ contact.phone }}</span
+      ><isi-icon name="arrow-up-right"
+    /></a>
+    <a class="line" [href]="contact.googleMapsLink"
+      ><isi-icon name="map-pin-line" /><span
+        ><small>Adresse</small>{{ contact.locationName }}<br />{{ contact.address }}</span
+      ><isi-icon name="arrow-up-right"
+    /></a>
+    <div class="links">
+      <a class="action primary" [href]="contact.itineraryLink"
+        >Itinéraire <isi-icon name="navigation-arrow"
+      /></a>
+      <a class="action" [href]="contact.googleMapsLink"
+        >Voir sur la carte <isi-icon name="map-trifold"
+      /></a>
+    </div>
+  </div>
+  <div class="campus">
+    <img
+      ngSrc="assets/images/faculty.jpg"
+      alt="Façade de la Faculté des Sciences Aïn Chock"
+      fill
+      priority
+    />
+  </div>
+</section>
+<section class="hours">
+  <div class="wrap">
+    <h2 class="eyebrow"><isi-icon name="clock" />Horaires d’ouverture</h2>
+    <dl>
+      <dt>Lundi au jeudi</dt>
+      <dd>{{ contact.openingHours.week }}</dd>
+      <dt>Vendredi</dt>
+      <dd>{{ contact.openingHours.friday }}</dd>
+      <dt>Samedi et dimanche</dt>
+      <dd>{{ contact.openingHours.weekend }}</dd>
+    </dl>
+  </div>
+</section>

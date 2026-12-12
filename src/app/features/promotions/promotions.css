@@ -1,0 +1,78 @@
+@reference '../../../theme.css';
+.toolbar,
+.years,
+button,
+label {
+  @apply flex items-center gap-3;
+}
+.toolbar {
+  @apply justify-between;
+  margin-bottom: 70px;
+}
+button,
+label {
+  @apply text-fsac;
+  --size: 24px;
+  min-height: 52px;
+}
+button {
+  @apply justify-center bg-mist font-bold;
+  min-width: 170px;
+}
+button[aria-pressed='true'] {
+  @apply text-white bg-fsac;
+}
+label {
+  @apply px-4;
+  border: 1px solid var(--color-line);
+  width: min(45%, 464px);
+}
+input {
+  @apply w-full min-w-0 text-ink;
+  border: none;
+  font: inherit;
+}
+ol {
+  @apply p-0 mt-9 mb-0;
+  columns: 3;
+  column-gap: 32px;
+  counter-reset: student;
+}
+li {
+  @apply flex gap-6 font-semibold;
+  break-inside: avoid;
+  border-top: 1px solid var(--color-line);
+  padding: 19px 0;
+  counter-increment: student;
+}
+li::before {
+  @apply text-fsac;
+  content: counter(student, decimal-leading-zero);
+  font-size: 0.875rem;
+}
+@media (max-width: 1100px) {
+  ol {
+    columns: 2;
+  }
+}
+@media (max-width: 760px) {
+  .toolbar {
+    @apply flex-col gap-5 mb-10;
+  }
+  .years,
+  label {
+    @apply w-full;
+  }
+  button {
+    @apply flex-1 min-w-0;
+    gap: 6px;
+    font-size: 0.9375rem;
+  }
+  ol {
+    columns: 1;
+  }
+  li {
+    font-size: 0.9375rem;
+    padding: 15px 0;
+  }
+}
