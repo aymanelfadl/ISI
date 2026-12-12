@@ -1,7 +1,7 @@
 @reference '../../../../../theme.css';
 
 section {
-  @apply bg-line;
+  background: color-mix(in srgb, var(--color-fsac) 9%, var(--color-mist));
 }
 
 .content {
