@@ -1,51 +1,55 @@
 @reference '../../../theme.css';
-isi-feature-band {
-  @apply block;
-  margin-top: clamp(40px, 5vw, 70px);
+.coordinator {
+  @apply bg-fsac text-white;
 }
-isi-feature-band h2 {
-  @apply font-sans not-italic normal-case;
-  font-size: clamp(1.4rem, 2.2vw, 2rem);
-  margin: 32px 0 20px;
+.coordinator .wrap {
+  @apply grid items-center justify-between;
+  grid-template-columns: 49% 44%;
+  padding-block: clamp(36px, 4vw, 64px);
+}
+.board {
+  @apply min-w-0;
+  aspect-ratio: 960 / 570;
+}
+.placeholder {
+  @apply h-full;
 }
 .eyebrow {
   @apply text-white;
 }
+.coordinator h2 {
+  @apply font-sans not-italic normal-case;
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+  margin: 26px 0 12px;
+}
+.speciality {
+  @apply font-bold;
+}
+.definition {
+  @apply mt-4;
+  color: #dcecf6;
+  line-height: 1.65;
+  max-width: 48ch;
+}
 .action {
-  @apply mt-9 bg-white text-fsac;
-}
-.teacher {
-  @apply grid items-center gap-5 text-fsac;
-  grid-template-columns: 42px 1.15fr 1fr 1.2fr;
-  min-height: 96px;
-  border-top: 1px solid var(--color-line);
-  padding: 22px 0;
-  --size: 36px;
-}
-h3 {
-  @apply m-0 text-ink font-extrabold;
-  font-size: 1.0625rem;
-  letter-spacing: -0.025em;
-}
-small {
-  @apply text-secondary;
-  font-size: 0.9375rem;
+  @apply mt-7 bg-white text-fsac;
 }
 @media (max-width: 760px) {
-  .teacher {
-    grid-template-columns: 28px 1fr;
-    gap: 8px 14px;
-    --size: 28px;
-    font-size: 0.9375rem;
+  .coordinator .wrap {
+    @apply grid-cols-1 gap-6;
+    padding-block: 25px 34px;
   }
-  .teacher .icon {
-    grid-row: 1/4;
-    align-self: start;
+  .board {
+    @apply w-full mx-auto;
+    max-width: 490px;
   }
-  h3 {
-    font-size: 0.9375rem;
+  .coordinator h2 {
+    margin: 18px 0 10px;
   }
-  small {
-    font-size: 0.8125rem;
+  .definition {
+    @apply mt-3 text-sm;
+  }
+  .action {
+    @apply mt-5;
   }
 }

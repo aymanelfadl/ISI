@@ -1,0 +1,23 @@
+@reference '../../../../theme.css';
+@font-face {
+  font-family: 'Caveat Variable';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2') format('woff2');
+}
+:host {
+  @apply block;
+}
+.stage {
+  @apply relative w-full;
+  aspect-ratio: 960 / 570;
+  filter: drop-shadow(0 10px 9px #08294224);
+}
+canvas:not([hidden]) {
+  @apply block w-full h-full;
+}
+.slate {
+  border: 8px solid #123950;
+  border-radius: 6px;
+}

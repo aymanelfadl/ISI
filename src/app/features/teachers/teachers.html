@@ -1,27 +1,30 @@
-<isi-page-intro heading="Enseignants" icon="chalkboard-teacher"
-  >Seize enseignants accompagnent les étudiants du tronc commun au projet de fin
-  d’études.</isi-page-intro
->
-<isi-feature-band
-  image="assets/images/department.png"
-  description="Département de mathématiques et informatique"
->
-  <div class="eyebrow"><isi-icon name="chalkboard-teacher" />Coordination</div>
-  <h2>{{ coordinator.name }}</h2>
-  <p>{{ coordinator.speciality }}</p>
-  <a class="action" routerLink="/contact">Contacter le secrétariat <isi-icon name="envelope" /></a>
-</isi-feature-band>
+<isi-page-intro heading="Enseignants" icon="chalkboard-teacher">
+  Seize enseignants accompagnent les étudiants du tronc commun au projet de fin d’études.
+</isi-page-intro>
+<section class="coordinator" aria-labelledby="coordinator-name">
+  <div class="wrap">
+    <div class="board">
+      @defer (on viewport) {
+        <isi-living-board [lesson]="coordinatorLesson" />
+      } @placeholder {
+        <div class="placeholder"></div>
+      }
+    </div>
+    <div>
+      <div class="eyebrow"><isi-icon name="chalkboard-teacher" />{{ coordinator.title }}</div>
+      <h2 id="coordinator-name">{{ coordinator.name }}</h2>
+      <p class="speciality">{{ coordinator.speciality }}</p>
+      <p class="definition">{{ coordinatorLesson.definition }}</p>
+      <a class="action" routerLink="/contact"
+        >Contacter le secrétariat <isi-icon name="envelope"
+      /></a>
+    </div>
+  </div>
+</section>
 <section class="wrap page-content">
   <h2 class="section-title">Équipe pédagogique</h2>
-  @for (person of team; track person.id) {
-    <div class="teacher">
-      <isi-icon [name]="person.icon" />
-      <h3>{{ person.name }}</h3>
-      <span>{{ person.speciality }}</span>
-      <small>{{ person.title }}</small>
-    </div>
-  }
+  <isi-teacher-list [team]="team" />
 </section>
-<isi-next-page path="/programme" heading="Le programme"
-  >Explorer les enseignements par semestre</isi-next-page
->
+<isi-next-page path="/programme" heading="Le programme">
+  Explorer les enseignements par semestre
+</isi-next-page>

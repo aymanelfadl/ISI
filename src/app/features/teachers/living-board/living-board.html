@@ -1,0 +1,10 @@
+<div
+  class="stage"
+  aria-hidden="true"
+  (pointermove)="turn($event)"
+  (pointerleave)="turn()"
+  (pointercancel)="turn()"
+>
+  <canvas #surface class="slate"></canvas>
+  <canvas #display hidden></canvas>
+</div>
