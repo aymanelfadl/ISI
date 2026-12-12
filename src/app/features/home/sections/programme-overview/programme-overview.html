@@ -1,23 +1,45 @@
-<section id="parcours">
-  <div isiReveal>
-    <h2>Le programme</h2>
-    <h3>Deux ans, quatre semestres.</h3>
-    <p>
-      Après une première année commune, choisissez un parcours au troisième semestre. Le dernier
-      semestre est consacré à un stage ou à un mémoire de recherche.
-    </p>
-    <a class="action" routerLink="/programme">Voir le programme <isi-icon name="arrow-right" /></a>
+<section id="parcours" aria-labelledby="programme-heading">
+  <div class="visual">
+    <h2 id="programme-heading" isiReveal>Le programme</h2>
+    <div class="scene" isiReveal aria-hidden="true">
+      @defer (on viewport) {
+        <isi-programme-scene [track]="selectedTrack()" />
+      } @placeholder {
+        <img
+          class="poster"
+          [src]="'assets/images/programme/' + selectedTrack() + '.webp'"
+          alt=""
+          loading="lazy"
+        />
+      }
+    </div>
   </div>
-  <div class="tracks">
-    @for (track of tracks; track track.key) {
-      <details name="specialisation" isiReveal [style.--reveal-delay]="($index + 1) * 140 + 'ms'">
-        <summary><isi-icon [name]="track.icon" />{{ track.shortName }}</summary>
-        <ul>
-          @for (subject of track.modules; track subject.name) {
-            <li><isi-icon [name]="subject.icon" />{{ subject.name }}</li>
-          }
-        </ul>
-      </details>
-    }
+  <div class="content">
+    <div class="intro" isiReveal>
+      <h3>Deux ans, quatre semestres.</h3>
+      <p>
+        Après une première année commune, choisissez un parcours au troisième semestre. Le dernier
+        semestre est consacré à un stage ou à un mémoire de recherche.
+      </p>
+    </div>
+    <div class="tracks">
+      @for (track of tracks; track track.key) {
+        <details
+          #panel
+          name="specialisation"
+          isiReveal
+          [style.--reveal-delay]="($index + 1) * 140 + 'ms'"
+          (toggle)="panel.open && selectedTrack.set(track.key)"
+        >
+          <summary><isi-icon [name]="track.icon" />{{ track.shortName }}</summary>
+          <ul>
+            @for (subject of track.modules; track subject.name) {
+              <li><isi-icon [name]="subject.icon" />{{ subject.name }}</li>
+            }
+          </ul>
+        </details>
+      }
+    </div>
+    <a class="action" routerLink="/programme">Voir le programme <isi-icon name="arrow-right" /></a>
   </div>
 </section>
