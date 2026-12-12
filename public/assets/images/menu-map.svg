@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 430" fill="none">
+  <title>Plan illustré de Casablanca</title>
+  <defs>
+    <!-- Residential blocks, courtyards and side streets -->
+    <pattern id="blocks" width="172" height="124" patternUnits="userSpaceOnUse">
+      <rect width="172" height="124" fill="#f8fbfd"/>
+      <path fill="#e4edf3" d="M2 2h101v52H2zM107 2h63v52h-63zM2 58h57v64H2zM63 58h107v64H63z"/>
+      <path stroke="#edf4f8" stroke-width="5" d="M5 27h93M40 4v45M126 4v47M154 4v47M31 61v59M64 78h103M109 79v42M144 79v42"/>
+      <path fill="#eff5f8" d="M12 10h21v12H12zM49 34h35v11H49zM132 14h14v24h-14zM9 71h13v36H9zM72 89h27v21H72zM118 89h18v21h-18z"/>
+    </pattern>
+    <pattern id="trees" width="30" height="25" patternUnits="userSpaceOnUse">
+      <rect width="30" height="25" fill="#d9ebe3"/>
+      <g fill="#c4e0d4"><circle cx="7" cy="6" r="3"/><circle cx="21" cy="15" r="4"/></g>
+    </pattern>
+    <g id="avenues" stroke-linecap="round">
+      <path d="M-20 341L390 -28M-8 244L324 -16M-80 114L309 519M123 -43L605 470M251 -37L735 470M370 -33L256 493M471 -55L361 489M599 -40L481 487M725 -48L620 480M825 -19L711 478M954 -70L804 506M1105 -26L982 461M1166 -40L1497 476M974 -51L1312 481M1350 -59L1666 423"/>
+      <path d="M-80 23L660 174L1294 -45M-80 174L1123 432L1650 295M-20 379L564 159L1053 265L1640 117M-34 410L750 568M1284 -38L1600 444M594 -37L1622 170M911 467L1646 11M1104 485L1611 127"/>
+      <path d="M-34 260Q103 238 137 226L418 113Q468 96 543 109L905 185C991 201 1011 147 1079 131L1423 44L1654 -13M87 467L362 228C398 197 430 198 468 206L1043 330C1157 354 1202 309 1252 268L1577 -36"/>
+    </g>
+    <g id="boulevards">
+      <path d="M-30 309C115 365 207 278 307 278L668 291C857 298 865 201 1007 229L1353 301Q1387 310 1427 296L1648 238M-10 497L405 83Q451 37 517 51L839 121Q886 131 930 111L1244 -30M815 -20L860 67L1237 480M1073 461L1072 407Q1072 379 1105 363L1353 245Q1411 216 1400 136L1374 -31"/>
+    </g>
+    <g id="roundabout">
+      <circle r="20" fill="#fff" stroke="#dce8ee" stroke-width="2"/>
+      <circle r="11" fill="#c7e2d7"/>
+    </g>
+    <path id="shore" d="M-5 223L36 205L63 211L111 169L103 157L135 127L160 151L217 105L204 90L223 75L240 96L303 45L297 37L364 -7"/>
+  </defs>
+
+  <rect width="1600" height="430" fill="url(#blocks)" transform="translate(0 0)"/>
+  <g fill="url(#blocks)">
+    <path transform="rotate(12 736 260)" d="M-100 -190H1116L1170 580H-100Z"/>
+    <path transform="rotate(-39 1296 179)" d="M1215 -330H1939V989H1088L964 209Z"/>
+    <path transform="rotate(-12 244 308)" d="M-49 -38H355L231 399L0 548H-38Z"/>
+  </g>
+
+  <!-- Gardens, playing field and a university courtyard -->
+  <path fill="url(#trees)" d="M345 80L400 27L471 42L453 133L403 118ZM697 323L771 305L806 385L740 435L686 409ZM1240 21L1348 -12L1371 102L1313 123ZM30 302L91 290L112 374L53 403Z"/>
+  <g transform="translate(1510 335) rotate(-16)">
+    <rect x="-110" y="-68" width="253" height="180" rx="20" fill="url(#trees)"/>
+    <rect x="-78" y="-42" width="172" height="96" rx="48" fill="#c8e1d8" stroke="#f4faf7" stroke-width="7"/>
+    <g stroke="#ecf7f1" stroke-width="2">
+      <rect x="-47" y="-27" width="110" height="66"/>
+      <path d="M8 -27V39M-47 -10H-30V22H-47M63 -10H46V22H63"/>
+      <circle cx="8" cy="6" r="10"/>
+    </g>
+  </g>
+  <g transform="translate(514 377) rotate(12)">
+    <rect x="-55" y="-68" width="210" height="156" rx="9" fill="#daeae7"/>
+    <path stroke="#f9fcfd" stroke-width="6" d="M-30 -70V92M-58 11H156M-28 -40L130 74M-28 62L136 -47"/>
+    <path stroke="#c9dce2" stroke-width="14" d="M1 0V-36H60V-5M88 -36H127V-4M1 30V59H120V30"/>
+    <circle r="12" cx="63" cy="10" fill="#c4e4ef"/>
+  </g>
+  <use href="#avenues" stroke="#dce7ee" stroke-width="9"/>
+  <use href="#avenues" stroke="white" stroke-width="7"/>
+  <use href="#boulevards" stroke="#d5e2ea" stroke-width="19"/>
+  <use href="#boulevards" stroke="white" stroke-width="16"/>
+  <use href="#boulevards" stroke="#e2ecf1" stroke-width="3"/>
+  <use href="#roundabout" x="307" y="278"/>
+  <use href="#roundabout" x="860" y="67"/>
+  <use href="#roundabout" x="1072" y="407"/>
+  <use href="#roundabout" x="1400" y="136"/>
+
+  <!-- Atlantic coast and harbour -->
+  <use href="#shore" stroke="white" stroke-width="18"/>
+  <path d="M-5 223L36 205L63 211L111 169L103 157L135 127L160 151L217 105L204 90L223 75L240 96L303 45L297 37L364 -7H-5Z" fill="#c4e4f1"/>
+  <use href="#shore" stroke="#a8d7ea" stroke-width="3"/>
+  <path stroke="#f6fbfe" stroke-width="6" d="M103 160L69 121L178 34L193 53M161 133L139 110M173 124L151 101M185 114L163 91M197 105L175 82"/>
+  <path stroke="#eaf6fa" stroke-width="2" d="M-35 156L144 -3M-36 147L132 -4M87 116L149 66"/>
+</svg>

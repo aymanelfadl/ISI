@@ -1,0 +1,57 @@
+<nav aria-label="Navigation principale">
+  <div class="map">
+    <div class="stops" (pointerleave)="destination.set(null)" (focusout)="destination.set(null)">
+      <svg class="tracks" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <path
+            id="metro-line"
+            vector-effect="non-scaling-stroke"
+            d="M50 195 H60 Q70 195 78 183 L122 117 Q130 105 140 105 H260
+               Q270 105 278 117 L322 183 Q330 195 340 195 H460
+               Q470 195 478 183 L522 117 Q530 105 540 105 H660
+               Q670 105 678 117 L722 183 Q730 195 740 195 H750"
+          />
+        </defs>
+        <use href="#metro-line" stroke="white" stroke-width="11" />
+        <use href="#metro-line" stroke="currentColor" stroke-width="5" />
+        <use href="#metro-line" class="route" stroke-width="5" [style.clip-path]="routeClip()" />
+      </svg>
+      @for (link of links; track link.path; let i = $index) {
+        <a
+          class="page-link"
+          [routerLink]="'/' + link.path"
+          [attr.aria-current]="link.current() ? 'page' : null"
+          (pointerenter)="destination.set(i)"
+          (focus)="destination.set(i)"
+          (click)="navigate.emit()"
+        >
+          <span class="station"><isi-icon [name]="link.icon" /></span>
+          {{ link.label }}
+          <isi-icon class="next" name="arrow-right" />
+        </a>
+      }
+    </div>
+  </div>
+  <div class="access wrap">
+    <a
+      [href]="itineraryLink"
+      aria-label="Itinéraire vers la FSAC"
+      target="_blank"
+      rel="noopener"
+      (click)="navigate.emit()"
+    >
+      <isi-icon name="map-pin-line" />
+      <span>Itinéraire <span class="destination">vers la FSAC</span></span>
+      <isi-icon class="external" name="arrow-up-right" />
+    </a>
+    <a
+      class="action primary"
+      href="https://isi.badrabba.com/"
+      target="_blank"
+      rel="noopener"
+      (click)="navigate.emit()"
+    >
+      Espace étudiant <isi-icon name="arrow-up-right" />
+    </a>
+  </div>
+</nav>

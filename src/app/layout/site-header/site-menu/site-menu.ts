@@ -1,0 +1,33 @@
+import { Component, computed, inject, output, signal } from '@angular/core';
+import { isActive, Router, RouterLink } from '@angular/router';
+import { Icon } from '@shared/ui/icon/icon';
+import { itineraryLink } from '@mock/contact.json';
+import { navigation } from '../../navigation';
+
+@Component({
+  selector: 'isi-site-menu',
+  imports: [RouterLink, Icon],
+  templateUrl: './site-menu.html',
+  styleUrl: './site-menu.css',
+})
+export class SiteMenu {
+  private readonly router = inject(Router);
+  readonly links = navigation.map((link) => ({
+    ...link,
+    current: isActive('/' + link.path, this.router, { paths: link.path ? 'subset' : 'exact' }),
+  }));
+  readonly itineraryLink = itineraryLink;
+  readonly navigate = output<void>();
+  readonly destination = signal<number | null>(null);
+
+  // The SVG line runs from the first station to the last, with equal gaps.
+  readonly routeClip = computed(() => {
+    const current = this.links.findIndex((link) => link.current());
+    const from = Math.max(0, current);
+    const to = this.destination() ?? from;
+    const step = 100 / (this.links.length - 1);
+    const left = Math.min(from, to) * step;
+    const right = 100 - Math.max(from, to) * step;
+    return `inset(-10% ${right}% -10% ${left}%)`;
+  });
+}
