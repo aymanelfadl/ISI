@@ -1,30 +1,40 @@
+<div class="backdrop" aria-hidden="true" (click)="closeMenu(toggle)"></div>
 <header
-  (window:resize)="onResize(toggle)"
-  [class.open]="menuOpen()"
-  (keydown.escape)="closeMenu(toggle)"
+  [class.over-photo]="overPhoto()"
+  (pointerleave)="leaveMenu($event)"
+  (document:keydown.escape)="closeMenu(toggle)"
 >
-  <a class="brand" routerLink="/" aria-label="Master ISI, accueil" (click)="menuOpen.set(false)">
-    <img src="assets/images/logo-isi.png" alt="Master ISI" />
-    <span><img src="assets/images/logo-fsac.png" alt="Université Hassan II, FSAC" /></span>
-  </a>
-  <button
-    #toggle
-    class="toggle"
-    aria-controls="navigation"
-    [attr.aria-expanded]="menuOpen()"
-    [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Menu'"
-    (click)="toggleMenu()"
-  >
-    <isi-icon [name]="menuOpen() ? 'x' : 'list'" />
-  </button>
-  <nav id="navigation" aria-label="Navigation principale">
-    @for (link of links; track link.path) {
-      <a [routerLink]="['/', link.path]" (click)="menuOpen.set(false)">
-        <isi-icon [name]="link.icon" />{{ link.label }}<isi-icon class="next" name="arrow-right" />
-      </a>
-    }
-    <a class="action" href="https://isi.badrabba.com/" target="_blank" rel="noopener">
-      Espace étudiant <isi-icon name="arrow-up-right" />
+  <div class="bar wrap">
+    <a
+      class="brand"
+      routerLink="/"
+      aria-label="{{ faculty }}, {{ university }} – Master ISI, accueil"
+      (click)="closeMenu()"
+    >
+      <span class="faculty">
+        <img src="assets/images/logo-fsac.png" alt="Université Hassan II, FSAC" />
+        <strong>{{ faculty }}</strong>
+        <span>{{ university }}</span>
+      </span>
+      <img
+        class="master"
+        [src]="overPhoto() ? 'assets/images/logo-isi-white.png' : 'assets/images/logo-isi.png'"
+        alt="Master ISI"
+      />
     </a>
-  </nav>
+    <button
+      #toggle
+      type="button"
+      class="toggle"
+      aria-controls="navigation"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Menu'"
+      (pointerenter)="openOnHover($event)"
+      (click)="toggleMenu()"
+    >
+      <span>{{ menuOpen() ? 'Fermer' : 'Menu' }}</span>
+      <isi-icon class="menu-mark" [name]="menuOpen() ? 'x' : 'map-trifold'" />
+    </button>
+  </div>
+  <isi-site-menu id="navigation" [inert]="!menuOpen()" (navigate)="closeMenu(toggle)" />
 </header>

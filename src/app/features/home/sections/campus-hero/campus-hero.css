@@ -2,6 +2,7 @@
 
 .hero {
   @apply relative isolate bg-ink text-white;
+  padding-top: var(--header-height);
 }
 .scene,
 .hero::before {
@@ -22,7 +23,7 @@
   content: '';
   z-index: -1;
   background:
-    linear-gradient(#021d3308, #021d3300 64%, #021d33c7),
+    linear-gradient(#021d33cb, #021d3300 32%, #021d3300 64%, #021d33c7),
     linear-gradient(90deg, #021d33e6, #021d33bf 38%, #021d3338 75%, #021d332e);
 }
 .content {
@@ -99,7 +100,7 @@ h1 {
 }
 @media (max-width: 760px) {
   .hero::before {
-    background: linear-gradient(#021d3326, #021d336e 31%, #021d33e0 60%, #021d33fa);
+    background: linear-gradient(#021d33db, #021d3359 25%, #021d33e0 60%, #021d33fa);
   }
   .content {
     padding: 160px 0 32px;

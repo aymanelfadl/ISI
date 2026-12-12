@@ -3,7 +3,11 @@
 :root {
   @apply font-sans font-medium text-ink;
   --page: min(1240px, 86.11%);
+  --header-height: 96px;
   line-height: 1.5;
+}
+html:has(isi-site-header.open) {
+  overflow: hidden;
 }
 * {
   @apply box-border;
@@ -62,6 +66,7 @@ h2 {
 @media (max-width: 760px) {
   :root {
     --page: calc(100% - 44px);
+    --header-height: 72px;
   }
   .action {
     @apply min-h-11 gap-2.5;
