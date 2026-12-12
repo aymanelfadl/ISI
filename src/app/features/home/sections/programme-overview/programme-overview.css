@@ -45,7 +45,7 @@ h3 {
   letter-spacing: -0.005em;
 }
 #parcours .action {
-  @apply mt-8 bg-mist text-fsac;
+  @apply mt-8 bg-fsac/5 text-fsac;
 }
 .tracks {
   @apply mt-7;
@@ -82,7 +82,7 @@ details[open] summary::after {
   height: 3px;
 }
 ul {
-  @apply m-0 px-5 py-4 bg-mist;
+  @apply m-0 px-5 py-4 bg-fsac/5;
 }
 li {
   @apply gap-4 py-1.5 px-0;

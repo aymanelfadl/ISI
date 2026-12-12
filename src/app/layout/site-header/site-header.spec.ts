@@ -72,18 +72,18 @@ it('ignore le survol tactile et conserve l’ouverture au toucher', async () => 
   expect(menu.inert).toBe(false);
 });
 
-it('ferme le menu après navigation et réserve le bandeau transparent à l’accueil', async () => {
+it('ferme le menu après navigation et conserve le logo bleu', async () => {
   const { fixture, header, toggle, menu } = await setupHeader();
-  expect(header.querySelector('.over-photo')).toBeTruthy();
+  const master = header.querySelector<HTMLImageElement>('.master')!;
+  expect(master.getAttribute('src')).toBe('assets/images/logo-isi.png');
   toggle.click();
   await fixture.whenStable();
-  expect(header.querySelector('.over-photo')).toBeNull();
 
   menu.querySelector<HTMLAnchorElement>('a[href="/programme"]')!.click();
   await fixture.whenStable();
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
   expect(menu.querySelector('[aria-current="page"]')?.textContent).toContain('Programme');
-  expect(header.querySelector('.over-photo')).toBeNull();
+  expect(master.getAttribute('src')).toBe('assets/images/logo-isi.png');
 });
 
 it('prévisualise le trajet au clavier sans changer de page', async () => {

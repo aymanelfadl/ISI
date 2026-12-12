@@ -19,7 +19,7 @@ h2 {
 }
 
 .action {
-  @apply bg-mist;
+  @apply bg-fsac/5;
   grid-area: 1 / 2;
 }
 

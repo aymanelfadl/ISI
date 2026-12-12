@@ -1,0 +1,105 @@
+import { TestBed } from '@angular/core/testing';
+import { scientists } from './content/scientists';
+import { NotebookIllustration } from './notebook-illustration';
+
+async function setupNotebook() {
+  const fixture = TestBed.createComponent(NotebookIllustration);
+  await fixture.whenStable();
+  const element: HTMLElement = fixture.nativeElement;
+  return { fixture, element };
+}
+
+it('garde une illustration sans commandes 3D quand WebGL est indisponible', async () => {
+  const { element } = await setupNotebook();
+  expect(element.querySelector('img')?.getAttribute('src')).toContain('master-isi-cover.webp');
+  expect(element.querySelector('button')).toBeNull();
+});
+
+it('revient à la couverture depuis la première page au clavier ou avec la flèche', async () => {
+  const { fixture, element } = await setupNotebook();
+  fixture.componentInstance.mode.set('closed');
+  fixture.detectChanges();
+  const transcript = element.querySelector('[aria-live]')!;
+  const cover = element.querySelector<HTMLButtonElement>('.cover')!;
+  expect(cover.textContent).toContain('Ouvrir le carnet');
+  expect(element.textContent).toContain('Et si votre histoire commençait ici');
+  expect(element.querySelector('.credits')).toBeNull();
+  cover.click();
+  fixture.detectChanges();
+  expect(element.querySelector('.invitation')).toBeNull();
+  expect(transcript.textContent).toContain('Alan Turing');
+  expect(transcript.textContent).toContain('La machine de Turing');
+  expect(element.querySelector('.credits')?.getAttribute('href')).toBe(
+    'assets/images/notebook/credits.html',
+  );
+  cover.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+  fixture.detectChanges();
+  expect(transcript.textContent).toContain('Carnet de route');
+  expect(element.querySelectorAll('button')).toHaveLength(1);
+  cover.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  fixture.detectChanges();
+  const previous = element.querySelector<HTMLButtonElement>(
+    '[aria-label="Retour à la couverture"]',
+  )!;
+  previous.focus();
+  previous.click();
+  fixture.detectChanges();
+  expect(document.activeElement).toBe(cover);
+  expect(cover.textContent).toContain('Ouvrir le carnet');
+});
+
+it('conserve la page en fermant le carnet et revient à 01 depuis 02', async () => {
+  const { fixture, element } = await setupNotebook();
+  fixture.componentInstance.mode.set('open');
+  fixture.detectChanges();
+  const transcript = element.querySelector('[aria-live]')!;
+  const cover = element.querySelector<HTMLButtonElement>('.cover')!;
+  element.querySelector<HTMLButtonElement>('[aria-label="Page suivante"]')!.click();
+  fixture.detectChanges();
+  expect(transcript.textContent).toContain('Fei-Fei Li');
+  expect(transcript.textContent).toContain('ImageNet');
+  cover.click();
+  fixture.detectChanges();
+  cover.click();
+  fixture.detectChanges();
+  expect(transcript.textContent).toContain('Fei-Fei Li');
+  element.querySelector<HTMLButtonElement>('[aria-label="Page précédente"]')!.click();
+  fixture.detectChanges();
+  expect(transcript.textContent).toContain('Alan Turing');
+});
+
+it('termine le carnet après la dernière citation et le rouvre à la première page', async () => {
+  const { fixture, element } = await setupNotebook();
+  const notebook = fixture.componentInstance;
+  notebook.mode.set('open');
+  fixture.detectChanges();
+  const cover = element.querySelector<HTMLButtonElement>('.cover')!;
+
+  for (const author of scientists) {
+    expect(element.querySelector('[aria-live]')?.textContent).toContain(author.name);
+    const next = element.querySelector<HTMLButtonElement>('button:last-child')!;
+    next.focus();
+    next.click();
+    fixture.detectChanges();
+  }
+
+  expect(element.querySelector('.invitation')).not.toBeNull();
+  expect(element.querySelector('.credits')).toBeNull();
+  expect(document.activeElement).toBe(cover);
+  expect(cover.textContent).toContain('Ouvrir le carnet');
+  cover.click();
+  fixture.detectChanges();
+  expect(element.querySelector('[aria-live]')?.textContent).toContain(scientists[0].name);
+});
+
+it('propose de terminer au clavier sur la dernière page', async () => {
+  const { fixture, element } = await setupNotebook();
+  fixture.componentInstance.mode.set('open');
+  fixture.componentInstance.index.set(scientists.length - 1);
+  fixture.detectChanges();
+  const end = element.querySelector<HTMLButtonElement>('[aria-label="Terminer le carnet"]')!;
+  end.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  fixture.detectChanges();
+  expect(fixture.componentInstance.mode()).toBe('closed');
+  expect(fixture.componentInstance.index()).toBe(0);
+});

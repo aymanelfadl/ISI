@@ -1,0 +1,93 @@
+@reference '../../../../../../theme.css';
+
+:host {
+  @apply block relative w-full;
+}
+.sr-only {
+  @apply sr-only;
+}
+.stage {
+  @apply relative;
+  aspect-ratio: 3/2;
+  container-type: inline-size;
+}
+.interactive {
+  @apply cursor-pointer;
+  touch-action: pan-y pinch-zoom;
+}
+canvas,
+img {
+  /* Reserve space above the covers for the lifted edge of a turning leaf. */
+  @apply absolute bottom-0 left-0 w-full pointer-events-none;
+  height: 118.75%;
+  filter: drop-shadow(1px 4px 3px rgb(10 35 57 / 21%))
+    drop-shadow(3px 13px 12px rgb(10 39 60 / 12%));
+}
+.invitation {
+  @apply absolute text-fsac text-center pointer-events-none;
+  top: 11%;
+  right: -2%;
+  width: 27%;
+  transform: rotate(5deg);
+  font:
+    600 clamp(1rem, 4.1cqi, 1.75rem)/1.05 'Caveat Variable',
+    cursive;
+  text-wrap: balance;
+}
+.invitation svg {
+  @apply block;
+  margin: 0.2em 0 0 3%;
+  width: 56%;
+  fill: none;
+  stroke: #e8790a;
+  stroke-width: 3.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .invitation {
+    transition: opacity 200ms 650ms;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+.controls {
+  @apply flex items-center justify-center gap-2 text-fsac;
+  min-height: 44px;
+  margin-top: 10px;
+}
+button {
+  @apply inline-flex items-center justify-center gap-2 min-h-11 min-w-11;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.credits {
+  @apply absolute top-full left-1/2 -translate-x-1/2 inline-flex items-center justify-center min-h-6 text-xs text-secondary underline underline-offset-2;
+}
+.credits:hover {
+  @apply text-fsac;
+}
+.cover {
+  --size: 19px;
+}
+button:hover {
+  @apply text-ink;
+}
+.cover:hover {
+  @apply underline underline-offset-4;
+}
+@media (max-width: 540px) {
+  .stage {
+    margin-inline: max(-4%, -14px);
+  }
+  .invitation {
+    right: 0;
+    width: 25%;
+    font-size: max(1rem, 4.2cqi);
+    transform: rotate(3deg);
+  }
+  .controls {
+    margin-top: 4px;
+  }
+}

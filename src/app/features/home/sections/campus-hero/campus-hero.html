@@ -1,48 +1,36 @@
-<section
-  class="hero"
-  aria-label="Découvrir le campus"
-  aria-roledescription="carrousel"
-  (keydown.arrowleft)="changeSlide(-1)"
-  (keydown.arrowright)="changeSlide(1)"
->
-  @for (photo of photos; track photo.src; let i = $index) {
-    <img
-      class="scene"
-      [class.active]="activeSlide() === i"
-      fill
-      [ngSrc]="photo.src"
-      [alt]="photo.alt"
-      [attr.aria-hidden]="activeSlide() !== i"
-      [priority]="i === 0"
-    />
-  }
-  <div class="content">
-    <h1>{{ hero.title }}</h1>
+<section class="hero wrap" aria-labelledby="master-title">
+  <div class="intro">
+    <p class="welcome">{{ hero.welcome }}</p>
+    <h1 id="master-title">
+      {{ hero.title }}
+      <svg class="underline" viewBox="0 0 140 15" aria-hidden="true">
+        <path d="M1 11Q51 -1 136 3Q141 4 137 6Q66 5 6 14Z" />
+        <path d="M27 14Q78 6 116 9Q117 10 106 10Q73 10 27 15Z" />
+      </svg>
+    </h1>
     <p class="degree">{{ hero.subtitle }}</p>
-    <p class="faculty">{{ hero.faculty }}<br />{{ hero.university }}</p>
+    <p class="description">{{ hero.description }}</p>
+    <p class="faculty">
+      <isi-icon name="bank" />
+      <span>
+        <strong>{{ hero.faculty }}</strong>
+        {{ hero.university }}
+      </span>
+    </p>
     <div class="actions">
-      <a class="action" href="#parcours">{{ hero.cta_primary }} <isi-icon name="arrow-right" /></a>
-      <a class="action" routerLink="/admission"
-        >{{ hero.cta_secondary }} <isi-icon name="arrow-right"
-      /></a>
-    </div>
-    <div class="gallery">
-      <div class="progress">
-        @for (photo of photos; track photo.src; let i = $index) {
-          <button
-            [attr.aria-label]="photo.caption"
-            [attr.aria-pressed]="activeSlide() === i"
-            (click)="activeSlide.set(i)"
-          ></button>
-        }
-      </div>
-      <span aria-live="polite">{{ photos[activeSlide()].caption }}</span>
-      <button class="circle" aria-label="Photo précédente" (click)="changeSlide(-1)">
-        <isi-icon name="arrow-left" />
-      </button>
-      <button class="circle" aria-label="Photo suivante" (click)="changeSlide(1)">
-        <isi-icon name="arrow-right" />
-      </button>
+      <a class="action primary" routerLink="/programme">
+        {{ hero.cta_primary }} <isi-icon name="arrow-right" />
+      </a>
+      <a class="action admission" routerLink="/admission">
+        {{ hero.cta_secondary }} <isi-icon name="arrow-right" />
+      </a>
     </div>
   </div>
+  <isi-notebook-illustration />
+  <a class="discover" href="#parcours" aria-label="Découvrir les parcours">
+    Découvrir
+    <svg viewBox="0 0 41 42" aria-hidden="true">
+      <path d="M3 5C25 1 37 15 30 37M21 25Q25 31 30 38Q34 31 39 28" />
+    </svg>
+  </a>
 </section>

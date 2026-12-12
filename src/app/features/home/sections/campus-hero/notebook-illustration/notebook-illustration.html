@@ -1,0 +1,77 @@
+<div
+  class="stage"
+  [class.interactive]="mode() !== 'loading' && mode() !== 'still'"
+  (pointerdown)="begin($event)"
+  (pointerup)="release($event)"
+>
+  <canvas
+    #canvas
+    aria-hidden="true"
+    [hidden]="mode() === 'still'"
+    (webglcontextlost)="showFallback()"
+  ></canvas>
+  @if (mode() === 'closed') {
+    <p class="invitation">
+      Et si votre histoire commençait ici ?
+      <svg viewBox="0 0 114 84" aria-hidden="true">
+        <path
+          d="M96 5C110 28 97 51 77 46C57 41 67 20 79 30C96 45 71 73 10 70M26 57Q19 65 7 70Q17 74 25 80"
+        />
+      </svg>
+    </p>
+  }
+  @if (mode() === 'still') {
+    <img
+      src="assets/images/master-isi-cover.webp"
+      alt="Carnet de route du Master ISI, FSAC. De la curiosité à votre futur métier."
+      width="1366"
+      height="1082"
+    />
+  }
+</div>
+<div
+  class="controls"
+  role="group"
+  aria-label="Carnet de route du Master ISI"
+  (keydown.arrowleft)="turn(-1)"
+  (keydown.arrowright)="turn(1)"
+>
+  @if (mode() === 'open') {
+    <button [attr.aria-label]="previousLabel()" [title]="previousLabel()" (click)="turn(-1)">
+      <isi-icon name="arrow-left" />
+    </button>
+  }
+  @if (mode() !== 'loading' && mode() !== 'still') {
+    <button #coverButton class="cover" (click)="toggle()">
+      @switch (mode()) {
+        @case ('animating') {
+          Passer l’animation
+        }
+        @case ('closed') {
+          <isi-icon name="book-open-text" /> Ouvrir le carnet
+        }
+        @case ('open') {
+          <isi-icon name="books" /> Fermer le carnet
+        }
+      }
+    </button>
+  }
+  @if (mode() === 'open') {
+    <button [attr.aria-label]="nextLabel()" [title]="nextLabel()" (click)="turn(1)">
+      <isi-icon name="arrow-right" />
+    </button>
+  }
+</div>
+@if (mode() === 'open') {
+  <a class="credits" href="assets/images/notebook/credits.html" target="_blank" rel="noopener">
+    Crédits photos<span class="sr-only"> (nouvel onglet)</span>
+  </a>
+}
+<div class="sr-only" aria-live="polite" aria-atomic="true">
+  @if (mode() === 'open') {
+    <blockquote [attr.cite]="author().source">{{ author().lines.join(' ') }}</blockquote>
+    {{ author().name }}, {{ author().caption }}. {{ author().contribution }}. Traduit de l’anglais.
+  } @else if (mode() === 'closed') {
+    Master ISI. Carnet de route. De la curiosité à votre futur métier. FSAC.
+  }
+</div>
