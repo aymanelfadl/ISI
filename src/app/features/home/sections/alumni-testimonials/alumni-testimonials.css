@@ -1,7 +1,7 @@
 @reference '../../../../../theme.css';
 
 section {
-  @apply bg-mist;
+  @apply bg-line;
 }
 
 .content {
