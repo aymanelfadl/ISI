@@ -1,10 +1,23 @@
 @import './theme.css';
 
+@font-face {
+  font-family: 'Caveat Variable';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2') format('woff2');
+}
+
 :root {
   @apply font-sans font-medium text-ink;
+  --page-background: white;
+  background-color: var(--page-background);
   --page: min(1240px, 86.11%);
   --header-height: 96px;
   line-height: 1.5;
+}
+:root:has(isi-campus-hero) {
+  --page-background: var(--color-mist);
 }
 html:has(isi-site-header.open) {
   overflow: hidden;

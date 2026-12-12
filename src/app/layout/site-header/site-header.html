@@ -1,9 +1,5 @@
 <div class="backdrop" aria-hidden="true" (click)="closeMenu(toggle)"></div>
-<header
-  [class.over-photo]="overPhoto()"
-  (pointerleave)="leaveMenu($event)"
-  (document:keydown.escape)="closeMenu(toggle)"
->
+<header (pointerleave)="leaveMenu($event)" (document:keydown.escape)="closeMenu(toggle)">
   <div class="bar wrap">
     <a
       class="brand"
@@ -16,11 +12,7 @@
         <strong>{{ faculty }}</strong>
         <span>{{ university }}</span>
       </span>
-      <img
-        class="master"
-        [src]="overPhoto() ? 'assets/images/logo-isi-white.png' : 'assets/images/logo-isi.png'"
-        alt="Master ISI"
-      />
+      <img class="master" src="assets/images/logo-isi.png" alt="Master ISI" />
     </a>
     <button
       #toggle

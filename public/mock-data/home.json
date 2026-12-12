@@ -42,13 +42,14 @@
     }
   ],
   "hero": {
+    "welcome": "Bienvenue dans votre prochain chapitre.",
     "title": "Master ISI",
     "subtitle": "Ingénierie des Systèmes Intelligents",
+    "description": "Un lieu pour apprendre, expérimenter et construire ensemble les technologies de demain.",
     "faculty": "Faculté des Sciences Aïn Chock",
     "university": "Université Hassan II de Casablanca",
-    "cta_primary": "Explorer les parcours",
-    "cta_secondary": "Admission",
-    "image": "/assets/images/campus-aerial.jpg"
+    "cta_primary": "Explorer le programme",
+    "cta_secondary": "Admission"
   },
   "why_isi": {
     "badge": "Pourquoi nous choisir",

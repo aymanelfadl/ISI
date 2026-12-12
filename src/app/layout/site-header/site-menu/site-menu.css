@@ -10,7 +10,8 @@
   @apply invisible;
 }
 nav {
-  @apply grid bg-white text-fsac;
+  @apply grid text-fsac;
+  background-color: var(--page-background);
   grid-template-rows: 1fr auto;
   min-height: 100%;
 }
@@ -91,7 +92,8 @@ nav {
   }
   .map {
     background-image:
-      linear-gradient(90deg, white, #ffffffe6 42%, #ffffff4d), url('/assets/images/menu-map.svg');
+      linear-gradient(90deg, var(--page-background) 32%, transparent 130%),
+      url('/assets/images/menu-map.svg');
   }
   .stops {
     --diameter: 40px;

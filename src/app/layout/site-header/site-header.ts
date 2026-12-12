@@ -1,5 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { isActive, Router, RouterLink } from '@angular/router';
+import { Component, computed, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { hero } from '@mock/home.json';
 import { Icon } from '@shared/ui/icon/icon';
 import { SiteMenu } from './site-menu/site-menu';
@@ -10,17 +10,14 @@ import { SiteMenu } from './site-menu/site-menu';
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',
   host: {
-    '[class.home]': 'home()',
     '[class.open]': 'menuOpen()',
   },
 })
 export class SiteHeader {
   readonly faculty = hero.faculty;
   readonly university = 'Université Hassan II';
-  readonly home = isActive('/', inject(Router), { paths: 'exact' });
   private readonly openedBy = signal<'hover' | 'press' | null>(null);
   readonly menuOpen = computed(() => this.openedBy() !== null);
-  readonly overPhoto = computed(() => this.home() && !this.menuOpen());
 
   openOnHover(event: PointerEvent) {
     if (event.pointerType === 'mouse' && !this.menuOpen()) this.openedBy.set('hover');

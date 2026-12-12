@@ -3,14 +3,9 @@
 :host {
   @apply relative z-10 block;
 }
-:host(.home) {
-  height: 0;
-}
 header {
-  @apply relative bg-white text-fsac;
-}
-.over-photo {
-  @apply bg-transparent text-white;
+  @apply relative text-fsac;
+  background-color: var(--page-background);
 }
 .bar,
 .brand,
@@ -35,7 +30,7 @@ header {
   font-size: 1.1em;
 }
 .faculty img {
-  @apply object-cover object-top bg-white;
+  @apply object-cover object-top;
   width: 13.5em;
   aspect-ratio: 1123 / 300;
   margin-bottom: 0.35em;
@@ -91,9 +86,6 @@ header {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  header {
-    transition: background-color 220ms;
-  }
   .menu-mark {
     transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
   }
