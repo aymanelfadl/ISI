@@ -1,0 +1,10 @@
+<canvas
+  #canvas
+  [hidden]="still()"
+  (pointermove)="move($event)"
+  (pointerleave)="reset()"
+  (pointercancel)="reset()"
+></canvas>
+@if (still()) {
+  <img [src]="'assets/images/programme/' + track() + '.webp'" alt="" />
+}

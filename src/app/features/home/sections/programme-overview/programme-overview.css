@@ -3,15 +3,37 @@
 #parcours {
   @apply m-auto grid justify-between;
   width: var(--page);
-  grid-template-columns: 40% 51.61%;
+  grid-template-columns: 43% 51.61%;
   padding: 70px 0 88px;
 }
+.visual {
+  @apply min-w-0;
+}
+.scene {
+  @apply relative w-full;
+  aspect-ratio: 37 / 30;
+  margin-top: 25px;
+  isolation: isolate;
+}
+.scene::before {
+  @apply absolute inset-x-0 bottom-0;
+  content: '';
+  height: 43%;
+  background: radial-gradient(ellipse, #13568140, transparent 67%);
+  z-index: -1;
+}
+.poster {
+  @apply h-full w-full;
+}
 h2,
-.tracks .icon {
+summary {
   @apply text-fsac;
 }
+h2 {
+  font-size: clamp(2rem, 4.3vw, 2.8rem);
+}
 h3 {
-  margin: 33px 0 21px;
+  margin: 6px 0 14px;
   font-size: 1.375rem;
   line-height: 31px;
   letter-spacing: -0.05em;
@@ -26,7 +48,7 @@ h3 {
   @apply mt-8 bg-mist text-fsac;
 }
 .tracks {
-  @apply self-start;
+  @apply mt-7;
   border-bottom: 1px solid var(--color-line);
 }
 details {
@@ -69,8 +91,27 @@ li {
 @media (max-width: 760px) {
   #parcours {
     @apply grid-cols-1;
-    gap: 37px;
+    gap: 0;
     padding: 42px 0;
+  }
+  .visual,
+  .content {
+    @apply contents;
+  }
+  .scene {
+    @apply mx-auto;
+    order: 1;
+    max-width: 370px;
+  }
+  .tracks,
+  .action {
+    order: 2;
+  }
+  .action {
+    @apply justify-self-start;
+  }
+  .tracks {
+    @apply mt-5;
   }
   h3 {
     margin: 26px 0 19px;

@@ -1,0 +1,11 @@
+@reference '../../../../../../theme.css';
+
+:host,
+img,
+canvas:not([hidden]) {
+  @apply block w-full h-full;
+}
+
+canvas {
+  touch-action: pan-y pinch-zoom;
+}
