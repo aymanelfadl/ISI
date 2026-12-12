@@ -1,0 +1,12 @@
+{
+  "name": "master-isi",
+  "compatibility_date": "2026-12-08",
+  "previews": {},
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./dist/master-isi-angular/browser",
+    "not_found_handling": "single-page-application"
+  }
+}
