@@ -1,0 +1,102 @@
+<dialog
+  #reader
+  [attr.aria-label]="'Album de la promotion ' + album().year"
+  (cancel)="$event.preventDefault(); close()"
+  (keydown.arrowleft)="flip(-1)"
+  (keydown.arrowright)="flip(1)"
+>
+  <div class="mist" aria-hidden="true"></div>
+  <header>
+    <button
+      type="button"
+      (click)="directory.open()"
+      aria-label="Rechercher un étudiant dans l’index"
+    >
+      <isi-icon name="magnifying-glass" /> Index
+    </button>
+    <span>Promotion {{ album().year }}</span>
+    <button type="button" (click)="close()">Fermer <isi-icon name="x" /></button>
+  </header>
+
+  <div class="book" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
+    <div #pages class="pages">
+      @for (page of visible(); track page) {
+        <isi-album-page
+          [album]="album()"
+          [page]="page"
+          [class.right]="$last"
+          (showStudent)="show($event)"
+        />
+      }
+      @if (turn(); as leaf) {
+        @if (!mobile()) {
+          <isi-album-page
+            [album]="album()"
+            inert
+            aria-hidden="true"
+            class="stationary"
+            [class.right]="leaf.backward"
+            [page]="leaf.from + (leaf.backward ? 1 : -1)"
+          />
+        }
+        <div
+          class="leaf"
+          [class.backward]="leaf.backward"
+          aria-hidden="true"
+          inert
+          (animationend)="turn.set(null)"
+        >
+          <isi-album-page
+            [album]="album()"
+            [page]="leaf.from"
+            [class.right]="!leaf.backward || mobile()"
+          />
+          @if (!mobile()) {
+            <isi-album-page
+              [album]="album()"
+              class="back"
+              [page]="leaf.to"
+              [class.right]="leaf.backward"
+            />
+          }
+        </div>
+      }
+    </div>
+    <div #cover class="cover" aria-hidden="true" inert>
+      <isi-book-cover [album]="album()" />
+      <isi-book-spine [year]="album().year" />
+      @if (!mobile()) {
+        <isi-album-page [album]="album()" class="inside" [page]="first()" />
+      }
+    </div>
+  </div>
+
+  <nav aria-label="Feuilleter l’album">
+    <button
+      type="button"
+      aria-label="Page précédente"
+      [disabled]="first() === 0"
+      (click)="flip(-1)"
+    >
+      <isi-icon name="arrow-left" />
+    </button>
+    <p aria-live="polite" aria-atomic="true">
+      @if (first() === last()) {
+        Page {{ first() + 1 }}
+      } @else {
+        Pages {{ first() + 1 }}–{{ last() + 1 }}
+      }
+      sur {{ count() }}
+    </p>
+    <button
+      type="button"
+      aria-label="Page suivante"
+      [disabled]="last() === count() - 1"
+      (click)="flip(1)"
+    >
+      <isi-icon name="arrow-right" />
+    </button>
+  </nav>
+</dialog>
+<isi-student-index [album]="album()" #directory (selected)="show($event)" />
+<isi-student-profile [year]="album().year" />

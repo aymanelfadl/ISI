@@ -1,0 +1,72 @@
+:host {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  margin-inline: auto;
+  width: min(100%, 1180px);
+  aspect-ratio: 1774 / 766;
+}
+.cabinet,
+.cabinet::before,
+.cabinet::after {
+  position: absolute;
+  inset: 0;
+}
+.cabinet {
+  /* Exclude the transparent space above and below the cabinet from its layout. */
+  inset-block: -9.4% -6.4%;
+  /* Trim below the brass line at y = 819 of the 887px artwork. */
+  --base-trim: 7.67%;
+  filter: saturate(0.73) brightness(0.85) drop-shadow(2px 3px 3px #18233766)
+    drop-shadow(11px 12px 8px #0d1e384f);
+}
+.cabinet::before,
+.cabinet::after {
+  background: url('/assets/images/promotions/moroccan-shelves.webp') left top / 100% 100% no-repeat;
+}
+.cabinet::before {
+  content: '';
+  clip-path: inset(0 0 var(--base-trim));
+}
+
+/* The upper ledge is 440 pixels below the top of the 766-pixel cabinet. */
+.shelf {
+  position: absolute;
+  container-type: size;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(5px, 0.55vw, 8px);
+  bottom: 42.5%;
+  height: 42%;
+  left: 8.4%;
+  width: 36%;
+}
+@media (max-width: 870px) {
+  :host {
+    width: min(100%, 550px);
+    aspect-ratio: 1.12;
+  }
+  /* Show one bay and join the two outside pillars at their centers. */
+  .cabinet::before,
+  .cabinet::after {
+    background-size: 186.3% 100%;
+  }
+  .cabinet::before {
+    clip-path: inset(0 calc(7% - 1px) var(--base-trim) 0);
+  }
+  .cabinet::after {
+    content: '';
+    background-position: right top;
+    clip-path: inset(0 0 var(--base-trim) 93%);
+  }
+  .shelf {
+    left: 15.8%;
+    width: 67%;
+  }
+}
+@media (max-width: 480px) {
+  :host {
+    aspect-ratio: 1;
+    min-height: 330px;
+  }
+}

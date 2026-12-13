@@ -1,33 +1,26 @@
-<isi-page-intro heading="Promotions">Retrouvez votre promotion</isi-page-intro>
-<div class="wrap page-content">
-  <div class="toolbar">
-    <div class="years">
-      @for (group of promotions; track group.year) {
-        <button [attr.aria-pressed]="selected() === group" (click)="selected.set(group)">
-          <isi-icon name="calendar-check" />{{ group.year }}
+<section aria-labelledby="promotions-title">
+  <div class="wrap">
+    <header>
+      <h1 id="promotions-title">Promotions</h1>
+      <p>Et si <span>votre nom</span> figurait dans le prochain album ?</p>
+    </header>
+
+    <isi-bookcase>
+      @for (album of albums; track album.year) {
+        <button
+          #volume
+          type="button"
+          class="volume"
+          (click)="reader.open(volume, album)"
+          [attr.aria-label]="'Ouvrir l’album de la promotion ' + album.year"
+          aria-haspopup="dialog"
+        >
+          <isi-book-spine [year]="album.year" />
         </button>
       }
-    </div>
-    <label
-      ><isi-icon name="magnifying-glass" /><input
-        type="search"
-        aria-label="Rechercher un étudiant"
-        placeholder="Rechercher un étudiant"
-        [value]="search()"
-        (input)="search.set($event.target.value)"
-    /></label>
+    </isi-bookcase>
   </div>
-  <p class="eyebrow" aria-live="polite">
-    <isi-icon name="users-three" />{{ students().length }}
-    {{ students().length === 1 ? 'étudiant' : 'étudiants' }}
-  </p>
-  <ol>
-    @for (student of students(); track $index) {
-      <li>{{ student }}</li>
-    }
-  </ol>
-  @if (!students().length) {
-    <p>Aucun nom ne correspond à votre recherche.</p>
-  }
-</div>
+</section>
+
+<isi-album-reader #reader />
 <isi-next-page path="/alumni" heading="Alumni">Les parcours de nos diplômés</isi-next-page>
