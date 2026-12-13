@@ -64,31 +64,37 @@
         {
           "name": "Mathématiques pour l'analyse des données",
           "prof": "Pr. CHERGUI",
+          "teacherId": 6,
           "icon": "function"
         },
         {
-          "name": "Structure des données avancées",
-          "prof": "Pr. ELKASMI",
+          "name": "Structures de données avancées",
+          "prof": "Pr. EL KASMI",
+          "teacherId": 9,
           "icon": "tree-structure"
         },
         {
           "name": "Développement web full stack",
           "prof": "Pr. CHANYOUR",
+          "teacherId": 4,
           "icon": "browser"
         },
         {
-          "name": "Innovation et Intelligence Artificielle",
+          "name": "Intelligence artificielle",
           "prof": "Pr. MADRANE",
+          "teacherId": 12,
           "icon": "brain"
         },
         {
           "name": "Développement avancé des bases de données",
           "prof": "Pr. DEHBI",
+          "teacherId": 8,
           "icon": "database"
         },
         {
-          "name": "Programmation Python",
-          "prof": "Pr. RAOUAYANE",
+          "name": "Advanced Python",
+          "prof": "Pr. RAOUYANE",
+          "teacherId": 14,
           "icon": "terminal-window"
         },
         {
@@ -104,32 +110,38 @@
       "modules": [
         {
           "name": "Sécurité des systèmes d'information",
-          "prof": "Pr. FEJTAH",
+          "prof": "Pr. FETJAH",
+          "teacherId": 10,
           "icon": "shield-check"
         },
         {
           "name": "Administration avancée des bases de données",
           "prof": "Pr. DEHBI",
+          "teacherId": 8,
           "icon": "hard-drives"
         },
         {
           "name": "Méthodologie de recherche scientifique",
           "prof": "Pr. BENABDELLAH",
+          "teacherId": 3,
           "icon": "microscope"
         },
         {
           "name": "Traitement des données massives (Big Data)",
           "prof": "Pr. ANDALOUSSI",
+          "teacherId": 11,
           "icon": "chart-bar"
         },
         {
           "name": "Internet des objets (IoT)",
           "prof": "Pr. ERRAIS",
+          "teacherId": 16,
           "icon": "cpu"
         },
         {
           "name": "Technologie web sémantique",
           "prof": "Pr. CHBIHI",
+          "teacherId": 5,
           "icon": "globe"
         },
         {
@@ -151,16 +163,19 @@
             {
               "name": "SDN & Réseaux de nouvelle génération",
               "prof": "Pr. RAOUYANE",
+              "teacherId": 14,
               "icon": "share-network"
             },
             {
               "name": "Ethical Hacking",
-              "prof": "Pr. FEJTAH",
+              "prof": "Pr. FETJAH",
+              "teacherId": 10,
               "icon": "detective"
             },
             {
               "name": "Virtualisation des systèmes & Cloud",
               "prof": "Pr. ERRAIS",
+              "teacherId": 16,
               "icon": "cloud"
             }
           ],
@@ -175,16 +190,19 @@
             {
               "name": "Traitement des données multimédia",
               "prof": "Pr. ANDALOUSSI",
+              "teacherId": 11,
               "icon": "film-strip"
             },
             {
               "name": "Analyse des données dans le Web",
               "prof": "Pr. BAHANI",
+              "teacherId": 2,
               "icon": "chart-bar"
             },
             {
               "name": "Ingénierie des ontologies",
               "prof": "Pr. CHBIHI",
+              "teacherId": 5,
               "icon": "graph"
             }
           ],
@@ -196,21 +214,25 @@
         {
           "name": "Systèmes répartis",
           "prof": "Pr. KEBIRA",
+          "teacherId": 1,
           "icon": "network"
         },
         {
           "name": "Architecture Microservice",
           "prof": "Pr. OUASSIT",
+          "teacherId": 13,
           "icon": "cube"
         },
         {
           "name": "Apprentissage Automatique (ML)",
           "prof": "Pr. CHIBA",
+          "teacherId": 7,
           "icon": "brain"
         },
         {
-          "name": "Intelligence artificielle agentique",
+          "name": "Ingénierie des LLM et des agents IA",
           "prof": "Pr. Saoudi",
+          "teacherId": 15,
           "icon": "robot"
         }
       ]

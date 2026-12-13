@@ -1,8 +1,5 @@
 @if (!homepage()) {
-  <isi-page-intro icon="newspaper" heading="Actualités"
-    >Conférences, ateliers et rencontres des étudiants et des enseignants du Master
-    ISI.</isi-page-intro
-  >
+  <isi-page-intro heading="Actualités">À la une du Master ISI</isi-page-intro>
   <a class="lead wrap" [routerLink]="['/actualites', lead.slug]">
     <div class="photo"><img [ngSrc]="lead.image" fill priority alt="" /></div>
     <div class="intro">

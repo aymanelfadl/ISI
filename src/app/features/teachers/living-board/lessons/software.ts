@@ -65,30 +65,48 @@ export const semanticWeb: Lesson = {
   },
 };
 
-export const python: Lesson = {
-  heading: 'Une boucle en Python',
-  moduleTitle: 'Programmation Python',
+export const structures: Lesson = {
+  heading: 'Un arbre binaire de recherche',
+  moduleTitle: 'Structures de données avancées',
   definition:
-    'La programmation en Python permet de traduire un algorithme en instructions qui manipulent des données, prennent des décisions et automatisent des tâches.',
+    'Les arbres et les graphes organisent les données pour faciliter la recherche et représenter des relations complexes.',
   draw(c) {
-    c.box(69, 140, 450, 270);
-    c.text('total = 0', 196, 205, 46);
-    c.text('for n in [1, 2, 3] :', 277, 277, 45, blue);
-    c.text('total += n', 309, 352, 46);
-    c.arrow(532, 276, 631);
-    c.text('1 + 2 + 3', 739, 223, 43);
-    c.circle(738, 321, 66, orange);
-    c.text('6', 738, 347, 85, orange);
+    c.line('M413 183L277 255 M487 183L623 255 M207 304L139 369 M273 304L341 369', blue);
+    for (const [x, y, value] of [
+      [450, 162, 8],
+      [240, 276, 4],
+      [660, 276, 12],
+      [110, 398, 2],
+      [370, 398, 6],
+    ]) {
+      c.circle(x, y, 42, orange);
+      c.text(String(value), x, y + 16, 45);
+    }
   },
 };
 
-export const architecture: Lesson = {
-  heading: 'Les couches d’une application',
-  moduleTitle: 'Techniques et outils pour la réalisation des logiciels',
+export const python: Lesson = {
+  heading: 'Les générateurs en Python',
+  moduleTitle: 'Advanced Python',
   definition:
-    'Le génie logiciel rassemble les méthodes et les outils utilisés pour concevoir, développer, tester et maintenir une application en équipe.',
+    'Les générateurs produisent les valeurs à la demande, sans stocker toute la séquence en mémoire.',
   draw(c) {
-    ['Interface', 'Logique métier', 'Données'].forEach((label, i) => {
+    c.box(69, 140, 450, 270);
+    c.text('def squares():', 245, 205, 42);
+    c.text('for n in range(3):', 277, 277, 41, blue);
+    c.text('yield n ** 2', 309, 352, 42);
+    c.arrow(532, 276, 631);
+    c.text('0, 1, 4', 739, 293, 55, orange);
+  },
+};
+
+export const artificialIntelligence: Lesson = {
+  heading: 'Les couches d’un réseau de neurones',
+  moduleTitle: 'Intelligence artificielle',
+  definition:
+    'L’intelligence artificielle étudie les méthodes qui permettent aux machines de raisonner, d’apprendre et de prendre des décisions.',
+  draw(c) {
+    ['Sortie', 'Couche cachée', 'Entrée'].forEach((label, i) => {
       const y = 122 + i * 121;
       c.line(
         `M88 ${y + 52}l115 -49h221l-115 49z M88 ${y + 52}v22h221l115 -49v-22 M309 ${y + 52}v22`,
@@ -102,9 +120,9 @@ export const architecture: Lesson = {
 
 export const agents: Lesson = {
   heading: 'Une équipe d’agents',
-  moduleTitle: 'Intelligence artificielle agentique',
+  moduleTitle: 'Ingénierie des LLM et des agents IA',
   definition:
-    'L’IA agentique étudie les systèmes capables de planifier des étapes, d’utiliser des outils et d’adapter leurs actions pour atteindre un objectif.',
+    'Ce module explore la conception d’agents qui utilisent de grands modèles de langage (LLM) pour planifier des tâches et interagir avec des outils.',
   draw(c) {
     c.box(297, 112, 306, 88, orange);
     c.text('Coordination', 450, 169, 45);

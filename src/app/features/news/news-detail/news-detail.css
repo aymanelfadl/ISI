@@ -5,23 +5,12 @@ article {
   width: var(--page);
 }
 
-a,
-.category {
+a {
   @apply inline-flex items-center gap-3 text-fsac font-bold;
 }
 
-.category {
-  @apply flex uppercase mt-12;
-  font-size: 0.8125rem;
-  letter-spacing: 0.06em;
-}
-
-h1 {
-  @apply font-sans not-italic normal-case text-ink;
-  max-width: 1070px;
-  margin: 24px 0;
-  font-size: clamp(2rem, 4vw, 3.5625rem);
-  line-height: 1.2;
+article > p {
+  @apply mt-4;
 }
 
 .cover {
