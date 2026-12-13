@@ -7,13 +7,7 @@ section {
   padding-block: clamp(48px, 7vw, 110px);
 }
 
-h1 {
-  @apply text-fsac;
-  font-size: clamp(2.75rem, 5.3vw, 4.75rem);
-  margin: 18px 0 24px;
-}
-
-h1 + p {
+p {
   @apply text-secondary;
   font-size: 1.125rem;
 }
@@ -38,16 +32,7 @@ img {
     max-width: 360px;
   }
 
-  .eyebrow {
-    @apply justify-center;
-  }
-
-  h1 {
-    font-size: clamp(1.875rem, 7.8vw, 2.75rem);
-    margin: 12px 0 16px;
-  }
-
-  h1 + p {
+  p {
     font-size: 1rem;
   }
 }

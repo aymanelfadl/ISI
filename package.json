@@ -33,6 +33,7 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@types/three": "^0.187.0",
     "jsdom": "^31.0.0",
+    "likec4": "^1.61.1",
     "postcss": "^8.5.35",
     "prettier": "^3.8.1",
     "tailwindcss": "^4.3.5",

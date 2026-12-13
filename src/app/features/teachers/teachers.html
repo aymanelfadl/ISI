@@ -1,12 +1,9 @@
-<isi-page-intro heading="Enseignants" icon="chalkboard-teacher">
-  Seize enseignants accompagnent les étudiants du tronc commun à la spécialisation.
-</isi-page-intro>
+<isi-page-intro heading="Enseignants">Découvrez vos enseignants</isi-page-intro>
 <div class="wrap curriculum">
   @for (section of sections; track section.heading) {
     <details [open]="target()?.section === section">
       <summary>
-        <span>{{ section.semester.name }}</span
-        >{{ section.heading }}
+        <span>{{ section.semester.name }}</span>{{ section.heading }}
       </summary>
       @for (group of section.groups; track group.title) {
         @if (group.title) {

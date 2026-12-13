@@ -1,8 +1,11 @@
+@if (article(); as story) {
+  <isi-page-intro [heading]="story.headline">{{ story.category }}</isi-page-intro>
+} @else {
+  <isi-page-intro heading="Article introuvable">Toutes les actualités</isi-page-intro>
+}
 <article>
   <a routerLink="/actualites"><isi-icon name="arrow-left" />Toutes les actualités</a>
   @if (article(); as story) {
-    <p class="category"><isi-icon [name]="story.icon" />{{ story.category }}</p>
-    <h1>{{ story.headline }}</h1>
     <p>{{ story.author }} / {{ story.date }}</p>
     <div class="cover"><img [ngSrc]="story.image" fill priority alt="" /></div>
     <div class="body">
@@ -27,8 +30,6 @@
         }
       }
     </div>
-  } @else {
-    <h1>Article introuvable</h1>
   }
 </article>
 @if (article()) {

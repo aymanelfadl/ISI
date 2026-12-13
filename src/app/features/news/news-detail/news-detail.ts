@@ -2,12 +2,13 @@ import { Component, inject, computed } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { PageIntro } from '@shared/ui/page-intro/page-intro';
 import { Icon } from '@shared/ui/icon/icon';
 import { NextPage } from '@shared/ui/next-page/next-page';
 import news from '@mock/news.json';
 
 @Component({
-  imports: [NgOptimizedImage, RouterLink, Icon, NextPage],
+  imports: [PageIntro, NgOptimizedImage, RouterLink, Icon, NextPage],
   templateUrl: './news-detail.html',
   styleUrl: './news-detail.css',
 })
