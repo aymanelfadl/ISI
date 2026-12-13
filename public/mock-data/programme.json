@@ -190,35 +190,6 @@
           ],
           "shortName": "Data Science",
           "icon": "chart-scatter"
-        },
-        {
-          "key": "gl",
-          "name": "Génie Logiciel (GL)",
-          "color": "bg-indigo-600",
-          "modules": [
-            {
-              "name": "Développement Mobile",
-              "prof": "Pr. KASMI",
-              "icon": "device-mobile"
-            },
-            {
-              "name": "Techniques et outils pour la réalisation des logiciels",
-              "prof": "Pr. MADRANE",
-              "icon": "wrench"
-            },
-            {
-              "name": "Ingénierie dirigée par les modèles",
-              "prof": "Pr. BENABDELLAH",
-              "icon": "blueprint"
-            },
-            {
-              "name": "Développement J2EE",
-              "prof": "Pr. CHBIHI",
-              "icon": "coffee"
-            }
-          ],
-          "shortName": "Génie Logiciel",
-          "icon": "code-block"
         }
       ],
       "commonModules": [

@@ -1,16 +1,21 @@
 import { dot, gold, star, stroke, surface, texture } from './drawing';
 
-export function binding(front: boolean) {
-  const pen = surface();
-  const dye = pen.createLinearGradient(0, 0, 800, 900);
+export function coverCloth(width = 800, height = 1000) {
+  const pen = surface(width, height);
+  const dye = pen.createLinearGradient(0, 0, width, height * 0.9);
   dye.addColorStop(0, '#0d5483');
   dye.addColorStop(0.52, '#0b416c');
   dye.addColorStop(1, '#062442');
   pen.fillStyle = dye;
-  pen.fillRect(0, 0, 800, 1000);
+  pen.fillRect(0, 0, width, height);
   pen.fillStyle = '#dde9f414';
-  for (let y = 0; y < 1000; y += 4) pen.fillRect(0, y, 800, 1);
-  for (let x = 0; x < 800; x += 4) pen.fillRect(x, 0, 1, 1000);
+  for (let y = 0; y < height; y += 4) pen.fillRect(0, y, width, 1);
+  for (let x = 0; x < width; x += 4) pen.fillRect(x, 0, 1, height);
+  return pen;
+}
+
+export function binding(front: boolean) {
+  const pen = coverCloth();
   pen.fillStyle = '#00183485';
   pen.fillRect(front ? 47 : 745, 0, 8, 1000);
   if (!front) {

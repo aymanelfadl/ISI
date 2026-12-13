@@ -7,6 +7,7 @@ import {
   emblem,
   path,
   place,
+  spark,
   type Point,
   type TrackModel,
 } from './parts';
@@ -21,7 +22,20 @@ function cloudSymbol(parent: Group) {
   shape.bezierCurveTo(1.46, 1.1, 1.48, 0, 0.86, 0);
   shape.closePath();
   emblem(cloud, shape, colors.azure, 0.38, [0, 0, -0.32]);
-  emblem(cloud, shape, colors.white, 0.14, [0, 0, 0.06]);
+  emblem(cloud, shape, colors.gold, 0.04, [0, 0, 0.06]);
+  emblem(cloud, shape, colors.white, 0.1, [0, 0.045, 0.11]).scale.set(0.93, 0.93, 1);
+  const network: Point[] = [
+    [-0.88, 0.48, 0.26],
+    [-0.42, 0.77, 0.26],
+    [0, 0.51, 0.26],
+    [0.42, 0.91, 0.26],
+    [0.85, 0.5, 0.26],
+  ];
+  path(cloud, colors.blue, 0.017, network);
+  for (const node of network) dot(cloud, colors.copper, 0.063, node);
+  spark(cloud, [0, 0.54, 0.35], 0.21);
+  spark(cloud, [-1.56, 1.14, 0], 0.15);
+  spark(cloud, [1.48, 0.96, 0], 0.1);
   return cloud;
 }
 
@@ -35,8 +49,8 @@ function shield(parent: Group) {
   shape.bezierCurveTo(-0.7, -0.62, -0.76, -0.14, -0.76, 0.58);
   shape.quadraticCurveTo(-0.32, 0.65, 0, 0.89);
   emblem(badge, shape, colors.blue, 0.18, [0, 0, -0.17]);
-  emblem(badge, shape, colors.white, 0.045, [0, 0, 0.03]).scale.set(0.96, 0.96, 1);
-  emblem(badge, shape, colors.azure, 0.055, [0, 0, 0.092]).scale.set(0.85, 0.85, 1);
+  emblem(badge, shape, colors.gold, 0.045, [0, 0, 0.03]).scale.set(0.96, 0.96, 1);
+  emblem(badge, shape, colors.blue, 0.055, [0, 0, 0.092]).scale.set(0.85, 0.85, 1);
   const check = new Shape();
   check.moveTo(-0.4, -0.01);
   for (const [x, y] of [
@@ -61,10 +75,10 @@ export function cloudModel(): TrackModel {
     block(server, colors.blue, [2.36, 0.6, 1.78], [0, y, 0], 0.11);
     block(server, colors.navy, [2.11, 0.36, 0.06], [0, y, 0.88]);
     for (let j = 0; j < 6; j++)
-      block(server, colors.azure, [0.047, 0.19, 0.048], [-0.87 + j * 0.105, y, 0.92], 0);
+      block(server, colors.gold, [0.047, 0.19, 0.048], [-0.87 + j * 0.105, y, 0.92], 0);
     for (let j = 0; j < 3; j++)
-      dot(server, j === 0 ? colors.orange : colors.sky, 0.066, [0.34 + j * 0.21, y, 0.91]);
-    block(server, colors.ice, [2.32, 0.095, 1.74], [0, y + 0.283, 0]);
+      dot(server, j === 0 ? colors.orange : colors.white, 0.066, [0.34 + j * 0.21, y, 0.91]);
+    block(server, colors.gold, [2.32, 0.045, 1.74], [0, y + 0.283, 0]);
   }
   const cloud = cloudSymbol(group);
   const badge = shield(group);
@@ -76,24 +90,24 @@ export function cloudModel(): TrackModel {
     [0, 0, 1.77],
   ];
   const links = nodes.map(([x, , z]) => {
-    const curve = path(group, colors.azure, 0.022, [
+    const curve = path(group, colors.copper, 0.023, [
       [-0.45, 0.03, 0],
       [x * 0.69, 0.03, z * 0.5],
       [x, 0.03, z * 0.68],
       [x, 0.03, z],
     ]);
     disc(group, colors.blue, 0.213, 0.105, [x, 0.06, z]);
-    disc(group, colors.ice, 0.178, 0.055, [x, 0.132, z]);
+    disc(group, colors.gold, 0.178, 0.055, [x, 0.132, z]);
     dot(group, colors.orange, 0.106, [x, 0.16, z]);
-    return { curve, pulse: dot(group, colors.orange, 0.065, [x, 0.045, z]) };
+    return { curve, pulse: spark(group, [x, 0.045, z], 0.12) };
   });
   return {
     group,
     update(time) {
-      cloud.position.y = 2.46 + 0.07 * Math.sin(time * 1.5);
-      badge.position.y = 1.18 + 0.055 * Math.cos(time * 1.8);
+      cloud.position.y = 2.46 + 0.07 * Math.sin(time * 1.05);
+      badge.position.y = 1.18 + 0.055 * Math.cos(time * 1.2);
       links.forEach(({ curve, pulse }, i) =>
-        curve.getPointAt((time * 0.46 + i * 0.31) % 1, pulse.position),
+        curve.getPointAt((time * 0.32 + i * 0.31) % 1, pulse.position),
       );
     },
   };

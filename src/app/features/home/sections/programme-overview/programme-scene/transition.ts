@@ -1,69 +1,80 @@
-import { gsap } from 'gsap';
 import {
-  BoxGeometry,
   Color,
   Group,
   InstancedMesh,
-  MeshStandardMaterial,
+  MathUtils,
+  Mesh,
+  MeshBasicMaterial,
   Object3D,
+  OctahedronGeometry,
+  Plane,
   Vector3,
 } from 'three';
 import { colors } from './models/parts';
 
-// Each model breaks into the same set of small cubes before the next one assembles.
-export function createTransition(stage: Group) {
-  const fragments = new InstancedMesh(new BoxGeometry(), new MeshStandardMaterial(), 160);
-  fragments.visible = false;
-  fragments.frustumCulled = false;
-  stage.add(fragments);
-  const cube = new Object3D();
-  const palette = [colors.blue, colors.ice, colors.sky, colors.azure, colors.orange];
-  const spread = Array.from({ length: fragments.count }, (_, i) => {
-    fragments.setColorAt(i, new Color(palette[i % palette.length]));
-    const angle = i * 2.4;
-    const radius = 0.72 + (1.55 * (i % 11)) / 10;
-    return new Vector3(Math.cos(angle) * radius, (i % 17) / 5 - 1.35, Math.sin(angle) * radius);
-  });
-
-  const up = new Vector3(0, 1, 0);
-  const timeline = gsap.timeline({ paused: true });
-  function play(from: Group, to: Group) {
-    timeline.clear().pause(0);
-    from.visible = true;
-    to.visible = false;
-    const phase = { value: 0 };
-    timeline
-      .to(phase, {
-        value: 1,
-        duration: 1.45,
-        ease: 'none',
-        onUpdate() {
-          const t = phase.value;
-          const dispersal = Math.sin(Math.PI * t);
-          from.visible = t < 0.42;
-          to.visible = t >= 0.42;
-          // Keep the centre of the shrinking model at the heart of the particle cloud.
-          const model = from.visible ? from : to;
-          const scale = from.visible ? 1 - Math.pow(t / 0.42, 2) : 1 - Math.pow((1 - t) / 0.58, 3);
-          model.scale.setScalar(scale);
-          model.position.y = 1.6 * (1 - scale);
-          fragments.visible = true;
-          for (let i = 0; i < spread.length; i++) {
-            cube.position.copy(spread[i]).multiplyScalar(dispersal);
-            cube.position.y += 1.6;
-            cube.position.applyAxisAngle(up, t * 1.9);
-            cube.rotation.set(t * 4 + i, t * 6, i);
-            cube.scale.setScalar(dispersal ** 2 * (0.075 + 0.026 * (i % 5)));
-            cube.updateMatrix();
-            fragments.setMatrixAt(i, cube.matrix);
-          }
-          fragments.instanceMatrix.needsUpdate = true;
-        },
-        onComplete() {
-          fragments.visible = false;
-        },
-      })
-      .play();
+// A shared cut through both models keeps the notebook visible during the change.
+export function createTransition(stage: Group, cloud: Group, data: Group) {
+  const cut = new Plane(new Vector3(0, -1, 0), 5);
+  for (const model of [cloud, data]) {
+    model.traverse((mesh) => {
+      if (!(mesh instanceof Mesh)) return;
+      mesh.material.clippingPlanes = [cut];
+      mesh.material.clipShadows = true;
+    });
   }
-  return { play, timeline };
+
+  const dust = new InstancedMesh(new OctahedronGeometry(), new MeshBasicMaterial(), 360);
+  const grain = new Object3D();
+  const palette = [colors.blue, colors.gold, colors.copper, colors.white];
+  for (let i = 0; i < dust.count; i++) {
+    dust.setColorAt(i, new Color(palette[i % palette.length]));
+  }
+  dust.frustumCulled = false;
+  stage.add(dust);
+  dust.visible = data.visible = false;
+
+  // Travel in either direction along one timeline, including during rapid selections.
+  let progress = 0;
+  let target = 0;
+  function update(delta: number) {
+    if (progress === target) return;
+    progress += MathUtils.clamp(target - progress, -delta / 1.6, delta / 1.6);
+    cloud.visible = progress < 0.5;
+    data.visible = !cloud.visible;
+    dust.visible = progress > 0 && progress < 1;
+    if (!dust.visible) {
+      cut.normal.set(0, -1, 0);
+      cut.constant = 5;
+      return;
+    }
+
+    const spread = Math.sin(progress * Math.PI);
+    const height = 4.6 * Math.abs(2 * progress - 1);
+    stage.updateWorldMatrix(true, false);
+    cut.normal.set(0, -1, 0);
+    cut.constant = height;
+    cut.applyMatrix4(stage.matrixWorld);
+
+    for (let i = 0; i < dust.count; i++) {
+      const angle = i * 2.4 + progress * 3.6;
+      const radius = (0.32 + (i % 23) * 0.08) * (0.5 + 0.5 * spread);
+      const lift = (i % 31) / 30;
+      grain.position.set(
+        Math.cos(angle) * radius,
+        height * 0.78 + lift * (3.6 - height * 0.78),
+        Math.sin(angle) * radius,
+      );
+      const size = spread * (0.014 + (i % 6) * 0.008);
+      grain.scale.set(size, size * (i % 7 === 0 ? 2.3 : 1.1), size);
+      grain.updateMatrix();
+      dust.setMatrixAt(i, grain.matrix);
+    }
+    dust.instanceMatrix.needsUpdate = true;
+  }
+  return {
+    update,
+    select(showData: boolean) {
+      target = showData ? 1 : 0;
+    },
+  };
 }
