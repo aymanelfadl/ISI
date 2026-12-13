@@ -12,40 +12,38 @@ import {
 } from 'three';
 import { cloudModel } from './models/cloud';
 import { dataScienceModel } from './models/data-science';
-import { softwareModel } from './models/software-engineering';
-import { platform } from './models/parts';
+import { notebook } from './models/notebook';
 import { createTransition } from './transition';
 
 export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
+  renderer.localClippingEnabled = true;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
   const camera = new OrthographicCamera(-3.96, 3.96, 3.21, -3.21, 0.1, 50);
   camera.position.set(5.3, 6.55, 9);
   camera.lookAt(0, 1.29, 0);
-  const key = new DirectionalLight(0xfff8ef, 1.9);
-  key.position.set(-3, 7, 6);
+  const key = new DirectionalLight(0xfff9f2, 1.65);
+  key.position.set(1, 6, 9);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.normalBias = 0.024;
-  key.shadow.intensity = 0.57;
+  key.shadow.intensity = 0.42;
   key.shadow.radius = 6;
-  const rim = new DirectionalLight(0xcbeaff, 1.0);
+  const rim = new DirectionalLight(0xf6fbff, 0.65);
   rim.position.set(4, 4, -5);
-  scene.add(new HemisphereLight(0xf1f8ff, 0xb4cbe6, 1.7), key, rim);
+  scene.add(new HemisphereLight(0xf6fbff, 0xd8e5fe, 2.05), key, rim);
 
   const stage = new Group();
   scene.add(stage);
-  stage.add(platform());
-  const models = { crs: cloudModel(), sd: dataScienceModel(), gl: softwareModel() };
-  const transition = createTransition(stage);
-  let current = models.crs;
+  stage.add(notebook());
+  const models = { crs: cloudModel(), sd: dataScienceModel() };
   for (const model of Object.values(models)) {
-    model.group.visible = model === current;
     model.update(0);
     stage.add(model.group);
   }
+  const transition = createTransition(stage, models.crs.group, models.sd.group);
 
   let elapsed = 0;
   let previous = 0;
@@ -62,12 +60,14 @@ export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingC
       delta,
     );
     stage.rotation.x = MathUtils.damp(stage.rotation.x, tiltX, 5, delta);
-    current.update(elapsed);
+    stage.position.y = 0.065 * Math.sin(elapsed * 0.88);
+    transition.update(delta);
+    if (models.crs.group.visible) models.crs.update(elapsed);
+    if (models.sd.group.visible) models.sd.update(elapsed);
     renderer.render(scene, camera);
   }
   const observer = new IntersectionObserver(([entry]) => {
     renderer.setAnimationLoop(entry.isIntersecting ? render : null);
-    transition.timeline.paused(!entry.isIntersecting);
   });
   observer.observe(canvas);
   const resize = new ResizeObserver(() => {
@@ -78,24 +78,20 @@ export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingC
 
   return {
     select(track: string) {
-      const next = models[track as keyof typeof models] ?? models.crs;
-      if (next === current) return;
-      for (const model of Object.values(models)) model.group.visible = false;
-      transition.play(current.group, next.group);
-      current = next;
+      transition.select(track === 'sd');
     },
     tilt(x: number, y: number) {
       tiltY = x * 0.29;
-      tiltX = y * 0.09;
+      tiltX = y * 0.06;
     },
     dispose() {
       observer.disconnect();
       resize.disconnect();
       renderer.setAnimationLoop(null);
-      transition.timeline.kill();
       scene.traverse((item) => {
         if (item instanceof Mesh) {
           item.geometry.dispose();
+          item.material.map?.dispose();
           item.material.dispose();
         }
         if (item instanceof InstancedMesh) item.dispose();

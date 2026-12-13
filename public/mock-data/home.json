@@ -33,12 +33,6 @@
       "title": "Data Science (DS)",
       "desc": "Expertise en analyse de données massives, Big Data, et extraction de connaissances pour l'aide à la décision.",
       "color": "bg-teal-600"
-    },
-    {
-      "icon": "Code",
-      "title": "Génie Logiciel (GL)",
-      "desc": "Conception d'architectures logicielles complexes, microservices et management de projets informatiques avancés.",
-      "color": "bg-indigo-600"
     }
   ],
   "hero": {
