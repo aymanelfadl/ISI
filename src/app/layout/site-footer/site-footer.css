@@ -9,14 +9,25 @@ footer {
   padding: 54px 0 57px;
 }
 .logos {
-  @apply flex items-center gap-5;
+  @apply flex items-center gap-2.5;
+}
+.logos a + a {
+  @apply pl-2.5;
+  border-left: 1px solid #385469;
 }
 img {
   @apply object-contain;
   max-width: 100%;
 }
 .faculty {
-  background: linear-gradient(white 68%, transparent 68%);
+  @apply relative block;
+}
+/* Lighten only the university monogram, preserving the blue FSAC badge. */
+.faculty::after {
+  content: '';
+  @apply absolute inset-0 bg-white;
+  mask: url('/assets/images/logo-fsac.png') center / contain no-repeat;
+  clip-path: inset(0 55% 32% 0);
 }
 p {
   @apply font-semibold;

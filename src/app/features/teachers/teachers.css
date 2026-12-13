@@ -1,55 +1,18 @@
 @reference '../../../theme.css';
-.coordinator {
-  @apply bg-fsac text-white;
+.track {
+  margin-left: 16.6%;
+  border-color: var(--color-line);
 }
-.coordinator .wrap {
-  @apply grid items-center justify-between;
-  grid-template-columns: 49% 44%;
-  padding-block: clamp(36px, 4vw, 64px);
+.track > summary {
+  @apply font-sans font-bold normal-case not-italic;
+  min-height: 78px;
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
 }
-.board {
-  @apply min-w-0;
-  aspect-ratio: 960 / 570;
-}
-.placeholder {
-  @apply h-full;
-}
-.eyebrow {
-  @apply text-white;
-}
-.coordinator h2 {
-  @apply font-sans not-italic normal-case;
-  font-size: clamp(1.4rem, 2.2vw, 2rem);
-  margin: 26px 0 12px;
-}
-.speciality {
-  @apply font-bold;
-}
-.definition {
-  @apply mt-4;
-  color: #dcecf6;
-  line-height: 1.65;
-  max-width: 48ch;
-}
-.action {
-  @apply mt-7 bg-white text-fsac;
+.track > summary::after {
+  --plus-size: 22px;
 }
 @media (max-width: 760px) {
-  .coordinator .wrap {
-    @apply grid-cols-1 gap-6;
-    padding-block: 25px 34px;
-  }
-  .board {
-    @apply w-full mx-auto;
-    max-width: 490px;
-  }
-  .coordinator h2 {
-    margin: 18px 0 10px;
-  }
-  .definition {
-    @apply mt-3 text-sm;
-  }
-  .action {
-    @apply mt-5;
+  .track {
+    margin-left: 12px;
   }
 }

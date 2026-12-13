@@ -7,10 +7,10 @@ function axes(c: Chalk) {
 }
 
 export const regression: Lesson = {
-  heading: 'La régression linéaire',
-  moduleTitle: 'Mathématiques pour l’analyse des données',
+  heading: 'Impressions et clics',
+  moduleTitle: 'Analyse des données dans le Web',
   definition:
-    'Les statistiques et l’algèbre permettent de décrire des données, de mesurer les liens entre des variables et de construire des modèles de prédiction.',
+    'L’analyse des données du Web permet d’étudier les parcours de navigation et de comprendre comment les internautes interagissent avec les pages d’un site.',
   draw(c) {
     axes(c);
     [
@@ -27,7 +27,8 @@ export const regression: Lesson = {
       [740, 174],
     ].forEach(([x, y]) => c.circle(x, y, 8, blue, 7));
     c.line('M144 375 L779 144', orange, 6, true);
-    c.text('y = ax + b', 621, 362, 51, orange);
+    c.text('x : impressions', 596, 327, 36, orange);
+    c.text('y : clics', 596, 373, 36, orange);
   },
 };
 

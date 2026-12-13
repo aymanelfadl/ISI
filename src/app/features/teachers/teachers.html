@@ -1,30 +1,26 @@
 <isi-page-intro heading="Enseignants" icon="chalkboard-teacher">
-  Seize enseignants accompagnent les étudiants du tronc commun au projet de fin d’études.
+  Seize enseignants accompagnent les étudiants du tronc commun à la spécialisation.
 </isi-page-intro>
-<section class="coordinator" aria-labelledby="coordinator-name">
-  <div class="wrap">
-    <div class="board">
-      @defer (on viewport) {
-        <isi-living-board [lesson]="coordinatorLesson" />
-      } @placeholder {
-        <div class="placeholder"></div>
+<div class="wrap curriculum">
+  @for (section of sections; track section.heading) {
+    <details [open]="target()?.section === section">
+      <summary>
+        <span>{{ section.semester.name }}</span
+        >{{ section.heading }}
+      </summary>
+      @for (group of section.groups; track group.title) {
+        @if (group.title) {
+          <details class="track" [open]="target()?.group === group">
+            <summary>{{ group.title }}</summary>
+            <isi-teacher-list [team]="group.team" [fragment]="fragment()" />
+          </details>
+        } @else {
+          <isi-teacher-list [team]="group.team" [fragment]="fragment()" />
+        }
       }
-    </div>
-    <div>
-      <div class="eyebrow"><isi-icon name="chalkboard-teacher" />{{ coordinator.title }}</div>
-      <h2 id="coordinator-name">{{ coordinator.name }}</h2>
-      <p class="speciality">{{ coordinator.speciality }}</p>
-      <p class="definition">{{ coordinatorLesson.definition }}</p>
-      <a class="action" routerLink="/contact"
-        >Contacter le secrétariat <isi-icon name="envelope"
-      /></a>
-    </div>
-  </div>
-</section>
-<section class="wrap page-content">
-  <h2 class="section-title">Équipe pédagogique</h2>
-  <isi-teacher-list [team]="team" />
-</section>
+    </details>
+  }
+</div>
 <isi-next-page path="/programme" heading="Le programme">
   Explorer les enseignements par semestre
 </isi-next-page>

@@ -169,7 +169,7 @@ details:not([name]) summary::after {
     linear-gradient(var(--color-fsac) 0 0) center / 100% 3px no-repeat,
     linear-gradient(var(--color-fsac) 0 0) center / 3px 100% no-repeat;
 }
-details[open]:not([name]) summary::after {
+details[open]:not([name]) > summary::after {
   background-size:
     100% 3px,
     0 0;

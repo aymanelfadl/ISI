@@ -1,8 +1,8 @@
 @for (row of rows(); track row) {
   @if (row === 'board') {
     @if (selected(); as person) {
-      @let lesson = lessons[person.id];
-      <figure id="teacher-lesson" class="lesson" [attr.aria-label]="person.name">
+      @let lesson = person.lesson;
+      <figure [id]="person.anchor + '-board'" class="lesson" [attr.aria-label]="person.name">
         <div class="board">
           @defer (on immediate) {
             <isi-living-board [lesson]="lesson" />
@@ -22,13 +22,14 @@
       type="button"
       #button
       class="teacher"
+      [id]="row.anchor"
       [attr.aria-expanded]="selected() === row"
-      [attr.aria-controls]="selected() === row ? 'teacher-lesson' : null"
+      [attr.aria-controls]="selected() === row ? row.anchor + '-board' : null"
       (click)="toggle(row, button)"
     >
       <isi-icon [name]="row.icon" />
       <span class="name">{{ row.name }}</span>
-      <span>{{ row.speciality }}</span>
+      <span>{{ row.lesson.moduleTitle }}</span>
       <small>{{ row.title }}</small>
     </button>
   }

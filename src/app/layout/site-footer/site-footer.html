@@ -3,16 +3,15 @@
     <div class="columns">
       <div>
         <div class="logos">
-          <a routerLink="/" aria-label="Accueil Master ISI"
-            ><img src="assets/images/logo-isi-white.png" width="121" height="54" alt="Master ISI"
-          /></a>
-          <a href="https://www.univh2c.ma/"
+          <a class="faculty" href="https://www.univh2c.ma/"
             ><img
-              class="faculty"
               src="assets/images/logo-fsac.png"
               width="151"
               height="59"
               alt="Université Hassan II, FSAC"
+          /></a>
+          <a routerLink="/" aria-label="Accueil Master ISI"
+            ><img src="assets/images/logo-isi-white.png" width="121" height="54" alt="Master ISI"
           /></a>
         </div>
         <p>Faculté des Sciences Aïn Chock<br />Université Hassan II de Casablanca</p>
@@ -21,7 +20,7 @@
         @for (link of links; track link.path) {
           <a [routerLink]="['/', link.path]">{{ link.label }}</a>
         }
-        <a href="https://www.fsac-scholar.me">Espace étudiant ↗</a>
+        <a href="https://www.fsac-scholar.me/">Espace étudiant ↗</a>
       </nav>
       <address>
         <a [href]="'mailto:' + contact.email"><isi-icon name="envelope" />{{ contact.email }}</a>

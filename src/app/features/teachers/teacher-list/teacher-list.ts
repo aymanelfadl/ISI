@@ -1,10 +1,8 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal } from '@angular/core';
 import { Icon } from '@shared/ui/icon/icon';
-import type teachers from '@mock/teachers.json';
-import { lessons } from '../living-board/lessons/lessons';
-import { LivingBoard } from '../living-board/living-board';
+import type { TeachingAssignment as Teacher } from '../teaching-team';
 
-type Teacher = (typeof teachers)[number];
+import { LivingBoard } from '../living-board/living-board';
 
 @Component({
   selector: 'isi-teacher-list',
@@ -14,8 +12,10 @@ type Teacher = (typeof teachers)[number];
 })
 export class TeacherList {
   readonly team = input.required<Teacher[]>();
-  readonly selected = signal<Teacher | null>(null);
-  readonly lessons = lessons;
+  readonly fragment = input<string | null>();
+  readonly selected = linkedSignal(
+    () => this.team().find((row) => row.anchor === this.fragment()) ?? null,
+  );
 
   // Move one board between the rows so its renderer and erase animation are preserved.
   readonly rows = computed(() => {

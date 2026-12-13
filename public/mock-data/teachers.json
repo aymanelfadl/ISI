@@ -1,15 +1,5 @@
 [
   {
-    "id": 16,
-    "name": "Pr. ERRAIS MOHAMMED",
-    "title": "Coordonnateur du Master ISI",
-    "role": "Professeur de l'Enseignement Supérieur",
-    "speciality": "IoT, Cloud Computing, Réseaux",
-    "color": "bg-primary",
-    "icon": "cloud",
-    "coordinator": true
-  },
-  {
     "id": 1,
     "name": "Pr. AZBEG KEBIRA",
     "title": "Professeure de l'Enseignement Supérieur",
@@ -24,7 +14,7 @@
     "name": "Pr. BAHANI KHALID",
     "title": "Professeur de l'Enseignement Supérieur",
     "role": "Enseignant-chercheur",
-    "speciality": "Analyse des Données",
+    "speciality": "Analyse des données dans le Web",
     "color": "bg-accent",
     "icon": "chart-scatter",
     "coordinator": false
@@ -94,10 +84,20 @@
     "name": "Pr. EL KASMI ALAOUI MOULAY SEDDIQ",
     "title": "Professeur de l'Enseignement Supérieur",
     "role": "Enseignant-chercheur",
-    "speciality": "Programmation Python",
+    "speciality": "Structures de données avancées",
     "color": "bg-primary",
-    "icon": "terminal-window",
+    "icon": "tree-structure",
     "coordinator": false
+  },
+  {
+    "id": 16,
+    "name": "Pr. ERRAIS MOHAMMED",
+    "title": "Coordonnateur du Master ISI",
+    "role": "Professeur de l'Enseignement Supérieur",
+    "speciality": "IoT, Cloud Computing, Réseaux",
+    "color": "bg-primary",
+    "icon": "cloud",
+    "coordinator": true
   },
   {
     "id": 10,
@@ -124,9 +124,9 @@
     "name": "Pr. MADRANE NABIL",
     "title": "Professeur de l'Enseignement Supérieur",
     "role": "Enseignant-chercheur",
-    "speciality": "Génie Logiciel, IA",
+    "speciality": "Intelligence artificielle",
     "color": "bg-primary",
-    "icon": "code-block",
+    "icon": "brain",
     "coordinator": false
   },
   {
@@ -144,9 +144,9 @@
     "name": "Pr. RAOUYANE BRAHIM",
     "title": "Professeur de l'Enseignement Supérieur",
     "role": "Enseignant-chercheur",
-    "speciality": "Réseaux, Systèmes Distribués",
+    "speciality": "Advanced Python",
     "color": "bg-accent",
-    "icon": "share-network",
+    "icon": "terminal-window",
     "coordinator": false
   },
   {
@@ -154,7 +154,7 @@
     "name": "Pr. SAOUDI EL MEHDI",
     "title": "Professeur de l'Enseignement Supérieur",
     "role": "Enseignant-chercheur",
-    "speciality": "IA Agentique",
+    "speciality": "Ingénierie des LLM et des agents IA",
     "color": "bg-primary",
     "icon": "robot",
     "coordinator": false

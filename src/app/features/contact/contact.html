@@ -9,10 +9,17 @@
       ><isi-icon name="envelope" /><span><small>E-mail</small>{{ contact.email }}</span
       ><isi-icon name="arrow-up-right"
     /></a>
-    <a class="line" [href]="'tel:' + contact.phone.replaceAll(' ', '')"
-      ><isi-icon name="phone" /><span><small>Téléphone</small>{{ contact.phone }}</span
-      ><isi-icon name="arrow-up-right"
-    /></a>
+    <div class="line">
+      <isi-icon name="phone" />
+      <div class="numbers">
+        <small>Téléphone</small>
+        @for (number of [contact.phone, contact.mobile]; track number) {
+          <a [href]="'tel:' + number.replaceAll(' ', '').replaceAll('-', '')">
+            {{ number }} <isi-icon name="arrow-up-right" />
+          </a>
+        }
+      </div>
+    </div>
     <a class="line" [href]="contact.googleMapsLink"
       ><isi-icon name="map-pin-line" /><span
         ><small>Adresse</small>{{ contact.locationName }}<br />{{ contact.address }}</span

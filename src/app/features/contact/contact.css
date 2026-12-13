@@ -16,7 +16,14 @@ img {
   font-size: clamp(1rem, 1.3vw, 1.1875rem);
   overflow-wrap: anywhere;
 }
-.line:hover {
+.numbers {
+  grid-column: 2 / -1;
+}
+.numbers a {
+  @apply flex items-center justify-between py-1;
+}
+a.line:hover,
+.numbers a:hover {
   @apply text-fsac;
 }
 .line .icon {

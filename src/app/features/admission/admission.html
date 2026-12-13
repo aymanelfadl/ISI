@@ -2,14 +2,6 @@
   >Vérifiez les conditions d’accès et préparez votre dossier pour le Master ISI.</isi-page-intro
 >
 <div class="wrap page-content">
-  <aside>
-    <isi-icon name="calendar-check" />
-    <h2>Prochaine campagne</h2>
-    <p>{{ campaign.message }}</p>
-    <a class="action" routerLink="/contact"
-      >Contacter le secrétariat <isi-icon name="envelope"
-    /></a>
-  </aside>
   @for (section of sections; track section.heading) {
     <section>
       <h2>{{ section.heading }}</h2>

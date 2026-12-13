@@ -1,7 +1,15 @@
 import type { Lesson } from '../chalk';
-import { cloud, distributed, microservices, routing, security } from './networks';
+import { cloud, distributed, microservices, security } from './networks';
 import { database, maths, neural, pixels, regression } from './data';
-import { agents, architecture, fullStack, modelling, python, semanticWeb } from './software';
+import {
+  agents,
+  artificialIntelligence,
+  structures,
+  fullStack,
+  modelling,
+  python,
+  semanticWeb,
+} from './software';
 
 // Keys match the stable teacher IDs in public/mock-data/teachers.json.
 export const lessons: Record<number, Lesson> = {
@@ -14,11 +22,11 @@ export const lessons: Record<number, Lesson> = {
   6: maths,
   7: neural,
   8: database,
-  9: python,
+  9: structures,
   10: security,
   11: pixels,
-  12: architecture,
+  12: artificialIntelligence,
   13: microservices,
-  14: routing,
+  14: python,
   15: agents,
 };

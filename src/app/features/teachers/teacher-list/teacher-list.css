@@ -1,6 +1,6 @@
 @reference '../../../../theme.css';
 :host {
-  @apply block;
+  @apply block mb-8;
   border-bottom: 1px solid var(--color-line);
 }
 .teacher {

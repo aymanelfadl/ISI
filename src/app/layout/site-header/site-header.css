@@ -31,13 +31,14 @@ header {
 }
 .faculty img {
   @apply object-cover object-top;
-  width: 13.5em;
+  margin-top: 2px;
+  width: 12.25em;
   aspect-ratio: 1123 / 300;
-  margin-bottom: 0.35em;
+  margin-bottom: calc(0.35em - 2px);
 }
 .master {
   @apply min-w-0;
-  width: clamp(96px, 12vw, 136px);
+  width: clamp(88px, 11vw, 124px);
   padding-left: clamp(10px, 1.25vw, 20px);
   border-left: 1px solid var(--color-line);
 }
@@ -74,10 +75,10 @@ header {
     font-size: clamp(0.5625rem, 2.55vw, 0.625rem);
   }
   .faculty img {
-    width: 12em;
+    width: 11em;
   }
   .master {
-    width: clamp(96px, 27vw, 120px);
+    width: clamp(88px, 25vw, 110px);
   }
 }
 @media (max-width: 360px) {
