@@ -1,0 +1,35 @@
+<dialog
+  #index
+  (keydown.escape)="$event.preventDefault(); index.close()"
+  aria-labelledby="index-title"
+>
+  <header>
+    <h3 id="index-title">Index · {{ album().year }}</h3>
+    <button type="button" aria-label="Fermer l’index" (click)="index.close()">
+      <isi-icon name="x" />
+    </button>
+  </header>
+  <label>
+    <isi-icon name="magnifying-glass" />
+    <input
+      type="search"
+      autofocus
+      placeholder="Rechercher un étudiant"
+      aria-label="Rechercher un étudiant"
+      [value]="query()"
+      (input)="query.set($event.target.value)"
+      (keydown.enter)="select(matches()[0])"
+    />
+  </label>
+  <ol>
+    @for (student of matches(); track student.rosterName) {
+      <li>
+        <button type="button" (click)="select(student)">
+          {{ student.name }}<span>p. {{ student.page + 1 }}</span>
+        </button>
+      </li>
+    } @empty {
+      <li role="status">Aucun nom ne correspond à votre recherche.</li>
+    }
+  </ol>
+</dialog>

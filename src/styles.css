@@ -19,7 +19,7 @@
 :root:has(isi-campus-hero) {
   --page-background: var(--color-mist);
 }
-html:has(isi-site-header.open) {
+html:has(isi-site-header.open, isi-album-reader dialog[open]) {
   overflow: hidden;
 }
 * {

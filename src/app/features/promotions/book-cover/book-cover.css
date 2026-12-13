@@ -1,0 +1,87 @@
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 4% 1.6% 1.6% 4% / 3% 1.4% 1.4% 3%;
+  transform-style: preserve-3d;
+  background: #0b3959;
+  color: #f4ce8c;
+}
+svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      90deg,
+      #00173299,
+      #bddaf622 2%,
+      #00112529 5%,
+      #001126ae 6%,
+      #7aa1bb44 7%,
+      transparent 8%
+    ),
+    repeating-linear-gradient(0deg, #fff1 0, transparent 1px 3px),
+    repeating-linear-gradient(90deg, transparent 0 2px, #fff1 3px),
+    linear-gradient(135deg, #125783, #0b416c 46%, #062442);
+  box-shadow:
+    inset 0 2px 2px #a8d5e466,
+    inset -2px -3px 4px #001434b0;
+}
+g {
+  filter: drop-shadow(1px 2px 1px #011328a8);
+}
+g g {
+  filter: none;
+}
+text {
+  text-anchor: middle;
+  stroke: none;
+  fill: currentColor;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.title {
+  font-weight: bold;
+  font-size: 76px;
+  letter-spacing: 4px;
+}
+.album {
+  font-size: 64px;
+  font-style: italic;
+  fill: #fff1ca;
+}
+.year {
+  font-size: 55px;
+  letter-spacing: 7px;
+}
+.volume {
+  font-size: 35px;
+  letter-spacing: 8px;
+}
+.edges {
+  position: absolute;
+  top: 1%;
+  height: 98%;
+  left: 99.5%;
+  width: 16%;
+  transform: rotateY(90deg);
+  transform-origin: left center;
+  background:
+    linear-gradient(#4c37284a, transparent 20%, #291c1154),
+    repeating-linear-gradient(90deg, #efd8ad 0 2px, #c6ab7e 2px 3px, #f8e9cf 3px 5px);
+  border-right: 5px solid #092e50;
+  border-left: 4px solid #051e33;
+}
+.ribbon {
+  position: absolute;
+  width: 6%;
+  left: 76%;
+  bottom: -5.5%;
+  height: 9%;
+  rotate: -4deg;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+  background: linear-gradient(#994713, #ff8a21 65%, #e66b00);
+}

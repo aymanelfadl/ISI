@@ -1,0 +1,50 @@
+<div class="edges"></div>
+<div class="ribbon"></div>
+<svg
+  viewBox="0 0 800 1000"
+  preserveAspectRatio="none"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="3"
+>
+  <g transform="translate(24 0)">
+    <path
+      d="M60 42H740V958H60Z M134 64H666Q666 116 718 116V884Q666 884 666 936H134Q134 884 82 884V116Q134 116 134 64Z"
+    />
+    @for (x of [100, 700]; track x) {
+      @for (y of [82, 918]; track y) {
+        <path
+          [attr.transform]="'translate(' + x + ' ' + y + ')'"
+          d="M0 -20Q3 -2 16 0Q2 3 0 20Q-3 2 -16 0Q-2 -3 0 -20"
+          fill="currentColor"
+        />
+      }
+    }
+    <text x="400" y="192" class="title">MASTER ISI</text>
+    <g transform="translate(400 444)">
+      <circle r="197" stroke-dasharray="1 12" stroke-linecap="round" />
+      <circle r="180" />
+      <circle r="152" stroke-width="2" />
+      @for (angle of angles; track angle) {
+        <g [attr.transform]="'rotate(' + angle + ')'">
+          <path d="M0 -214L-14 -180L0 -166L14 -180Z M0 -156L60 -60L0 -24L-60 -60Z" />
+          <path d="M0 -140L-20 -74L0 -43Z" fill="currentColor" />
+          <path
+            d="M0 -148L20 -74L0 -43Z M-10 -172L0 -208L10 -172 M-24 -125L-50 -125L-90 -90L-90 -65"
+            stroke-width="2"
+          />
+          <circle cy="-180" r="4" fill="currentColor" />
+          <path d="M-71 -172L-65 -156 M-36 -177L-34 -169 M-102 -149L-97 -142" />
+        </g>
+      }
+      <circle r="17" fill="currentColor" />
+      <path
+        d="M-288 0H-215 M215 0H288 M-245 -12L-257 0L-245 12L-233 0Z M245 -12L257 0L245 12L233 0Z"
+      />
+    </g>
+    <text x="400" y="746" class="album">Album de promotion</text>
+    <text x="400" y="819" class="year">{{ album().year }}</text>
+    <path d="M170 881H272 M528 881H630" stroke-width="2" />
+    <text x="400" y="894" class="volume">TOME {{ album().volume }}</text>
+  </g>
+</svg>

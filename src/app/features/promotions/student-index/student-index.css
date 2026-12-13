@@ -1,0 +1,60 @@
+@reference '../../../../theme.css';
+
+dialog {
+  @apply border-0 text-ink;
+  padding: clamp(18px, 4vw, 32px);
+  background: #fffaf0;
+  width: min(94vw, 490px);
+  border-radius: 4px;
+}
+dialog::backdrop {
+  background: #08294294;
+}
+header,
+label,
+button {
+  @apply flex items-center justify-between gap-3 text-fsac;
+}
+h3 {
+  @apply m-0 font-extrabold;
+  font-size: clamp(1.05rem, 4.6vw, 1.35rem);
+}
+button {
+  @apply font-bold;
+  min-height: 44px;
+  min-width: 44px;
+}
+header button {
+  justify-content: center;
+}
+label {
+  @apply bg-white px-3;
+  margin-block: 16px;
+  border: 1px solid var(--color-line);
+}
+input {
+  @apply border-0 text-ink w-full min-w-0;
+  font: inherit;
+  height: 46px;
+  background: transparent;
+}
+ol {
+  @apply p-0 m-0 overflow-y-auto list-none;
+  max-height: 52dvh;
+  overscroll-behavior: contain;
+}
+li {
+  border-top: 1px solid #dccdb4;
+}
+li button {
+  @apply w-full text-ink text-left;
+  padding: 12px 6px;
+}
+li button:is(:hover, :focus-visible) {
+  background: #f4ebd9;
+  outline-offset: -3px;
+}
+span {
+  @apply text-secondary whitespace-nowrap font-medium;
+  font-size: 0.875rem;
+}

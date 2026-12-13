@@ -1,0 +1,186 @@
+@reference '../../../../theme.css';
+
+dialog[open] {
+  @apply flex flex-col items-center border-0 m-0 text-ink;
+  background: transparent;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 12px 16px;
+  gap: 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: transparent;
+}
+.mist {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 36%, #f4f9fc, #dbe8ef);
+}
+header,
+nav,
+button {
+  @apply flex items-center justify-center text-fsac font-bold;
+  min-height: 46px;
+  font-size: 0.94rem;
+}
+header {
+  @apply justify-between;
+  width: min(100%, 1120px);
+}
+header span {
+  @apply font-display italic font-extrabold;
+  font-size: 1.2rem;
+}
+button {
+  gap: 8px;
+  min-width: 46px;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+header button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+nav {
+  gap: 24px;
+}
+nav p {
+  min-width: 150px;
+  text-align: center;
+}
+nav button {
+  border-radius: 50%;
+  border: 1px solid #91aebf;
+}
+nav button:enabled:hover {
+  @apply bg-fsac text-white;
+}
+.book {
+  position: relative;
+  width: min(100%, 1120px, max(740px, calc((100dvh - 164px) * 1.5)));
+  margin-block: auto;
+  touch-action: pan-y pinch-zoom;
+}
+.pages {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  position: relative;
+  min-height: clamp(480px, min(65vw, 100dvh - 164px), 750px);
+  perspective: 2000px;
+  background: #d5bc91;
+  border-radius: 1.2% / 2%;
+  box-shadow:
+    0 2px #c5b28b,
+    0 4px #fff7dd,
+    0 5px #ac956b,
+    0 8px #efe2c3,
+    0 2px 0 7px #0b416c,
+    0 7px 0 7px #082942,
+    0 24px 38px -10px #0a32555c;
+}
+.cover,
+.leaf {
+  position: absolute;
+  inset: 0 0 0 50%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.cover {
+  visibility: hidden;
+}
+.cover isi-book-spine {
+  right: 100%;
+  width: 35%;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+}
+.cover isi-book-cover,
+.inside {
+  transform-style: flat;
+  backface-visibility: hidden;
+}
+.inside {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+.stationary {
+  position: absolute;
+  inset: 0 50% 0 0;
+}
+.stationary.right {
+  inset: 0 0 0 50%;
+}
+.leaf {
+  animation: flip 600ms cubic-bezier(0.35, 0.05, 0.32, 1);
+}
+.leaf.backward {
+  inset-inline: 0 50%;
+  transform-origin: right center;
+  animation-name: previous;
+}
+.leaf isi-album-page {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  box-shadow: 0 8px 15px #472f1721;
+}
+.back {
+  transform: rotateY(180deg);
+}
+@keyframes flip {
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+@keyframes previous {
+  to {
+    transform: rotateY(180deg);
+  }
+}
+@media (max-width: 760px) {
+  dialog[open] {
+    padding: 8px 17px;
+    gap: 16px;
+  }
+  header,
+  button,
+  nav {
+    font-size: 0.875rem;
+    gap: 5px;
+  }
+  header span {
+    font-size: 0.9rem;
+  }
+  @media (max-width: 400px) {
+    header span {
+      display: none;
+    }
+  }
+  nav {
+    gap: 14px;
+  }
+  .book {
+    width: min(100%, 500px);
+  }
+  .pages {
+    min-height: clamp(426px, min(139vw, 100dvh - 156px), 660px);
+  }
+  .cover,
+  .leaf,
+  .leaf.backward {
+    inset: 0;
+  }
+  .leaf {
+    animation-duration: 425ms;
+  }
+}
