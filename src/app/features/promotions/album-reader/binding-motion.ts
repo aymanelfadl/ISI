@@ -64,7 +64,7 @@ export async function moveCover(
       [{ opacity: 0 }, { opacity: 0, offset: 0.18 }, { opacity: 1, offset: 0.52 }, { opacity: 1 }],
       options,
     );
-  for (const control of dialog.querySelectorAll('header, nav')) {
+  for (const control of dialog.querySelectorAll('header, .hint')) {
     control.animate([{ opacity: 0 }, { opacity: 0, offset: 0.81 }, { opacity: 1 }], options);
   }
 

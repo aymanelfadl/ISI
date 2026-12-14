@@ -4,8 +4,8 @@ dialog[open] {
   @apply flex flex-col items-center border-0 m-0 text-ink;
   background: transparent;
   width: 100%;
-  max-width: none;
   height: 100dvh;
+  max-width: none;
   max-height: none;
   padding: 12px 16px;
   gap: 18px;
@@ -21,46 +21,44 @@ dialog::backdrop {
   z-index: -1;
   background: radial-gradient(ellipse at 50% 36%, #f4f9fc, #dbe8ef);
 }
-header,
-nav,
-button {
-  @apply flex items-center justify-center text-fsac font-bold;
-  min-height: 46px;
-  font-size: 0.94rem;
-}
 header {
-  @apply justify-between;
+  @apply flex items-center justify-between text-fsac font-bold;
+  font-size: 0.94rem;
   width: min(100%, 1120px);
 }
 header span {
   @apply font-display italic font-extrabold;
   font-size: 1.2rem;
 }
-button {
-  gap: 8px;
-  min-width: 46px;
-}
-button:disabled {
-  cursor: default;
-  opacity: 0.35;
+header button {
+  @apply flex items-center gap-2;
+  min-height: 46px;
 }
 header button:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-nav {
-  gap: 24px;
+.progress {
+  @apply sr-only;
 }
-nav p {
-  min-width: 150px;
-  text-align: center;
+.hint {
+  @apply grid place-items-center text-center text-fsac;
+  font:
+    600 clamp(1.2rem, 1.7vw, 1.5rem)/1.1 'Caveat Variable',
+    cursive;
+  min-height: 46px;
+  text-wrap: balance;
 }
-nav button {
-  border-radius: 50%;
-  border: 1px solid #91aebf;
+.touch {
+  display: none;
 }
-nav button:enabled:hover {
-  @apply bg-fsac text-white;
+@media (pointer: coarse) {
+  .click {
+    display: none;
+  }
+  .touch {
+    display: inline;
+  }
 }
 .book {
   position: relative;
@@ -147,16 +145,43 @@ nav button:enabled:hover {
     transform: rotateY(180deg);
   }
 }
+/* Each page is its own turn target. On a phone the two halves share a sheet. */
+.turn {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline-offset: -5px;
+}
+.turn::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: clamp(20px, 2.25vw, 31px);
+  aspect-ratio: 1;
+  background: linear-gradient(
+    135deg,
+    #dec79e,
+    #fffdf3 39%,
+    #f2e2bd 49%,
+    #ae9161 50%,
+    #eadcbd 60%,
+    #fff8e7
+  );
+  border-radius: 6px 0 36%;
+  box-shadow: -2px -2px 5px #58370e40;
+  transform-origin: bottom right;
+}
+.previous {
+  scale: -1 1;
+}
 @media (max-width: 760px) {
   dialog[open] {
     padding: 8px 17px;
     gap: 16px;
   }
-  header,
-  button,
-  nav {
+  header {
     font-size: 0.875rem;
-    gap: 5px;
   }
   header span {
     font-size: 0.9rem;
@@ -165,9 +190,6 @@ nav button:enabled:hover {
     header span {
       display: none;
     }
-  }
-  nav {
-    gap: 14px;
   }
   .book {
     width: min(100%, 500px);
@@ -182,5 +204,20 @@ nav button:enabled:hover {
   }
   .leaf {
     animation-duration: 425ms;
+  }
+  .turn {
+    width: 50%;
+  }
+  .next {
+    left: 50%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .turn::before {
+    transition: scale 220ms;
+  }
+  .turn:is(:hover, :focus-visible)::before {
+    scale: 1.5;
   }
 }

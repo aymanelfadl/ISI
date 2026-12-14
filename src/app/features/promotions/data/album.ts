@@ -1,20 +1,26 @@
 import promotions from '@mock/promotions.json';
 import submissions from './profiles.json';
+import photos from './photos.json';
+
+interface Photo {
+  src: string;
+  position?: string;
+}
 
 interface Profile {
   name: string;
   quote?: string;
   linkedin?: string;
-  website?: string;
-  photo?: string;
 }
 
 export interface Student extends Profile {
   rosterName: string;
+  photo?: Photo;
   page: number;
 }
 
 export const studentsPerPage = 4;
+const photosByYear: Record<string, Record<string, Photo>> = photos;
 const profilesByYear: Record<string, Partial<Record<string, Profile>>> = {
   '2025–2027': submissions,
 };
@@ -27,6 +33,7 @@ function createAlbum(group: (typeof promotions)[number]) {
       rosterName,
       name: rosterName.toLowerCase().replace(/(^|[ -])\w/g, (start) => start.toUpperCase()),
       ...profiles[rosterName],
+      photo: photosByYear[group.year]?.[rosterName],
     }))
     .sort((a, b) => Number(!!profiles[b.rosterName]) - Number(!!profiles[a.rosterName]))
     .map((student, index) => ({ ...student, page: Math.floor(index / studentsPerPage) }));

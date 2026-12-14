@@ -1,18 +1,23 @@
 <dialog
   #reader
   [attr.aria-label]="'Album de la promotion ' + album().year"
-  (cancel)="$event.preventDefault(); close()"
+  (cancel)="$event.preventDefault(); index() ? toggleIndex() : close()"
   (keydown.arrowleft)="flip(-1)"
   (keydown.arrowright)="flip(1)"
 >
   <div class="mist" aria-hidden="true"></div>
   <header>
     <button
+      #indexButton
       type="button"
-      (click)="directory.open()"
-      aria-label="Rechercher un étudiant dans l’index"
+      (click)="toggleIndex()"
+      [attr.aria-label]="index() ? 'Revenir à l’album' : 'Rechercher un étudiant dans l’index'"
     >
-      <isi-icon name="magnifying-glass" /> Index
+      @if (index()) {
+        <isi-icon name="arrow-left" /> Album
+      } @else {
+        <isi-icon name="magnifying-glass" /> Index
+      }
     </button>
     <span>Promotion {{ album().year }}</span>
     <button type="button" (click)="close()">Fermer <isi-icon name="x" /></button>
@@ -20,13 +25,31 @@
 
   <div class="book" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
     <div #pages class="pages">
-      @for (page of visible(); track page) {
+      @for (page of visible(); track $index) {
         <isi-album-page
           [album]="album()"
+          [index]="index()"
           [page]="page"
           [class.right]="$last"
-          (showStudent)="show($event)"
-        />
+          (showStudent)="locate($event)"
+        >
+          @if ($first && first() > 0) {
+            <button
+              type="button"
+              class="turn previous"
+              aria-label="Page précédente"
+              (click)="flip(-1)"
+            ></button>
+          }
+          @if ($last && last() < count() - 1) {
+            <button
+              type="button"
+              class="turn next"
+              aria-label="Page suivante"
+              (click)="flip(1)"
+            ></button>
+          }
+        </isi-album-page>
       }
       @if (turn(); as leaf) {
         @if (!mobile()) {
@@ -35,6 +58,7 @@
             inert
             aria-hidden="true"
             class="stationary"
+            [index]="leaf.previousIndex"
             [class.right]="leaf.backward"
             [page]="leaf.from + (leaf.backward ? 1 : -1)"
           />
@@ -48,6 +72,7 @@
         >
           <isi-album-page
             [album]="album()"
+            [index]="leaf.previousIndex"
             [page]="leaf.from"
             [class.right]="!leaf.backward || mobile()"
           />
@@ -55,6 +80,7 @@
             <isi-album-page
               [album]="album()"
               class="back"
+              [index]="index()"
               [page]="leaf.to"
               [class.right]="leaf.backward"
             />
@@ -66,37 +92,28 @@
       <isi-book-cover [album]="album()" />
       <isi-book-spine [year]="album().year" />
       @if (!mobile()) {
-        <isi-album-page [album]="album()" class="inside" [page]="first()" />
+        <isi-album-page [album]="album()" class="inside" [index]="index()" [page]="first()" />
       }
     </div>
   </div>
 
-  <nav aria-label="Feuilleter l’album">
-    <button
-      type="button"
-      aria-label="Page précédente"
-      [disabled]="first() === 0"
-      (click)="flip(-1)"
-    >
-      <isi-icon name="arrow-left" />
-    </button>
-    <p aria-live="polite" aria-atomic="true">
-      @if (first() === last()) {
-        Page {{ first() + 1 }}
-      } @else {
-        Pages {{ first() + 1 }}–{{ last() + 1 }}
-      }
-      sur {{ count() }}
-    </p>
-    <button
-      type="button"
-      aria-label="Page suivante"
-      [disabled]="last() === count() - 1"
-      (click)="flip(1)"
-    >
-      <isi-icon name="arrow-right" />
-    </button>
-  </nav>
+  <p class="hint">
+    @if (index() && count() <= visible().length) {
+      Sélectionnez un nom pour retrouver sa page
+    } @else {
+      <span class="click">Cliquez à gauche ou à droite pour tourner les pages</span>
+      <span class="touch">Touchez un bord ou faites glisser la page</span>
+    }
+  </p>
+  <p class="progress" aria-live="polite" aria-atomic="true">
+    @if (index()) {
+      Index ·
+    }
+    @if (first() === last()) {
+      Page {{ first() + 1 }}
+    } @else {
+      Pages {{ first() + 1 }}–{{ last() + 1 }}
+    }
+    sur {{ count() }}
+  </p>
 </dialog>
-<isi-student-index [album]="album()" #directory (selected)="show($event)" />
-<isi-student-profile [year]="album().year" />

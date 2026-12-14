@@ -1,25 +1,43 @@
-@if (entries().length) {
+<ng-content />
+@if (index(); as directory) {
+  <isi-student-index [index]="directory" [page]="page()" (selected)="showStudent.emit($event)" />
+} @else if (entries().length) {
   <div class="running-title" aria-hidden="true">
     <span>Master ISI</span><span>{{ album().year }}</span>
   </div>
   <div class="portraits">
     @for (student of entries(); track student.rosterName) {
-      <button
-        type="button"
-        (click)="showStudent.emit(student)"
-        [attr.aria-label]="'Voir le profil de ' + student.name"
-      >
-        <isi-portrait [student]="student" />
-        <strong
-          >{{ student.name }}
-          @if (student.linkedin || student.website) {
-            <isi-icon name="arrow-up-right" />
-          }
-        </strong>
-        @if (student.quote) {
-          <q dir="auto">{{ student.quote }}</q>
+      <figure>
+        @if (student.linkedin; as linkedin) {
+          <a
+            class="portrait"
+            [href]="linkedin"
+            target="_blank"
+            rel="noopener noreferrer"
+            [attr.aria-label]="'Profil LinkedIn de ' + student.name + ' (nouvel onglet)'"
+            [attr.data-student]="student.rosterName"
+          >
+            <isi-portrait [student]="student" />
+            <span class="linkedin"><isi-icon name="linkedin-logo" /></span>
+          </a>
+        } @else {
+          <span
+            class="portrait"
+            role="img"
+            tabindex="-1"
+            [attr.aria-label]="student.name"
+            [attr.data-student]="student.rosterName"
+          >
+            <isi-portrait [student]="student" />
+          </span>
         }
-      </button>
+        <figcaption>
+          <strong>{{ student.name }}</strong>
+          @if (student.quote) {
+            <q dir="auto">{{ student.quote }}</q>
+          }
+        </figcaption>
+      </figure>
     }
   </div>
   <div class="folio" aria-hidden="true">{{ page() + 1 }}</div>

@@ -1,0 +1,7 @@
+:host {
+  --grid-line: #477aae25;
+  --paper-grid:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) center / 20px 20px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) center / 20px 20px;
+  --paper-tones: #ae9c84, #e7dbc4 3%, #fffdf3 14%, #fff9e9 52%, #f9f1dd 98%, #eee0c6;
+}
