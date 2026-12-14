@@ -1,4 +1,5 @@
 @reference '../../../theme.css';
+@import '@fontsource/aref-ruqaa/arabic-400.css';
 
 section {
   /* Keep the bottom edge of the photograph below the visible wall. */
@@ -20,8 +21,8 @@ h1 {
 p {
   color: #853907;
   font:
-    650 clamp(1.375rem, 2.1vw, 1.875rem)/1.2 'Caveat Variable',
-    cursive;
+    400 clamp(1.375rem, 2.2vw, 2rem)/1.5 'Aref Ruqaa',
+    serif;
   rotate: -2deg;
   text-align: right;
   text-wrap: balance;
@@ -74,7 +75,7 @@ p span::after {
 isi-book-spine {
   z-index: 1;
 }
-.volume:is(:hover, :focus-visible, :active) {
+button.volume:is(:hover, :focus-visible, :active) {
   z-index: 2;
 }
 .volume:focus-visible {
@@ -87,10 +88,10 @@ isi-book-spine {
     transition: transform 0.42s cubic-bezier(0.22, 0.8, 0.3, 1);
   }
   /* Pull the head of the spine forward while the foot stays on the ledge. */
-  .volume:is(:hover, :focus-visible, :active) {
+  button.volume:is(:hover, :focus-visible, :active) {
     transform: perspective(270cqh) rotateX(-23deg) rotateZ(1.6deg);
   }
-  .volume:is(:hover, :focus-visible, :active)::before {
+  button.volume:is(:hover, :focus-visible, :active)::before {
     transform: skewX(-15deg) translate(15%, 5%) scaleX(1.24);
   }
 }
