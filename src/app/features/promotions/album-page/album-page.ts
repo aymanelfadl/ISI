@@ -1,15 +1,18 @@
 import { Component, computed, input, output } from '@angular/core';
 import { Icon } from '@shared/ui/icon/icon';
+import { StudentIndex } from '../student-index/student-index';
+import type { IndexPages } from '../student-index/index-pages';
 import { Portrait } from '../portrait/portrait';
 import { studentsPerPage, type Album, type Student } from '../data/album';
 
 @Component({
   selector: 'isi-album-page',
-  imports: [Icon, Portrait],
+  imports: [Icon, Portrait, StudentIndex],
   templateUrl: './album-page.html',
   styleUrl: './album-page.css',
 })
 export class AlbumPage {
+  readonly index = input<IndexPages | null>(null);
   readonly page = input.required<number>();
   readonly showStudent = output<Student>();
   readonly album = input.required<Album>();

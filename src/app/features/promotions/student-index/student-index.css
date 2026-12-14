@@ -1,60 +1,99 @@
 @reference '../../../../theme.css';
 
-dialog {
-  @apply border-0 text-ink;
-  padding: clamp(18px, 4vw, 32px);
-  background: #fffaf0;
-  width: min(94vw, 490px);
-  border-radius: 4px;
+:host {
+  @apply relative grid text-ink;
+  grid-row: 1 / -1;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  pointer-events: none;
+  min-height: 0;
 }
-dialog::backdrop {
-  background: #08294294;
-}
-header,
-label,
-button {
-  @apply flex items-center justify-between gap-3 text-fsac;
+.title,
+form {
+  @apply flex items-center justify-between;
+  border-bottom: 1px solid #bd914b99;
+  min-height: 46px;
 }
 h3 {
-  @apply m-0 font-extrabold;
-  font-size: clamp(1.05rem, 4.6vw, 1.35rem);
+  margin: 0;
+  font:
+    bold clamp(1.65rem, 3vw, 2.4rem)/1.2 Georgia,
+    serif;
 }
+.title span,
+.initial {
+  color: #994809;
+  font:
+    650 clamp(1.35rem, 2.1vw, 1.75rem)/1.1 'Caveat Variable',
+    cursive;
+}
+form,
 button {
-  @apply font-bold;
-  min-height: 44px;
-  min-width: 44px;
+  pointer-events: auto;
 }
-header button {
-  justify-content: center;
-}
-label {
-  @apply bg-white px-3;
-  margin-block: 16px;
-  border: 1px solid var(--color-line);
+form:focus-within {
+  border-color: var(--color-fsac);
+  box-shadow: 0 1px var(--color-fsac);
 }
 input {
-  @apply border-0 text-ink w-full min-w-0;
+  @apply w-full min-w-0 border-0 bg-transparent text-ink;
   font: inherit;
-  height: 46px;
-  background: transparent;
+  height: 44px;
+  outline: none;
+}
+input::placeholder {
+  color: var(--color-secondary);
+}
+form button {
+  @apply grid place-items-center text-fsac;
+  min-width: 44px;
+  height: 44px;
 }
 ol {
-  @apply p-0 m-0 overflow-y-auto list-none;
-  max-height: 52dvh;
-  overscroll-behavior: contain;
-}
-li {
-  border-top: 1px solid #dccdb4;
+  @apply grid m-0 list-none;
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  padding: 2% 0;
 }
 li button {
-  @apply w-full text-ink text-left;
-  padding: 12px 6px;
+  @apply relative flex items-center w-full h-full text-left;
+  padding-inline: 2.15em 4px;
+  gap: 0.4em;
+  font:
+    600 clamp(0.875rem, 4cqw, 1.12rem)/1.14 Georgia,
+    serif;
 }
 li button:is(:hover, :focus-visible) {
-  background: #f4ebd9;
+  @apply text-fsac;
+  background: #e2b96f33;
   outline-offset: -3px;
 }
-span {
-  @apply text-secondary whitespace-nowrap font-medium;
-  font-size: 0.875rem;
+.initial {
+  position: absolute;
+  left: 0.15em;
+}
+.leader {
+  flex: 1;
+  border-bottom: 1px dotted #786b55;
+  margin-top: 0.5em;
+}
+.number {
+  @apply whitespace-nowrap text-fsac;
+  font-style: italic;
+  font-weight: normal;
+}
+.folio {
+  text-align: center;
+  font:
+    italic 0.94rem Georgia,
+    serif;
+  color: var(--color-secondary);
+  padding-block: 0.5rem;
+}
+p {
+  padding-top: 1rem;
+}
+@media (max-width: 760px) {
+  .title {
+    border: none;
+    min-height: 36px;
+  }
 }

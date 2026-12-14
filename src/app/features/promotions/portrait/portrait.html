@@ -1,5 +1,7 @@
 @if (student().photo; as photo) {
-  <img [src]="photo" alt="" />
+  <span class="photo">
+    <img [src]="photo.src" [style.object-position]="photo.position" alt="" />
+  </span>
 } @else {
   @let robot = avatar();
   <svg

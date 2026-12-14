@@ -30,19 +30,7 @@ function design(name: string) {
 @Component({
   selector: 'isi-portrait',
   templateUrl: './portrait.html',
-  styles: `
-    :host,
-    img,
-    svg {
-      display: block;
-      width: 100%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-    }
-    img {
-      object-fit: cover;
-    }
-  `,
+  styleUrl: './portrait.css',
   host: { 'aria-hidden': 'true' },
 })
 export class Portrait {

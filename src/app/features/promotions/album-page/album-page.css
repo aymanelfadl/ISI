@@ -1,13 +1,13 @@
 @reference '../../../../theme.css';
+@import './paper.css';
 
 :host {
   --gutter: to left;
+  position: relative;
   display: grid;
   grid-template-rows: auto 1fr auto;
   padding: 3% 6% 2%;
-  background:
-    linear-gradient(var(--gutter), #69451444, #83603a14 3%, transparent 10%, #fff5 60%, #c1985721),
-    #fffaf0;
+  background: var(--paper-grid), linear-gradient(var(--gutter), var(--paper-tones));
   container-type: inline-size;
   min-width: 0;
   border-radius: 2% 0 0 2%;
@@ -16,90 +16,110 @@
   --gutter: to right;
   border-radius: 0 2% 2% 0;
 }
-.running-title,
-.folio {
+.running-title {
   @apply flex items-center justify-between font-bold uppercase text-fsac;
   font-size: clamp(0.625rem, 2.65cqw, 0.8125rem);
   letter-spacing: 0.16em;
-}
-.running-title {
   padding-bottom: 2.2%;
-  border-bottom: 1px solid #cca25c9c;
+  border-bottom: 1px solid #bd914b88;
 }
 .folio {
-  justify-content: center;
-  gap: 10px;
+  @apply text-ink;
   font:
-    600 0.9375rem Georgia,
+    1rem Georgia,
     serif;
+  margin-inline: max(4%, 15px);
 }
-.folio::before,
-.folio::after {
-  content: '';
-  width: 7%;
-  height: 1px;
-  background: #c6a568;
+:host(.right) .folio {
+  text-align: right;
 }
+
+/* Let clicks on the paper reach the page turn beneath the portraits. */
 .portraits {
-  @apply grid grid-cols-2 grid-rows-2;
-  gap: 2% 6%;
-  padding-block: 4%;
-  background:
-    linear-gradient(transparent, #b78d493a, transparent) center / 1px 92% no-repeat,
-    linear-gradient(90deg, transparent, #b78d493a, transparent) center / 92% 1px no-repeat;
+  @apply relative grid grid-cols-2 grid-rows-2;
+  gap: 3% 6%;
+  padding-block: min(5%, 2.5dvh) min(3%, 1.5dvh);
+  pointer-events: none;
 }
-button {
-  @apply flex flex-col items-center justify-center;
+@media (max-height: 640px) {
+  .portraits {
+    grid-template-rows: auto auto;
+  }
+}
+figure {
+  @apply flex flex-col items-center justify-center text-center m-0;
+  gap: clamp(9px, 2.8cqw, 15px);
   min-width: 0;
-  gap: clamp(4px, 1.45cqw, 9px);
 }
-isi-portrait {
-  width: clamp(54px, min(25cqw, 14dvh), 122px);
-  outline: 1px solid #b5925082;
-  outline-offset: 3px;
-  margin-bottom: 5px;
+.portrait,
+figcaption {
+  pointer-events: auto;
 }
-strong {
-  @apply text-ink font-extrabold;
-  font-size: clamp(0.84rem, 3.5cqw, 1.042rem);
-  line-height: 1.24;
+.portrait {
+  width: clamp(60px, min(29cqw, 15dvh), 142px);
+  rotate: -3deg;
+  --tape-angle: 5deg;
+}
+:where(figure:nth-child(2), figure:nth-child(3)) .portrait {
+  rotate: 3deg;
+}
+figure:nth-child(even) .portrait {
+  --tape-angle: -7deg;
+}
+a {
+  position: relative;
+}
+.linkedin {
+  @apply absolute grid place-items-center text-fsac;
+  --size: clamp(16px, 4.8cqw, 21px);
+  bottom: -3px;
+  right: -4px;
+  padding: 1px;
+  background: #fffdf4;
+  box-shadow: 0 1px 2px #47311433;
+}
+.portrait:focus-visible {
+  outline: 3px solid var(--color-fsac);
+  outline-offset: 4px;
+}
+a:is(:hover, :focus-visible) isi-portrait {
+  box-shadow:
+    0 2px 4px #47311433,
+    2px 7px 12px #47311442;
+}
+@media (prefers-reduced-motion: no-preference) {
+  a {
+    transition:
+      rotate 220ms,
+      scale 220ms;
+  }
+  isi-portrait {
+    transition: box-shadow 220ms;
+  }
+  a:is(:hover, :focus-visible) {
+    rotate: 0deg;
+    scale: 1.05;
+  }
+}
+figcaption {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-isi-icon {
-  --size: 0.92em;
-  vertical-align: middle;
-  color: var(--color-fsac);
+strong {
+  font:
+    bold clamp(0.9rem, 4cqw, 1.25rem)/1.12 Georgia,
+    serif;
+  display: block;
 }
 q {
+  display: block;
+  margin-top: 0.25em;
   font:
-    560 clamp(1.05rem, 4.65cqw, 1.38rem)/1.04 'Caveat Variable',
+    560 clamp(1rem, min(4.65cqw, 3dvh), 1.38rem)/1.05 'Caveat Variable',
     cursive;
   color: #264e74;
-  text-wrap: balance;
   quotes: '«\202f' '\202f»';
 }
-button:is(:hover, :focus-visible) strong {
-  @apply text-fsac underline;
-  text-underline-offset: 3px;
-}
-@media (max-width: 350px) {
-  isi-portrait {
-    width: 54px;
-  }
-  q {
-    font-size: 1rem;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  isi-portrait {
-    transition: transform 0.3s;
-  }
-  button:is(:hover, :focus-visible) isi-portrait {
-    transform: rotate(-4deg) scale(1.07);
-  }
-}
-
 .endpaper {
   grid-row: 2;
   place-self: center;

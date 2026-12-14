@@ -1,35 +1,54 @@
-<dialog
-  #index
-  (keydown.escape)="$event.preventDefault(); index.close()"
-  aria-labelledby="index-title"
->
-  <header>
-    <h3 id="index-title">Index · {{ album().year }}</h3>
-    <button type="button" aria-label="Fermer l’index" (click)="index.close()">
-      <isi-icon name="x" />
-    </button>
-  </header>
-  <label>
-    <isi-icon name="magnifying-glass" />
-    <input
-      type="search"
-      autofocus
-      placeholder="Rechercher un étudiant"
-      aria-label="Rechercher un étudiant"
-      [value]="query()"
-      (input)="query.set($event.target.value)"
-      (keydown.enter)="select(matches()[0])"
-    />
-  </label>
-  <ol>
-    @for (student of matches(); track student.rosterName) {
+@let directory = index();
+@let total = directory.matches().length;
+<header>
+  @if (directory.mobile() || page() % 2 === 0) {
+    <div class="title">
+      <h3>Index</h3>
+      <span role="status">
+        @if (directory.query()) {
+          {{ total || 'Aucun' }} {{ total > 1 ? 'résultats' : 'résultat' }}
+        } @else {
+          {{ directory.album.year }}
+        }
+      </span>
+    </div>
+  }
+  @if (directory.mobile() || page() % 2 === 1) {
+    <form role="search" (submit)="$event.preventDefault(); directory.search(field.value)">
+      <input
+        #field
+        type="search"
+        placeholder="Nom ou prénom"
+        aria-label="Rechercher un étudiant"
+        enterkeyhint="search"
+        autocomplete="off"
+        [value]="directory.query()"
+        (input)="!field.value && directory.search('')"
+        (keydown.arrowleft)="field.value && $event.stopPropagation()"
+        (keydown.arrowright)="field.value && $event.stopPropagation()"
+      />
+      <button type="submit" aria-label="Rechercher">
+        <isi-icon name="magnifying-glass" />
+      </button>
+    </form>
+  }
+</header>
+@if (entries().length) {
+  <ol aria-label="Étudiants et pages de l’album" [style.--rows]="directory.pageSize">
+    @for (student of entries(); track student.rosterName) {
       <li>
-        <button type="button" (click)="select(student)">
-          {{ student.name }}<span>p. {{ student.page + 1 }}</span>
+        <button type="button" (click)="selected.emit(student)">
+          @if ($first || student.name[0] !== entries()[$index - 1].name[0]) {
+            <span class="initial" aria-hidden="true">{{ student.name[0] }}</span>
+          }
+          <span>{{ student.name }}</span>
+          <span class="leader" aria-hidden="true"></span>
+          <span class="number">p. {{ student.page + 1 }}</span>
         </button>
       </li>
-    } @empty {
-      <li role="status">Aucun nom ne correspond à votre recherche.</li>
     }
   </ol>
-</dialog>
+  <div class="folio" aria-hidden="true">Index · {{ page() + 1 }} / {{ directory.count() }}</div>
+} @else if (!total && page() === 0) {
+  <p>Aucun nom ne correspond à votre recherche.</p>
+}
