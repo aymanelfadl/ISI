@@ -1,4 +1,5 @@
 @reference '../../../theme.css';
+@import '@fontsource/aref-ruqaa/arabic-400.css';
 
 section {
   /* Keep the bottom edge of the photograph below the visible wall. */
@@ -20,8 +21,8 @@ h1 {
 p {
   color: #853907;
   font:
-    650 clamp(1.375rem, 2.1vw, 1.875rem)/1.2 'Caveat Variable',
-    cursive;
+    400 clamp(1.375rem, 2.2vw, 2rem)/1.5 'Aref Ruqaa',
+    serif;
   rotate: -2deg;
   text-align: right;
   text-wrap: balance;
