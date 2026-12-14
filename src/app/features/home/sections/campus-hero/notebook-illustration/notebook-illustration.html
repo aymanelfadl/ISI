@@ -64,13 +64,16 @@
 </div>
 @if (mode() === 'open') {
   <a class="credits" href="assets/images/notebook/credits.html" target="_blank" rel="noopener">
-    Crédits photos<span class="sr-only"> (nouvel onglet)</span>
+    Portraits et citations<span class="sr-only"> (nouvel onglet)</span>
   </a>
 }
 <div class="sr-only" aria-live="polite" aria-atomic="true">
   @if (mode() === 'open') {
-    <blockquote [attr.cite]="author().source">{{ author().lines.join(' ') }}</blockquote>
-    {{ author().name }}, {{ author().caption }}. {{ author().contribution }}. Traduit de l’anglais.
+    <blockquote [attr.lang]="author().language" dir="auto" [attr.cite]="author().source">
+      {{ author().lines.join(' ') }}
+    </blockquote>
+    {{ author().name }}, {{ author().caption }}.
+    <bdi [attr.lang]="author().language">{{ author().contribution }}</bdi>. {{ author().credit }}.
   } @else if (mode() === 'closed') {
     Master ISI. Carnet de route. De la curiosité à votre futur métier. FSAC.
   }

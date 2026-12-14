@@ -31,9 +31,6 @@ function quotePaper() {
   page.font = 'bold 200px Georgia, serif';
   page.fillStyle = orange;
   page.fillText('“', 414, 283);
-  page.fillStyle = ink;
-  page.font = 'italic 33px Georgia, serif';
-  page.fillText('Traduit de l’anglais', 414, 917);
   star(page, 690, 119, 25, ink);
   star(page, 647, 159, 13);
   return page.canvas;
@@ -48,8 +45,10 @@ function createSpread(
   const left = createPortraitPage(paper(true), author, redraw);
   const pen = surface();
   const right = texture(pen);
+  const arabic = author.language === 'ar';
+  const direction = arabic ? -1 : 1;
   const size = author.lines.length === 5 ? 76 : 82;
-  const font = `600 ${size}px "Caveat Variable", cursive`;
+  const font = arabic ? '70px "Aref Ruqaa", serif' : `600 ${size}px "Caveat Variable", cursive`;
   pen.font = font;
   const step = size * 1.3;
   const first = 522 - ((author.lines.length - 1) * step) / 2;
@@ -66,6 +65,9 @@ function createSpread(
     pen.fillStyle = ink;
     pen.font = '30px Georgia, serif';
     pen.fillText(String(index + 1).padStart(2, '0'), 716, 922);
+    pen.font = 'italic 30px Georgia, serif';
+    pen.fillText(author.credit, 394, 917, 548);
+    pen.direction = arabic ? 'rtl' : 'ltr';
     pen.font = font;
     const cursor = progress * (lines.length + 0.45);
     for (let i = 0; i < lines.length && i < cursor; i++) {
@@ -74,16 +76,22 @@ function createSpread(
       if (partial) {
         pen.save();
         pen.beginPath();
-        pen.rect(414 - width / 2 - 14, 0, (width + 28) * (cursor - i), 1000);
+        pen.rect(
+          414 - direction * (width / 2 + 14),
+          0,
+          direction * (width + 28) * (cursor - i),
+          1000,
+        );
         pen.clip();
       }
       pen.fillText(text, 414, y, width);
       if (partial) pen.restore();
     }
+    pen.direction = 'ltr';
     if (cursor > lines.length) {
       pen.save();
-      pen.translate(414 + last.width / 2 - underline - 12, last.y + 48);
-      pen.scale(underline / 360, 1);
+      pen.translate(414 + direction * (last.width / 2 - underline - 12), last.y + 48);
+      pen.scale((direction * underline) / 360, 1);
       pen.beginPath();
       pen.rect(-5, -30, (370 * (cursor - lines.length)) / 0.45, 60);
       pen.clip();
@@ -91,8 +99,8 @@ function createSpread(
       pen.restore();
     }
     if (progress === 1) {
-      pen.font = '600 52px "Caveat Variable", cursive';
-      pen.fillText('— ' + author.name, 414, 844, 610);
+      pen.font = arabic ? '54px "Aref Ruqaa", serif' : '600 52px "Caveat Variable", cursive';
+      pen.fillText(arabic ? author.signature : '— ' + author.name, 414, 844, 610);
     }
     right.needsUpdate = true;
   }
