@@ -52,6 +52,7 @@ export class NotebookIllustration {
     try {
       const [{ createScene }] = await Promise.all([
         import('./scene'),
+        document.fonts.load('400 72px "Aref Ruqaa"', 'الكندي'),
         document.fonts.load('600 82px "Caveat Variable"'),
         document.fonts.load('600 38px "Plus Jakarta Sans Variable"'),
       ]);

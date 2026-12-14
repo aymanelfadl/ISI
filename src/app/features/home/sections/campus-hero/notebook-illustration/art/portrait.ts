@@ -16,7 +16,19 @@ function drawPortrait(pen: Pen, photo: HTMLImageElement) {
   pen.fillRect(-226, -278, 452, 565);
   pen.shadowColor = 'transparent';
 
-  pen.drawImage(photo, -208, -260, 416, 520);
+  const width = Math.min(photo.width, photo.height * 0.8);
+  const height = width * 1.25;
+  pen.drawImage(
+    photo,
+    (photo.width - width) / 2,
+    (photo.height - height) / 2,
+    width,
+    height,
+    -208,
+    -260,
+    416,
+    520,
+  );
   // Preserve the light and shade of each source while matching the warm paper.
   pen.globalCompositeOperation = 'color';
   pen.fillStyle = '#91897d';
@@ -45,7 +57,9 @@ function drawCaption(pen: Pen, author: Scientist) {
   pen.fillText(author.caption, 390, 821, width);
   const gap = width / 2 + 22;
   stroke(pen, `M64 808H${390 - gap} M${390 + gap} 808H716`, orange, 4);
-  pen.font = '600 54px "Caveat Variable", cursive';
+  pen.direction = author.language === 'ar' ? 'rtl' : 'ltr';
+  pen.font =
+    author.language === 'ar' ? '54px "Aref Ruqaa", serif' : '600 54px "Caveat Variable", cursive';
   pen.fillText(author.contribution, 390, 913, 665);
 }
 

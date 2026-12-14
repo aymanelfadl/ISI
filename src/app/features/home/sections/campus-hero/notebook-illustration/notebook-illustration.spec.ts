@@ -27,8 +27,8 @@ it('revient à la couverture depuis la première page au clavier ou avec la flè
   cover.click();
   fixture.detectChanges();
   expect(element.querySelector('.invitation')).toBeNull();
-  expect(transcript.textContent).toContain('Alan Turing');
-  expect(transcript.textContent).toContain('La machine de Turing');
+  expect(transcript.textContent).toContain('Al-Khwarizmi');
+  expect(transcript.textContent).toContain('كتاب الجبر والمقابلة');
   expect(element.querySelector('.credits')?.getAttribute('href')).toBe(
     'assets/images/notebook/credits.html',
   );
@@ -56,16 +56,16 @@ it('conserve la page en fermant le carnet et revient à 01 depuis 02', async () 
   const cover = element.querySelector<HTMLButtonElement>('.cover')!;
   element.querySelector<HTMLButtonElement>('[aria-label="Page suivante"]')!.click();
   fixture.detectChanges();
-  expect(transcript.textContent).toContain('Fei-Fei Li');
-  expect(transcript.textContent).toContain('ImageNet');
+  expect(transcript.textContent).toContain('Al-Kindi');
+  expect(transcript.textContent).toContain('تحليل تكرار الحروف');
   cover.click();
   fixture.detectChanges();
   cover.click();
   fixture.detectChanges();
-  expect(transcript.textContent).toContain('Fei-Fei Li');
+  expect(transcript.textContent).toContain('Al-Kindi');
   element.querySelector<HTMLButtonElement>('[aria-label="Page précédente"]')!.click();
   fixture.detectChanges();
-  expect(transcript.textContent).toContain('Alan Turing');
+  expect(transcript.textContent).toContain('Al-Khwarizmi');
 });
 
 it('termine le carnet après la dernière citation et le rouvre à la première page', async () => {
