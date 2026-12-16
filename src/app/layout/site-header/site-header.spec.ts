@@ -29,9 +29,9 @@ it('affiche la faculté avant le master et rend le menu accessible à la demande
     'Université Hassan II, FSAC',
     'Master ISI',
   ]);
-  const faculty = header.querySelector('.faculty')!;
-  expect(faculty.querySelector('strong')?.textContent).toBe('Faculté des Sciences Aïn Chock');
-  expect(faculty.querySelector('span')?.textContent).toBe('Université Hassan II');
+  expect(header.querySelector('.brand')?.getAttribute('aria-label')).toContain(
+    'Faculté des Sciences Aïn Chock, Université Hassan II',
+  );
   expect(menu.inert).toBe(true);
 
   toggle.click();
@@ -74,7 +74,7 @@ it('ignore le survol tactile et conserve l’ouverture au toucher', async () => 
 
 it('ferme le menu après navigation et conserve le logo bleu', async () => {
   const { fixture, header, toggle, menu } = await setupHeader();
-  const master = header.querySelector<HTMLImageElement>('.master')!;
+  const master = header.querySelector<HTMLImageElement>('.master img')!;
   expect(master.getAttribute('src')).toBe('assets/images/logo-isi.png');
   toggle.click();
   await fixture.whenStable();

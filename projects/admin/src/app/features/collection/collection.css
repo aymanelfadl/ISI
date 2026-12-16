@@ -1,0 +1,26 @@
+.row {
+  padding: 18px;
+  flex-wrap: wrap;
+}
+input {
+  flex: 1 1 210px;
+  max-width: 450px;
+  margin-right: auto;
+}
+select {
+  flex: 1 1 180px;
+  max-width: 280px;
+}
+.primary {
+  flex: none;
+}
+@media (max-width: 600px) {
+  input {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  select {
+    flex-basis: 0;
+    max-width: none;
+  }
+}

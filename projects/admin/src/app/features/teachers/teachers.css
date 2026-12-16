@@ -1,0 +1,22 @@
+.panel-head input {
+  flex: 1 1 200px;
+  max-width: 440px;
+  margin-right: auto;
+}
+.panel-head select {
+  width: auto;
+  max-width: 100%;
+}
+strong small {
+  display: block;
+  background: none;
+  padding: 0;
+  margin-top: 4px;
+  color: var(--muted);
+  font-weight: 500;
+}
+@media (min-width: 701px) {
+  .details {
+    grid-template-columns: auto 1fr 1.4fr auto;
+  }
+}

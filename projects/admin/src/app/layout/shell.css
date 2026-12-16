@@ -1,0 +1,193 @@
+@reference '../../styles.css';
+.layout {
+  --rail: 245px;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--rail);
+  display: flex;
+  flex-direction: column;
+  background: #082c4b;
+  color: white;
+  z-index: 3;
+}
+.brand,
+.profile,
+header,
+header a,
+nav a,
+.search,
+dialog a {
+  @apply flex items-center gap-3;
+}
+.brand,
+header {
+  height: 74px;
+  flex: none;
+  padding: 0 24px;
+  border-bottom: 1px solid #ffffff20;
+}
+.brand span {
+  font-size: 12px;
+  border-left: 1px solid #ffffff40;
+  padding-left: 12px;
+  color: #dae9f6;
+}
+nav {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #476984 transparent;
+  flex: 1;
+  padding: 18px 13px;
+}
+nav a {
+  height: 40px;
+  color: #d1e0ee;
+  font-weight: 500;
+  padding: 0 14px;
+  border-radius: 7px;
+  margin: 2px 0;
+}
+nav a:hover {
+  background: #ffffff0e;
+}
+nav a.active {
+  color: white;
+  background: #185481;
+  box-shadow: inset 3px 0 #ff963b;
+  font-weight: 700;
+}
+nav h2 {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #96b5d0;
+  margin: 23px 14px 9px;
+}
+.profile {
+  padding: 17px 22px;
+  border-top: 1px solid #ffffff20;
+  font-weight: 700;
+}
+.profile b {
+  display: grid;
+  place-items: center;
+  background: #dbeafa;
+  color: #174c77;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+.profile small {
+  display: block;
+  color: #b9cfe0;
+  font-weight: 500;
+  margin-top: 3px;
+}
+.body {
+  margin-left: var(--rail);
+}
+header {
+  background: white;
+  border-color: var(--line);
+  gap: 20px;
+}
+header button {
+  color: #506980;
+}
+.search {
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  width: min(32vw, 345px);
+  font-weight: 500;
+  font-size: 13px;
+}
+.demo {
+  margin-left: auto;
+  background: #fff2df;
+  color: #8b450b;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.site {
+  color: var(--blue);
+  font-weight: 700;
+  gap: 6px;
+  --size: 17px;
+}
+main {
+  max-width: 1380px;
+  margin: auto;
+  padding: clamp(20px, 3vw, 48px);
+}
+.mobile,
+.shade {
+  display: none;
+}
+dialog a {
+  padding: 11px;
+  border-radius: 6px;
+}
+dialog a:hover,
+dialog a:focus {
+  background: #eaf3fa;
+}
+@media (min-width: 961px) {
+  .compact {
+    --rail: 78px;
+  }
+  .compact aside span,
+  .compact nav h2 {
+    display: none;
+  }
+  .compact nav a,
+  .compact .brand,
+  .compact .profile {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .compact img {
+    width: 58px;
+  }
+}
+@media (max-width: 960px) {
+  .desktop,
+  aside,
+  .search span {
+    display: none;
+  }
+  .mobile,
+  .open aside {
+    display: flex;
+  }
+  .shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #051b3299;
+    z-index: 2;
+  }
+  .body {
+    margin: 0;
+  }
+  header {
+    padding: 0 16px;
+    gap: 14px;
+    height: 62px;
+  }
+  .search {
+    width: auto;
+    padding: 6px;
+    border: 0;
+  }
+  .brand {
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .brand img {
+    width: 66px;
+  }
+}

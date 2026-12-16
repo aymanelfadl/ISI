@@ -1,0 +1,164 @@
+<form [formGroup]="form" (ngSubmit)="save(false)">
+  <div class="heading">
+    <a routerLink="/actualites"><isi-icon name="arrow-left" /> Actualités</a>
+    <div class="row controls">
+      <button type="button" (click)="preview.open(article())"><isi-icon name="eye" />Aperçu</button>
+      <button type="button" class="outline" [disabled]="!ready() || saving()" (click)="save(true)">
+        <isi-icon name="floppy-disk" /> Brouillon
+      </button>
+      <button class="primary" [disabled]="!ready() || saving()">
+        <isi-icon
+          [name]="
+            scheduled()
+              ? 'calendar-check'
+              : original.state === 'published'
+                ? 'check-square-offset'
+                : 'paper-plane-tilt'
+          "
+        />
+        {{
+          scheduled() ? 'Programmer' : original.state === 'published' ? 'Mettre à jour' : 'Publier'
+        }}
+      </button>
+    </div>
+  </div>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <div class="columns">
+    <section class="panel">
+      <input
+        #image
+        hidden
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        (change)="cover(image)"
+      />
+      <button class="cover" type="button" (click)="image.click()">
+        @if (form.controls.image.value) {
+          <img [src]="form.controls.image.value" alt="" /><span>Changer la couverture</span>
+        } @else {
+          <isi-icon name="images" /> Ajouter une image de couverture<small
+            >JPG, PNG ou WebP · 5 Mo max.</small
+          >
+        }
+      </button>
+      @if (form.controls.image.value) {
+        <button type="button" class="clear" (click)="form.controls.image.setValue('')">
+          Retirer l’image
+        </button>
+      }
+      <input
+        aria-label="Titre de l’actualité"
+        class="title"
+        dir="auto"
+        formControlName="title"
+        placeholder="Titre de l’actualité"
+      />
+      <textarea
+        aria-label="Résumé"
+        formControlName="excerpt"
+        dir="auto"
+        rows="3"
+        placeholder="Résumé de l’actualité…"
+      ></textarea>
+      <div
+        class="toolbar"
+        role="toolbar"
+        aria-label="Mise en forme"
+        (mousedown)="$event.preventDefault()"
+      >
+        <button type="button" title="Gras" (click)="editor?.chain().focus().toggleBold().run()">
+          <b>B</b>
+        </button>
+        <button
+          type="button"
+          title="Italique"
+          (click)="editor?.chain().focus().toggleItalic().run()"
+        >
+          <i>I</i>
+        </button>
+        <button
+          type="button"
+          title="Souligner"
+          (click)="editor?.chain().focus().toggleUnderline().run()"
+        >
+          <u>U</u>
+        </button>
+        <button
+          type="button"
+          title="Sous-titre"
+          (click)="editor?.chain().focus().toggleHeading({ level: 2 }).run()"
+        >
+          H2
+        </button>
+        <button
+          type="button"
+          title="Liste à puces"
+          (click)="editor?.chain().focus().toggleBulletList().run()"
+        >
+          <isi-icon name="list" />
+        </button>
+        <button
+          type="button"
+          title="Liste numérotée"
+          (click)="editor?.chain().focus().toggleOrderedList().run()"
+        >
+          1.
+        </button>
+        <button type="button" title="Lien" (click)="link()">Lien</button>
+      </div>
+      <div class="writing" #writing></div>
+    </section>
+    <aside>
+      <div class="panel">
+        <h2>Publication</h2>
+        <label
+          >Catégorie<select formControlName="category">
+            @for (c of categories; track c) {
+              <option>{{ c }}</option>
+            }
+          </select></label
+        >
+        <label>Auteur<input formControlName="author" dir="auto" /></label>
+        <label class="check"
+          ><input
+            type="checkbox"
+            [checked]="scheduled()"
+            (change)="scheduled.set($any($event.target).checked); form.controls.start.setValue('')"
+          />
+          Programmer la publication</label
+        >
+        @if (scheduled()) {
+          <label>Publication prévue<input type="datetime-local" formControlName="start" /></label>
+        }
+        <label
+          >Archivage automatique (facultatif)<input type="datetime-local" formControlName="end"
+        /></label>
+        <label class="check"
+          ><input type="checkbox" formControlName="lead" /> Mettre à la une</label
+        >
+      </div>
+      <div class="panel">
+        <h2>Documents joints</h2>
+        @for (file of form.controls.attachments.value; track $index) {
+          <div class="row between attachment">
+            {{ file.name
+            }}<button
+              type="button"
+              [attr.aria-label]="'Retirer ' + file.name"
+              (click)="remove($index)"
+            >
+              <isi-icon name="x" />
+            </button>
+          </div>
+        }
+        <input hidden type="file" #pdf multiple accept="application/pdf" (change)="attach(pdf)" />
+        <button type="button" class="outline" (click)="pdf.click()">+ Ajouter un PDF</button>
+      </div>
+      <p role="status">{{ message() }}. Le site public reste inchangé.</p>
+      <button class="clear" type="button" (click)="discard()">Abandonner les modifications</button>
+    </aside>
+  </div>
+</form>
+<news-preview #preview />

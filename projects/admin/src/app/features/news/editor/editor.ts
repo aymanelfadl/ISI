@@ -1,0 +1,191 @@
+import {
+  Component,
+  inject,
+  signal,
+  viewChild,
+  ElementRef,
+  afterNextRender,
+  DestroyRef,
+} from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Editor } from '@tiptap/core';
+import StarterKit from '@tiptap/starter-kit';
+import { get, set, del } from 'idb-keyval';
+import { Icon } from '@shared/ui/icon/icon';
+import { NewsStore } from '../news-store';
+import { Article, blank, categories } from '../news';
+import { Preview } from '../preview/preview';
+
+@Component({
+  imports: [ReactiveFormsModule, RouterLink, Icon, Preview],
+  templateUrl: './editor.html',
+  styleUrl: './editor.css',
+})
+export class NewsEditor {
+  readonly store = inject(NewsStore);
+  readonly router = inject(Router);
+  readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  readonly original = this.store.articles().find((a) => a.id === this.id) ?? blank();
+  readonly categories = categories;
+  readonly message = signal('Modifications locales uniquement');
+  readonly error = signal('');
+  readonly ready = signal(false);
+  readonly saving = signal(false);
+  readonly scheduled = signal(false);
+  readonly field = viewChild.required<ElementRef>('writing');
+  readonly form = inject(FormBuilder).nonNullable.group({
+    title: ['', [Validators.required, Validators.pattern(/\S/)]],
+    category: ['Annonce', Validators.required],
+    excerpt: '',
+    author: '',
+    start: '',
+    end: '',
+    lead: false,
+    image: '',
+    attachments: [[] as File[]],
+  });
+  private readonly recovery = 'isi-recovery-' + (this.id ?? 'new');
+  private timer?: ReturnType<typeof setTimeout>;
+  private dirty = false;
+  editor?: Editor;
+  constructor() {
+    const destroy = inject(DestroyRef);
+    if (this.id && this.id !== this.original.id) {
+      this.router.navigateByUrl('/actualites');
+      return;
+    }
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.changed());
+    afterNextRender(async () => {
+      const recovered = await get<Article>(this.recovery).catch(() => undefined);
+      if (destroy.destroyed) return;
+      this.init(recovered ?? this.original);
+      if (recovered) this.message.set('Modifications récupérées sur cet appareil');
+    });
+    destroy.onDestroy(() => {
+      clearTimeout(this.timer);
+      if (this.dirty && !this.saving()) void this.recover();
+      this.editor?.destroy();
+    });
+  }
+  private init(article: Article) {
+    this.form.patchValue(article, { emitEvent: false });
+    this.scheduled.set(!!article.start && Date.parse(article.start) > Date.now());
+    this.editor = new Editor({
+      element: this.field().nativeElement,
+      extensions: [
+        StarterKit.configure({ heading: { levels: [2] }, link: { openOnClick: false } }),
+      ],
+      content: article.body,
+      editorProps: {
+        attributes: { dir: 'auto', 'aria-label': 'Contenu de l’article', role: 'textbox' },
+      },
+      onUpdate: () => this.changed(),
+    });
+    this.ready.set(true);
+  }
+  changed() {
+    this.dirty = true;
+    this.message.set('Enregistrement…');
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.recover(), 600);
+  }
+  article(): Article {
+    return { ...this.original, ...this.form.getRawValue(), body: this.editor?.getHTML() ?? '' };
+  }
+  async recover() {
+    try {
+      await set(this.recovery, this.article());
+      this.message.set('Copie enregistrée sur cet appareil');
+    } catch {
+      this.message.set('Enregistrement automatique indisponible');
+    }
+  }
+  async discard() {
+    clearTimeout(this.timer);
+    this.dirty = false;
+    await del(this.recovery).catch(() => {});
+    this.router.navigateByUrl('/actualites');
+  }
+  async save(draft: boolean) {
+    const a = this.article();
+    const now = Date.now();
+    if (this.form.invalid) {
+      this.error.set('Saisissez un titre et une catégorie.');
+      return;
+    }
+    if (!draft) {
+      if (!this.editor?.getText().trim()) {
+        this.error.set('Ajoutez le contenu de l’article.');
+        return;
+      }
+      if (this.scheduled() && (!a.start || Date.parse(a.start) <= now)) {
+        this.error.set('Choisissez une date de publication future.');
+        return;
+      }
+      if (!this.scheduled() && a.start && Date.parse(a.start) > now) a.start = '';
+      if (a.end && Date.parse(a.end) <= Math.max(now, Date.parse(a.start) || 0)) {
+        this.error.set('Choisissez une fin après la publication et après maintenant.');
+        return;
+      }
+      if (!a.start && (!a.date || this.original.state !== 'published'))
+        a.date = new Date().toLocaleDateString('fr-FR', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+    }
+    this.saving.set(true);
+    clearTimeout(this.timer);
+    a.state = draft ? 'draft' : 'published';
+    if (draft) a.lead = false;
+    await this.store.save(
+      a,
+      draft ? 'Brouillon' : this.scheduled() ? 'Programmation' : 'Publication',
+    );
+    if (!this.store.warning()) await del(this.recovery).catch(() => {});
+    this.router.navigateByUrl('/actualites');
+  }
+  cover(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5000000) {
+      this.error.set('Image JPG, PNG ou WebP de 5 Mo maximum.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.error.set('');
+      this.form.controls.image.setValue(String(reader.result));
+    };
+    reader.readAsDataURL(file);
+  }
+  attach(input: HTMLInputElement) {
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (files.some((f) => f.type !== 'application/pdf' || f.size > 10000000)) {
+      this.error.set('Chaque fichier doit être un PDF de 10 Mo maximum.');
+      return;
+    }
+    this.error.set('');
+    const control = this.form.controls.attachments;
+    control.setValue([...control.value, ...files]);
+  }
+  remove(index: number) {
+    const c = this.form.controls.attachments;
+    c.setValue(c.value.filter((_, i) => i !== index));
+  }
+  link() {
+    const url = window.prompt(
+      'Adresse du lien (https://)',
+      this.editor?.getAttributes('link')['href'] ?? '',
+    );
+    if (url === null) return;
+    if (!url) this.editor?.chain().focus().extendMarkRange('link').unsetLink().run();
+    else if (/^https?:\/\//i.test(url))
+      this.editor?.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+    else this.error.set('Utilisez une adresse commençant par https://');
+  }
+}

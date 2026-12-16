@@ -1,0 +1,41 @@
+import { Component, computed, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Icon } from '@shared/ui/icon/icon';
+import { PromotionStore } from './promotion-store';
+
+import { Router, RouterLink } from '@angular/router';
+@Component({
+  imports: [FormsModule, Icon, RouterLink],
+  templateUrl: './promotions.html',
+  styleUrl: './promotions.css',
+})
+export class Promotions {
+  readonly store = inject(PromotionStore);
+
+  private readonly router = inject(Router);
+  readonly rows = computed(() =>
+    this.store.groups().map((g) => ({
+      year: g.year,
+      slug: g.year.replace('–', '-'),
+      count: g.students.length,
+      quotes: g.students.filter((s) => s.quote).length,
+    })),
+  );
+  start = 0;
+  error = '';
+  newGroup(dialog: HTMLDialogElement) {
+    this.start = Number(this.store.groups()[0].year.slice(0, 4)) + 1;
+    this.error = '';
+    dialog.showModal();
+  }
+  create(dialog: HTMLDialogElement) {
+    const year = this.start + '–' + (this.start + 2);
+    if (this.store.groups().some((g) => g.year === year)) {
+      this.error = 'Cette promotion existe déjà.';
+      return;
+    }
+    this.store.save({ year, students: [] });
+    void this.router.navigate(['/promotions', year.replace('–', '-')]);
+    dialog.close();
+  }
+}

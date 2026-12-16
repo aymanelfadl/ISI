@@ -1,0 +1,60 @@
+<section class="panel" aria-label="Enseignants">
+  <nav aria-label="Semestres">
+    @for (s of semesters; track s.name; let i = $index) {
+      <button [attr.aria-pressed]="semester() === i + 1" (click)="semester.set(i + 1)">
+        <span>Semestre </span><b>S</b>{{ i + 1 }}
+      </button>
+    }
+    <button [attr.aria-pressed]="semester() === 0" (click)="semester.set(0)">Tous</button>
+  </nav>
+  <div class="panel-head">
+    <input
+      type="search"
+      aria-label="Rechercher un enseignant ou un module"
+      placeholder="Enseignant ou module…"
+      [(ngModel)]="query"
+    />
+    <select aria-label="Fonction" [(ngModel)]="role">
+      <option value="">Toutes les fonctions</option>
+      @for (r of roles(); track r) {
+        <option>{{ r }}</option>
+      }
+    </select>
+    <button
+      class="primary"
+      (click)="semester.set(0); query.set(''); role.set(''); workspace.open('enseignants')"
+    >
+      <isi-icon name="plus" />Ajouter un enseignant
+    </button>
+  </div>
+  @if (store.ready()) {
+    @for (group of groups(); track group.key) {
+      @if (group.label) {
+        <div class="panel-head">
+          <h2>
+            {{ group.label }} <small>{{ group.rows.length }}</small>
+          </h2>
+        </div>
+      }
+      @for (row of group.rows; track row.teacher) {
+        <div class="module">
+          <button class="details" (click)="workspace.open('enseignants', row.teacher)">
+            <isi-icon name="chalkboard-teacher" />
+            <strong
+              >{{ row.teacher.title
+              }}<small
+                >{{ row.teacher.group }}{{ row.teacher.draft ? ' · Brouillon' : '' }}</small
+              ></strong
+            >
+            <span>{{ row.modules.join(' · ') || 'Aucun module attribué' }}</span>
+            <isi-icon name="pencil-simple" />
+          </button>
+        </div>
+      } @empty {
+        <p class="intro">
+          {{ query() || role() ? 'Aucun résultat pour ces filtres.' : 'Aucun enseignant affecté.' }}
+        </p>
+      }
+    }
+  }
+</section>

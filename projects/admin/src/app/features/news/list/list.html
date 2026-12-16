@@ -1,0 +1,116 @@
+<section [class.panel]="!compact()" [class.compact]="compact()" aria-label="Actualités">
+  @if (!compact()) {
+    <div class="tools row">
+      <label
+        ><isi-icon name="magnifying-glass" /><input
+          type="search"
+          placeholder="Rechercher une actualité…"
+          aria-label="Rechercher une actualité"
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+      /></label>
+      <select
+        aria-label="Catégorie"
+        [value]="category()"
+        (change)="category.set($any($event.target).value)"
+      >
+        <option value="">Toutes les catégories</option>
+        @for (c of categories(); track c) {
+          <option>{{ c }}</option>
+        }
+      </select>
+      <a class="primary" routerLink="/actualites/nouvelle"
+        ><isi-icon name="plus" />Nouvelle actualité</a
+      >
+    </div>
+    <div class="tabs">
+      @for (t of tabs(); track t.value) {
+        <button
+          [class.active]="tab() === t.value"
+          [attr.aria-pressed]="tab() === t.value"
+          (click)="tab.set(t.value)"
+        >
+          {{ t.label }} <span>{{ t.count }}</span>
+        </button>
+      }
+    </div>
+    <div class="line labels">
+      <span>Actualité</span><span>Catégorie</span><span>Statut</span><span>Publication</span>
+    </div>
+  }
+  @if (store.warning()) {
+    <p role="alert">{{ store.warning() }}</p>
+  }
+  @for (a of results(); track a.id) {
+    <div class="line">
+      <a class="title" [routerLink]="['/actualites', a.id]">
+        @if (a.image) {
+          <img [src]="a.image" alt="" />
+        } @else {
+          <div class="placeholder"><isi-icon name="newspaper" /></div>
+        }
+        <div>
+          <strong dir="auto">{{ a.title }}</strong><small>
+            @if (a.lead) {
+              <b>À la une</b>
+            }
+            {{ compact() ? a.category : a.author }}</small
+          >
+        </div></a
+      >
+      <span class="category">{{ a.category }}</span>
+      <span class="badge" [attr.data-status]="state(a)">{{ state(a) }}</span>
+      <span class="date">{{ date(a) || '—' }}</span>
+      <button
+        class="more"
+        [attr.aria-label]="'Actions · ' + a.title"
+        (click)="selected.set(a); actions.showModal()"
+      >
+        <span aria-hidden="true">•••</span>
+      </button>
+    </div>
+  } @empty {
+    <p>Aucune actualité. <button (click)="reset()">Réinitialiser les filtres</button></p>
+  }
+</section>
+<dialog class="actions" #actions aria-label="Actions de l’article">
+  @if (selected(); as a) {
+    <header>
+      @if (a.image) {
+        <img [src]="a.image" alt="" />
+      }
+      <div>
+        <span class="badge" [attr.data-status]="state(a)">{{ state(a) }}</span>
+        <h2 dir="auto">{{ a.title }}</h2>
+      </div>
+      <button aria-label="Fermer" (click)="actions.close()"><isi-icon name="x" /></button>
+    </header>
+    <div class="quick">
+      <a class="primary" [routerLink]="['/actualites', a.id]"
+        ><isi-icon name="pencil-simple" />Modifier</a
+      >
+      <button (click)="actions.close(); preview.open(a)"><isi-icon name="eye" />Aperçu</button>
+    </div>
+    <button (click)="actions.close(); duplicate(a)"><isi-icon name="copy" />Dupliquer</button>
+    <button (click)="actions.close(); archive(a)">
+      <isi-icon [name]="state(a) === 'Archivée' ? 'folder-open' : 'archive'" />{{
+        state(a) === 'Archivée' ? 'Restaurer en brouillon' : 'Archiver'
+      }}
+    </button>
+    <hr />
+    <button class="red" (click)="actions.close(); confirm.showModal()">
+      <isi-icon name="trash" />Supprimer
+    </button>
+  }
+</dialog>
+<dialog #confirm aria-label="Confirmer la suppression">
+  <h2>Supprimer cette actualité ?</h2>
+  <p>{{ selected()?.title }}</p>
+  <div class="row between">
+    <button (click)="confirm.close()">Annuler</button
+    ><button class="primary delete" (click)="remove(selected()!); confirm.close()">
+      Supprimer
+    </button>
+  </div>
+</dialog>
+<news-preview #preview />

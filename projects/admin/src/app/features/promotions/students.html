@@ -1,0 +1,144 @@
+<div class="heading">
+  <a routerLink="/promotions"><isi-icon name="arrow-left" /> Promotions</a>
+  @if (current(); as group) {
+    <h2>Promotion {{ group.year }}</h2>
+  }
+</div>
+@if (store.warning()) {
+  <p role="alert">{{ store.warning() }}</p>
+}
+@if (store.ready()) {
+  @if (current(); as group) {
+    <section class="panel">
+      <div class="panel-head">
+        <input
+          type="search"
+          aria-label="Rechercher un étudiant ou une citation"
+          placeholder="Rechercher un étudiant ou une citation…"
+          [(ngModel)]="query"
+        />
+        <label><input type="checkbox" [(ngModel)]="missing" />Sans citation</label>
+        <button class="primary" (click)="open(studentDialog)">
+          <isi-icon name="plus" />Ajouter un étudiant
+        </button>
+      </div>
+
+      <table aria-label="Étudiants">
+        <thead>
+          <tr>
+            <th>Nom et prénom</th>
+            <th>Citation</th>
+            <th aria-label="Modifier"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (student of students(); track student.id) {
+            <tr>
+              <td>
+                <button class="identity" (click)="open(studentDialog, student)">
+                  @if (student.photo; as photo) {
+                    <img [src]="photo.src" [style.object-position]="photo.position" alt="" />
+                  } @else {
+                    <span class="fallback" aria-hidden="true">{{
+                      student.name.charAt(0).toUpperCase()
+                    }}</span>
+                  }
+                  <span dir="auto">{{ student.name }}</span>
+                </button>
+              </td>
+              <td dir="auto">
+                @if (student.quote) {
+                  {{ student.quote }}
+                } @else {
+                  <em>Ajouter une citation</em>
+                }
+              </td>
+              <td><isi-icon name="pencil-simple" /></td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3">
+                <p>
+                  {{
+                    group.students.length
+                      ? 'Aucun résultat pour ces filtres.'
+                      : 'Ajoutez le premier étudiant de cette promotion.'
+                  }}
+                </p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  } @else {
+    <p>Promotion introuvable.</p>
+  }
+}
+<dialog #studentDialog aria-labelledby="student-title">
+  <form ngNativeValidate (ngSubmit)="save(studentDialog)">
+    <div>
+      <h2 id="student-title">{{ person.id ? 'Modifier la fiche' : 'Ajouter un étudiant' }}</h2>
+      <p>Promotion {{ current()?.year }}</p>
+    </div>
+    <div class="row portrait">
+      @if (person.photo; as photo) {
+        <img
+          [src]="photo.src"
+          [style.object-position]="photo.position"
+          alt="Portrait de l’étudiant"
+        />
+      } @else {
+        <span class="fallback"><isi-icon name="student" /></span>
+      }
+      <div>
+        <input
+          hidden
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          #file
+          (change)="upload(file)"
+        />
+        <button type="button" [disabled]="loading()" (click)="file.click()">
+          {{
+            loading() ? 'Chargement…' : person.photo ? 'Remplacer la photo' : 'Ajouter une photo'
+          }}
+        </button>
+        @if (person.photo) {
+          <button
+            class="remove"
+            type="button"
+            [disabled]="loading()"
+            (click)="person.photo = null; photoError.set('')"
+          >
+            Retirer
+          </button>
+        }
+        <p>JPG, PNG ou WebP · 5 Mo max.</p>
+      </div>
+    </div>
+    @if (photoError()) {
+      <p role="alert">{{ photoError() }}</p>
+    }
+    <label
+      >Nom et prénom<input autofocus required name="student" dir="auto" [(ngModel)]="person.name"
+    /></label>
+    <label
+      >Citation (facultatif)<textarea
+        rows="5"
+        name="quote"
+        dir="auto"
+        [(ngModel)]="person.quote"
+      ></textarea>
+    </label>
+    @if (error) {
+      <p role="alert">{{ error }}</p>
+    }
+    <footer>
+      <button type="button" (click)="studentDialog.close()">Annuler</button
+      ><button class="primary" [disabled]="loading()">
+        {{ person.id ? 'Enregistrer' : 'Ajouter' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

@@ -1,0 +1,25 @@
+@for (entry of entries(); track entry) {
+  <div class="entry">
+    @if (entry.image) {
+      <img [src]="entry.image" alt="" />
+    } @else {
+      <isi-icon [name]="section().icon" />
+    }
+    <div class="text">
+      <strong>{{ entry.title }}</strong><small dir="auto">{{ entry.group || entry.detail }}</small>
+    </div>
+    @if (editable()) {
+      <span class="state" [class.draft]="entry.draft">{{
+        entry.draft ? 'Brouillon' : 'Exemple'
+      }}</span>
+      <button
+        [attr.aria-label]="'Modifier ' + entry.title"
+        (click)="workspace.open(section().path, entry)"
+      >
+        <isi-icon name="pencil-simple" />
+      </button>
+    }
+  </div>
+} @empty {
+  <p>Aucun élément à afficher.</p>
+}
