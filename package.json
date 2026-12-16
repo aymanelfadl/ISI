@@ -4,7 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve master-isi-angular",
-    "build": "ng build master-isi-angular",
+    "build": "npm run build:site && ng build admin --configuration production,hosted",
+    "build:site": "ng build master-isi-angular",
     "watch": "ng build master-isi-angular --watch --configuration development",
     "test": "ng test",
     "start:admin": "ng serve admin",
