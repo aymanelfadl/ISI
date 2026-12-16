@@ -1,0 +1,52 @@
+model {
+  staff = person 'Équipe pédagogique'
+  visitor = person 'Visiteur'
+  site = application 'Site public Angular'
+  admin = application 'Administration Angular' {
+    dashboard = feature 'Tableau de bord' 'Indicateurs et accès rapides'
+    programme = feature 'Programme' { technology '/programme' }
+    enseignants = feature 'Enseignants' { technology '/enseignants' }
+    actualites = feature 'Actualités' { technology '/actualites' }
+    promotionsPage = feature 'Promotions' { technology '/promotions' }
+    admission = feature 'Admissions' { technology '/admission' }
+    alumni = feature 'Alumni' { technology '/alumni' }
+    contactPage = feature 'Contact' { technology '/contact' }
+    medias = feature 'Médiathèque' { technology '/medias' }
+    documents = feature 'Documents' { technology '/documents' }
+  }
+  fixtures = repository 'Données de démonstration' 'JSON et fichiers du projet'
+  memory = repository 'Workspace' 'État Angular perdu au rechargement'
+  local = repository 'IndexedDB' 'Données conservées dans ce navigateur'
+  staff -> admin 'Gère les contenus'
+  visitor -> site 'Consulte'
+  site -> fixtures 'Lit'
+  admin -> fixtures 'Initialise les rubriques'
+  admin.dashboard -> admin.actualites 'Liste les articles'
+  admin.dashboard -> admin.programme 'Compte les modules'
+  admin.dashboard -> admin.promotionsPage 'Compte les albums'
+  admin.dashboard -> memory 'Compte les enseignants'
+  admin.enseignants -> admin.programme 'Lit les affectations'
+  admin.programme -> memory 'Lit les enseignants'
+  admin.enseignants -> memory 'Modifie les profils'
+  admin.actualites -> local 'Articles et brouillons'
+  admin.programme -> local 'Modules et affectations'
+  admin.promotionsPage -> local 'Albums et fiches'
+  admin.admission -> local 'FAQ et dossier'
+  admin.alumni -> memory 'Témoignages'
+  admin.contactPage -> memory 'Coordonnées'
+  admin.medias -> memory 'Fiches médias'
+  admin.documents -> memory 'Fiches documents'
+
+  // Correspondances prévues via l’API Supabase.
+  admin.programme -> modules 'Gère les affectations'
+  admin.enseignants -> teachers 'Gère les profils'
+  admin.promotionsPage -> promotions 'Crée un album'
+  admin.promotionsPage -> students 'Gère les fiches'
+  admin.alumni -> testimonials 'Gère les avis'
+  admin.actualites -> articles 'Édite et programme'
+  admin.admission -> admission_faq 'Questions et réponses'
+  admin.admission -> admission_items 'Dossier'
+  admin.contactPage -> contact 'Coordonnées'
+  admin.medias -> assets 'Images'
+  admin.documents -> assets 'PDF'
+}
