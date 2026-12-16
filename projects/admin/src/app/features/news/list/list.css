@@ -149,30 +149,18 @@ small b {
   overflow-wrap: anywhere;
 }
 .more {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  justify-self: end;
   height: 36px;
   color: var(--muted);
   border-radius: 7px;
 }
 .more:hover,
-dialog > button:hover,
-dialog > a:hover {
-  background: #ebf3fa;
-}
-dialog {
-  width: min(420px, 94vw);
-  overflow-wrap: anywhere;
-}
-dialog > button,
-dialog > a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px;
-  width: 100%;
-  border-radius: 7px;
-}
-.red {
-  color: #b03333;
+.more:focus-visible {
+  background: #e7eff8;
+  color: var(--blue);
 }
 p {
   padding: 24px;
@@ -258,10 +246,6 @@ p button {
   }
   .compact .more {
     grid-column: 2;
-  }
-  .more {
-    width: 36px;
-    justify-self: end;
   }
   .tabs {
     gap: 16px;

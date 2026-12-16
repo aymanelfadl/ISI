@@ -10,8 +10,10 @@ import { Entries } from '../../shared/entries/entries';
   styleUrl: './collection.css',
 })
 export class Collection {
-  readonly section: Exclude<Section, { path: 'actualites' | 'promotions' | 'programme' }> =
-    inject(ActivatedRoute).snapshot.data['section'];
+  readonly section: Exclude<
+    Section,
+    { path: 'actualites' | 'promotions' | 'programme' | 'admission' }
+  > = inject(ActivatedRoute).snapshot.data['section'];
   readonly workspace = inject(Workspace);
   readonly query = signal('');
   readonly filter = signal('');

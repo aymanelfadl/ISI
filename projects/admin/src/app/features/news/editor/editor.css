@@ -167,3 +167,28 @@ button:disabled {
     justify-content: space-between;
   }
 }
+.controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  --size: 18px;
+}
+@media (max-width: 520px) {
+  .heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .controls button {
+    flex-direction: column;
+    padding: 8px 2px;
+    gap: 4px;
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,114 @@
+nav,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+nav {
+  padding: 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+nav button {
+  padding: 18px 6px;
+  color: var(--muted);
+  font-weight: 700;
+  border-bottom: 3px solid transparent;
+}
+nav button[aria-pressed='true'] {
+  color: var(--blue);
+  border-color: #e57c22;
+}
+.panel-head {
+  flex-wrap: wrap;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 20px;
+  gap: 14px;
+  width: 100%;
+  padding: 18px 22px;
+  text-align: start;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
+}
+.entry:hover {
+  background: #f5f9fc;
+}
+.entry + .panel-head {
+  border-top: 1px solid var(--line);
+}
+.entry isi-icon {
+  color: var(--blue);
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+legend {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+fieldset button {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  color: var(--blue);
+}
+fieldset button:hover {
+  background: #edf5fc;
+}
+fieldset button[aria-pressed='true'] {
+  background: var(--blue);
+  color: white;
+}
+.answer {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+  white-space: pre-line;
+}
+form,
+label {
+  display: grid;
+  gap: 16px;
+}
+label {
+  font-weight: 700;
+  gap: 8px;
+}
+input,
+textarea {
+  font-weight: 400;
+  line-height: 1.5;
+}
+footer {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  font-size: 13px;
+  gap: 14px;
+}
+.danger {
+  color: #a52a19;
+  margin-right: auto;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+p {
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .entry,
+  .panel-head {
+    padding: 15px;
+    gap: 10px;
+  }
+}

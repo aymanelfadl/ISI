@@ -19,7 +19,7 @@
               ? promotions.groups().length
               : s.path === 'programme'
                 ? programme.count()
-                : data()[s.path].length
+                : data().enseignants.length
         }}</b>{{ s.path === 'programme' ? 'Modules' : s.label }}
       </div>
       <isi-icon name="arrow-up-right"

@@ -1,0 +1,101 @@
+dialog {
+  width: min(420px, 94vw);
+  overflow-wrap: anywhere;
+}
+.actions {
+  width: min(480px, 92vw);
+  padding: clamp(16px, 4vw, 26px);
+}
+header {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 0;
+}
+header img {
+  width: 64px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+header div {
+  flex: 1;
+  min-width: 0;
+}
+header button {
+  padding: 6px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+h2 {
+  font-size: 15px;
+  line-height: 1.5;
+  margin-top: 7px;
+}
+.badge {
+  width: fit-content;
+}
+.quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+.quick button,
+.quick a,
+.actions > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 13px;
+  border-radius: 8px;
+}
+.quick button,
+.quick a {
+  justify-content: center;
+}
+.quick button {
+  color: var(--blue);
+  border: 1px solid var(--line);
+}
+.actions > button {
+  width: 100%;
+  padding-block: 15px;
+  font-weight: 600;
+}
+.actions > button:hover,
+header button:hover,
+.quick button:hover {
+  background: #ecf4fb;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 12px 0;
+}
+.red {
+  color: #ae2525;
+}
+.actions > .red:hover {
+  background: #fff1f1;
+}
+.delete {
+  background: #ae2525;
+}
+
+@media (max-width: 420px) {
+  header {
+    gap: 10px;
+  }
+  header img {
+    width: 48px;
+    height: 56px;
+  }
+  .quick button,
+  .quick a {
+    padding-inline: 6px;
+    gap: 6px;
+  }
+}

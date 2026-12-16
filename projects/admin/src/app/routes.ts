@@ -42,13 +42,19 @@ export const routes: Routes = [
     title: 'Enseignants · Master ISI',
     loadComponent: () => import('./features/teachers/teachers').then((m) => m.Teachers),
   },
+  {
+    path: 'admission',
+    title: 'Admissions · Master ISI',
+    loadComponent: () => import('./features/admission/admission').then((m) => m.Admission),
+  },
   ...sections
     .filter(
       (s) =>
         s.path !== 'actualites' &&
         s.path !== 'promotions' &&
         s.path !== 'programme' &&
-        s.path !== 'enseignants',
+        s.path !== 'enseignants' &&
+        s.path !== 'admission',
     )
     .map((section) => ({
       path: section.path,

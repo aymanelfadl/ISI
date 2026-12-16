@@ -3,7 +3,7 @@ import teachers from '@mock/teachers.json';
 import news from '@mock/news.json';
 
 import alumni from '@mock/alumni.json';
-import admission from '@mock/admission.json';
+
 import contact from '@mock/contact.json';
 import type { Key } from '../navigation';
 
@@ -16,7 +16,7 @@ export interface Entry {
   draft?: boolean;
 }
 export const initial: Record<
-  Exclude<Key, 'actualites' | 'promotions' | 'programme'> | 'historique',
+  Exclude<Key, 'actualites' | 'promotions' | 'programme' | 'admission'> | 'historique',
   Entry[]
 > = {
   enseignants: teachers.map((t) => ({
@@ -25,14 +25,6 @@ export const initial: Record<
     detail: t.speciality,
     group: t.coordinator ? 'Coordination' : t.role,
   })),
-  admission: [
-    ...admission.sections.map((s) => ({
-      title: s.heading,
-      group: 'Candidature',
-      detail: s.items.map((i) => i.label).join('\n'),
-    })),
-    ...admission.faq.map((f) => ({ title: f.q, detail: f.a, group: 'FAQ' })),
-  ],
   alumni: alumni.map((a) => ({ title: a.name, detail: a.review, group: a.company })),
   contact: [
     { title: 'E-mail', detail: contact.email },

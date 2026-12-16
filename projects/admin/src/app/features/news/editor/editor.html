@@ -2,11 +2,20 @@
   <div class="heading">
     <a routerLink="/actualites"><isi-icon name="arrow-left" /> Actualités</a>
     <div class="row controls">
-      <button type="button" (click)="preview.open(article())">Aperçu</button>
+      <button type="button" (click)="preview.open(article())"><isi-icon name="eye" />Aperçu</button>
       <button type="button" class="outline" [disabled]="!ready() || saving()" (click)="save(true)">
-        Brouillon
+        <isi-icon name="floppy-disk" /> Brouillon
       </button>
       <button class="primary" [disabled]="!ready() || saving()">
+        <isi-icon
+          [name]="
+            scheduled()
+              ? 'calendar-check'
+              : original.state === 'published'
+                ? 'check-square-offset'
+                : 'paper-plane-tilt'
+          "
+        />
         {{
           scheduled() ? 'Programmer' : original.state === 'published' ? 'Mettre à jour' : 'Publier'
         }}

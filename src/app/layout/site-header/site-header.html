@@ -7,12 +7,15 @@
       aria-label="{{ faculty }}, {{ university }} – Master ISI, accueil"
       (click)="closeMenu()"
     >
-      <span class="faculty">
-        <img src="assets/images/logo-fsac.png" alt="Université Hassan II, FSAC" />
-        <strong>{{ faculty }}</strong>
-        <span>{{ university }}</span>
+      <img
+        src="assets/images/logo-fsac.png"
+        width="109"
+        height="42"
+        alt="Université Hassan II, FSAC"
+      />
+      <span class="master">
+        <img src="assets/images/logo-isi.png" width="121" height="54" alt="Master ISI" />
       </span>
-      <img class="master" src="assets/images/logo-isi.png" alt="Master ISI" />
     </a>
     <button
       #toggle

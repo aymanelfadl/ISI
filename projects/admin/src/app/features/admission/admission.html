@@ -1,0 +1,88 @@
+@if (store.warning()) {
+  <p role="alert">{{ store.warning() }}</p>
+}
+<section class="panel" aria-label="Admissions">
+  <nav aria-label="Rubriques des admissions">
+    <button [attr.aria-pressed]="faq()" (click)="faq.set(true)">Q&amp;A</button>
+    <button [attr.aria-pressed]="!faq()" (click)="faq.set(false)">Dossier</button>
+  </nav>
+  @if (store.ready()) {
+    @for (group of store.groups(); track group.heading; let first = $first) {
+      @if (first === faq()) {
+        <div class="panel-head">
+          <h2>{{ group.heading }}</h2>
+          <button class="primary" (click)="open(editor, group)">
+            <isi-icon name="plus" />{{ faq() ? 'Ajouter une question' : 'Ajouter' }}
+          </button>
+        </div>
+        @for (item of group.items; track item; let i = $index) {
+          <button class="entry" (click)="open(editor, group, i)">
+            <isi-icon [name]="item.icon" />
+            <span
+              ><strong dir="auto">{{ item.label }}</strong>
+              @if (item.answer) {
+                <span class="answer" dir="auto">{{ item.answer }}</span>
+              }
+            </span>
+            <isi-icon name="pencil-simple" />
+          </button>
+        } @empty {
+          <p>Aucun élément pour le moment.</p>
+        }
+      }
+    }
+  }
+</section>
+<dialog #editor aria-labelledby="edit-title">
+  <form ngNativeValidate (ngSubmit)="save(editor)">
+    <h2 id="edit-title">{{ editing ? 'Modifier' : 'Ajouter' }} · {{ group?.heading }}</h2>
+    <label
+      >{{ faq() ? 'Question' : 'Intitulé'
+      }}<input autofocus required name="label" dir="auto" [(ngModel)]="draft.label"
+    /></label>
+    @if (faq()) {
+      <label
+        >Réponse<textarea
+          required
+          name="answer"
+          dir="auto"
+          rows="6"
+          [(ngModel)]="draft.answer"
+        ></textarea>
+      </label>
+    }
+    <fieldset>
+      <legend>Icône</legend>
+      @for (icon of icons; track icon[0]) {
+        <button
+          type="button"
+          [attr.aria-label]="icon[1]"
+          [title]="icon[1]"
+          [attr.aria-pressed]="draft.icon === icon[0]"
+          (click)="draft.icon = icon[0]"
+        >
+          <isi-icon [name]="icon[0]" />
+        </button>
+      }
+    </fieldset>
+    <footer>
+      @if (editing) {
+        <button type="button" class="danger" (click)="confirm.showModal()">Supprimer</button>
+      }
+      <button type="button" (click)="editor.close()">Annuler</button>
+      <button class="primary" [disabled]="!draft.label.trim() || (faq() && !draft.answer?.trim())">
+        Enregistrer
+      </button>
+    </footer>
+  </form>
+</dialog>
+<dialog #confirm aria-labelledby="confirm-title">
+  <h2 id="confirm-title">{{ faq() ? 'Supprimer cette question ?' : 'Supprimer cet élément ?' }}</h2>
+  <p>{{ group?.items?.[index]?.label }}</p>
+  <footer>
+    <button (click)="confirm.close()">Annuler</button>
+    <button class="primary" (click)="store.update(group, index); confirm.close(); editor.close()">
+      Supprimer
+    </button>
+  </footer>
+</dialog>

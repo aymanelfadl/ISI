@@ -11,7 +11,9 @@ import { Section } from '../../navigation';
 })
 export class Entries {
   readonly section =
-    input.required<Exclude<Section, { path: 'actualites' | 'promotions' | 'programme' }>>();
+    input.required<
+      Exclude<Section, { path: 'actualites' | 'promotions' | 'programme' | 'admission' }>
+    >();
   readonly entries = input.required<Entry[]>();
   readonly editable = input(true);
   readonly workspace = inject(Workspace);

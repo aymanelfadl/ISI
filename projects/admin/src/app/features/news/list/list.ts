@@ -9,7 +9,7 @@ import { Preview } from '../preview/preview';
   selector: 'news-list',
   imports: [Icon, RouterLink, Preview],
   templateUrl: './list.html',
-  styleUrl: './list.css',
+  styleUrls: ['./list.css', './actions.css'],
 })
 export class NewsList {
   readonly compact = input(false);
