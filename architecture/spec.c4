@@ -1,0 +1,9 @@
+specification {
+  element person { style { shape person } }
+  element application { style { shape browser } }
+  element feature
+  element repository { style { shape storage color secondary } }
+  element service { style { color secondary } }
+  element entity
+  element guard { style { color amber } }
+}

@@ -1,0 +1,67 @@
+views {
+  view index {
+    title 'Master ISI · Démonstration actuelle'
+    description '''
+      Les modifications restent locales. Explorer [[view:localAdmin|les écrans]], [[view:target|la cible Supabase]] et [[view:schema|les relations SQL]].
+    '''
+    include staff, visitor, admin, site, fixtures, memory, local
+    autoLayout LeftRight
+  }
+  view localAdmin {
+    title 'Administration · Persistance actuelle'
+    include admin.*, memory, local
+    autoLayout LeftRight
+  }
+  view schema {
+    title 'Schéma · Relations SQL'
+    description 'Les flèches indiquent le nombre de parents par ligne enfant.'
+    include semesters, tracks, teachers, modules, promotions, students, employers, testimonials, articles, news_categories, article_attachments, assets, admission_faq, admission_items, contact, admins, users
+    autoLayout LeftRight
+  }
+  view access {
+    title 'Supabase · Accès et médias'
+    include api, policies, admins, users, assets, objects, students, articles, article_attachments, employers
+    autoLayout LeftRight
+  }
+  dynamic view target {
+    title 'Cible · Publication d’une actualité'
+    variant sequence
+    staff -> admin.actualites 'Prépare une actualité'
+    admin.actualites -> users 'Ouvre une session Auth'
+    admin.actualites <- users 'Session authentifiée'
+    admin.actualites -> objects 'Dépose la couverture dans isi-media'
+    admin.actualites -> api 'Enregistre les métadonnées et l’article'
+    api -> policies 'Vérifie les droits d’écriture'
+    policies -> admins 'Contrôle le compte'
+    api -> assets 'Enregistre le chemin'
+    api -> articles 'Associe la couverture et programme la publication'
+    site -> api 'Demande les actualités'
+    api -> policies 'Filtre selon les dates et le statut'
+    site <- api 'Articles visibles'
+    site -> objects 'Demande la couverture autorisée'
+  }
+  view curriculum {
+    title 'Cible · Programme et enseignants'
+    description 'Le parcours est facultatif et réservé au S3. Un module accepte un enseignant ou un intervenant externe.'
+    include admin.programme, admin.enseignants, modules, semesters, tracks, teachers
+    autoLayout LeftRight
+  }
+  view yearbook {
+    title 'Cible · Promotions et alumni'
+    description 'Une promotion dure deux ans. Un témoignage visible requiert une fiche étudiante et une promotion publiques.'
+    include admin.promotionsPage, admin.alumni, promotions, students, employers, testimonials, assets
+    autoLayout LeftRight
+  }
+  view editorial {
+    title 'Cible · Actualités et fichiers'
+    description 'Le fichier reste privé tant qu’aucun contenu visible ne le référence.'
+    include admin.actualites, admin.medias, admin.documents, articles, news_categories, article_attachments, assets, objects
+    autoLayout LeftRight
+  }
+  view information {
+    title 'Cible · Admissions et contact'
+    description 'Les deux onglets des admissions sont indépendants. Une seule fiche de contact est autorisée.'
+    include admin.admission, admin.contactPage, admission_faq, admission_items, contact
+    autoLayout LeftRight
+  }
+}
