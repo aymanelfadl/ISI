@@ -77,6 +77,98 @@
           "builder": "@angular/build:unit-test"
         }
       }
+    },
+    "admin": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "css"
+        }
+      },
+      "root": "projects/admin",
+      "sourceRoot": "projects/admin/src",
+      "prefix": "admin",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/admin/src/main.ts",
+            "index": "projects/admin/src/index.html",
+            "tsConfig": "projects/admin/tsconfig.app.json",
+            "outputPath": "dist/admin",
+            "assets": [
+              {
+                "input": "public",
+                "glob": "favicon.svg",
+                "output": "/"
+              },
+              {
+                "input": "public/assets/icons/phosphor",
+                "glob": "*",
+                "output": "assets/icons/phosphor"
+              },
+              {
+                "input": "node_modules/@phosphor-icons/core/assets/duotone",
+                "glob": "{squares-four,clock-counter-clockwise,plus,sidebar,gear-six,caret-right,pencil-simple,file-plus,folder-open}-duotone.svg",
+                "output": "assets/icons/phosphor"
+              },
+              {
+                "input": "public/assets/images",
+                "glob": "{logo-isi-white.png,campus-aerial.jpg,event-*.jpg,faculty.jpg,campus-casablanca.jpg,campus-walkway.png,promotions/**/*.webp}",
+                "output": "assets/images"
+              }
+            ],
+            "styles": [
+              "node_modules/@fontsource-variable/plus-jakarta-sans/index.css",
+              "projects/admin/src/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "admin:build:production"
+            },
+            "development": {
+              "buildTarget": "admin:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4201
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/admin/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }

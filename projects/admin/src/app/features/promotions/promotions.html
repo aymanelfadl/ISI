@@ -1,0 +1,59 @@
+@if (store.warning()) {
+  <p role="alert">{{ store.warning() }}</p>
+}
+@if (store.ready()) {
+  <section class="panel">
+    <div class="panel-head">
+      <button class="primary" (click)="newGroup(groupDialog)">
+        <isi-icon name="plus" />Nouvelle promotion
+      </button>
+    </div>
+    <table aria-label="Promotions">
+      <thead>
+        <tr>
+          <th>Promotion</th>
+          <th>Étudiants</th>
+          <th>Citations</th>
+          <th aria-label="Ouvrir"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.year) {
+          <tr>
+            <td>
+              <a [routerLink]="['/promotions', row.slug]">{{ row.year }}</a>
+            </td>
+            <td>{{ row.count }}</td>
+            <td>{{ row.quotes }}</td>
+            <td><isi-icon name="caret-right" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}
+<dialog #groupDialog aria-labelledby="new-group">
+  <form ngNativeValidate (ngSubmit)="create(groupDialog)">
+    <h2 id="new-group">Nouvelle promotion</h2>
+    <label
+      >Année d’entrée<input
+        autofocus
+        type="number"
+        min="1900"
+        max="9997"
+        name="year"
+        required
+        [(ngModel)]="start"
+    /></label>
+    @if (start) {
+      <p>Promotion {{ start }}–{{ start + 2 }}</p>
+    }
+    @if (error) {
+      <p role="alert">{{ error }}</p>
+    }
+    <footer>
+      <button type="button" (click)="groupDialog.close()">Annuler</button
+      ><button class="primary">Créer la promotion</button>
+    </footer>
+  </form>
+</dialog>

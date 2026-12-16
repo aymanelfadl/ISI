@@ -1,0 +1,96 @@
+@if (store.warning()) {
+  <p role="alert">{{ store.warning() }}</p>
+}
+@if (store.ready()) {
+  <section class="panel">
+    <nav aria-label="Semestres">
+      @for (s of semesters; track s.name; let i = $index) {
+        <button [attr.aria-pressed]="semester() === i + 1" (click)="semester.set(i + 1)">
+          <span>Semestre </span><b>S</b>{{ i + 1 }}
+        </button>
+      }
+    </nav>
+    @for (block of blocks(); track block.key) {
+      <div class="panel-head">
+        <h2>
+          {{ block.label }} <small>{{ block.modules.length }}</small>
+        </h2>
+        <button class="primary" (click)="edit(editor, block)">
+          <isi-icon name="plus" />Ajouter un module
+        </button>
+      </div>
+      @for (m of block.modules; track m) {
+        <div class="module">
+          <button class="details" (click)="edit(editor, block, m)">
+            <isi-icon [name]="m.icon" /><strong>{{ m.name }}</strong
+            ><span>{{ teacherName(m) || 'À attribuer' }}</span> <isi-icon name="pencil-simple" />
+          </button>
+        </div>
+      } @empty {
+        <p class="intro">Aucun module dans cette section.</p>
+      }
+    }
+  </section>
+}
+<dialog #editor aria-labelledby="module-title">
+  <form ngNativeValidate (ngSubmit)="save(editor)">
+    <h2 id="module-title">{{ original ? 'Modifier le module' : 'Ajouter un module' }}</h2>
+    <label
+      >Intitulé<input autofocus required pattern=".*\S.*" name="name" [(ngModel)]="draft.name"
+    /></label>
+    <label
+      >Semestre et parcours<select name="destination" [(ngModel)]="destination">
+        @for (b of store.blocks(); track b.key) {
+          <option [value]="b.key">S{{ b.semester }} · {{ b.label }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Enseignant<select name="teacher" [(ngModel)]="assignment">
+        <option value="">À attribuer</option>
+        @for (t of teachers(); track t) {
+          <option [value]="t.teacherId ?? t.title">{{ t.title }}</option>
+        }
+        <option value="other">Autre intervenant ou encadrement</option>
+      </select></label
+    >
+    @if (assignment === 'other') {
+      <label
+        >Intervenant ou encadrement<input required name="prof" [(ngModel)]="draft.prof"
+      /></label>
+    }
+    <fieldset>
+      <legend>Icône du module</legend>
+      @for (icon of icons; track icon) {
+        <button
+          type="button"
+          [attr.aria-label]="icon"
+          [attr.aria-pressed]="draft.icon === icon"
+          (click)="draft.icon = icon"
+        >
+          <isi-icon [name]="icon" />
+        </button>
+      }
+    </fieldset>
+    <footer>
+      @if (original) {
+        <button class="danger" type="button" (click)="confirm.showModal()">Supprimer</button>
+      }
+      <button type="button" (click)="editor.close()">Annuler</button
+      ><button class="primary">Enregistrer</button>
+    </footer>
+  </form>
+</dialog>
+<dialog #confirm aria-labelledby="delete-title">
+  <h2 id="delete-title">Supprimer ce module ?</h2>
+  <p>{{ original?.name }}</p>
+  <footer>
+    <button (click)="confirm.close()">Annuler</button
+    ><button
+      class="primary delete"
+      (click)="store.remove(original!); confirm.close(); editor.close()"
+    >
+      Supprimer
+    </button>
+  </footer>
+</dialog>

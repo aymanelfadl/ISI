@@ -1,0 +1,23 @@
+<dialog #modal aria-labelledby="editor-title" (cancel)="workspace.editing.set(null)">
+  <div class="row between">
+    <h2 id="editor-title">{{ item ? 'Modifier' : 'Ajouter' }} · {{ section.label }}</h2>
+    <button aria-label="Fermer" (click)="workspace.editing.set(null)"><isi-icon name="x" /></button>
+  </div>
+  <form [formGroup]="form" (ngSubmit)="save()">
+    @if (selected.key === 'enseignants') {
+      <label>Nom et prénom<input autofocus required formControlName="title" /></label>
+      <label>Fonction<input formControlName="group" /></label>
+    } @else {
+      <label>Nom ou titre<input autofocus required formControlName="title" /></label>
+      <label>Catégorie ou fonction<input formControlName="group" /></label>
+      <label>Contenu<textarea formControlName="detail" rows="6" dir="auto"></textarea></label>
+    }
+    <p>
+      Mode démo · Les modifications disparaissent au rechargement. Le site public reste inchangé.
+    </p>
+    <div class="row">
+      <button type="button" (click)="workspace.editing.set(null)">Annuler</button
+      ><button class="primary" [disabled]="form.invalid">Enregistrer le brouillon</button>
+    </div>
+  </form>
+</dialog>

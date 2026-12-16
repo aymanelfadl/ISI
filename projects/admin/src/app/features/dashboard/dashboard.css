@@ -1,0 +1,128 @@
+.stats,
+.columns,
+.side {
+  display: grid;
+  gap: 20px;
+}
+.stats {
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 26px;
+}
+.stats a {
+  display: flex;
+  align-items: center;
+  padding: 22px 18px;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.stats a:hover {
+  border-color: #8eafc9;
+}
+.stats span {
+  background: #e2effc;
+  color: #125591;
+  padding: 12px;
+  border-radius: 12px;
+  --size: 25px;
+}
+.stats a:nth-child(2) span {
+  background: #fff0df;
+  color: #ae5408;
+}
+.stats a:nth-child(3) span {
+  background: #e6f4f2;
+  color: #087369;
+}
+.stats a:nth-child(4) span {
+  background: #eeeafa;
+  color: #684bad;
+}
+.stats b {
+  display: block;
+  color: #102f49;
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  margin-bottom: 2px;
+}
+a > isi-icon:last-child {
+  margin-left: auto;
+  color: #71879a;
+  --size: 16px;
+}
+.stats a > isi-icon {
+  align-self: flex-start;
+}
+.columns {
+  grid-template-columns: minmax(0, 2.1fr) minmax(250px, 1fr);
+  align-items: start;
+}
+.side a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--blue);
+}
+.side a:hover {
+  background: #eff6fc;
+}
+.campus {
+  border-radius: 14px;
+  background:
+    linear-gradient(10deg, #042747fa, #03264a24),
+    url('/assets/images/campus-aerial.jpg') center/cover;
+  color: white;
+  min-height: 178px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
+.campus span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+}
+.campus h2 {
+  font-size: 21px;
+}
+@media (max-width: 1210px) {
+  .stats {
+    gap: 10px;
+  }
+  .stats a {
+    padding: 16px 10px;
+    gap: 9px;
+  }
+  .stats span {
+    padding: 8px;
+  }
+  .stats a > isi-icon {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stats b {
+    font-size: 23px;
+  }
+  .stats a {
+    font-size: 12px;
+  }
+  .stats span {
+    --size: 19px;
+    padding: 6px;
+  }
+}

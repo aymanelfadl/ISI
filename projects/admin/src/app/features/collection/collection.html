@@ -1,0 +1,23 @@
+<section class="panel" [attr.aria-label]="section.label">
+  <div class="row">
+    <input
+      type="search"
+      aria-label="Rechercher"
+      placeholder="Rechercher…"
+      (input)="query.set($any($event.target).value)"
+    />
+    @if (groups().length > 1) {
+      <select aria-label="Filtrer par groupe" (change)="filter.set($any($event.target).value)">
+        <option value="">Tous les groupes</option>
+        @for (group of groups(); track group) {
+          <option>{{ group }}</option>
+        }
+      </select>
+    }
+
+    <button class="primary" (click)="workspace.open(section.path)">
+      <isi-icon name="plus" />Ajouter
+    </button>
+  </div>
+  <admin-entries [section]="section" [entries]="results()" />
+</section>
