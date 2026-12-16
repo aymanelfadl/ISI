@@ -124,6 +124,14 @@
             ]
           },
           "configurations": {
+            "hosted": {
+              "baseHref": "/admin/",
+              "outputPath": {
+                "base": "dist/master-isi-angular/browser/admin",
+                "browser": ""
+              },
+              "extractLicenses": false
+            },
             "production": {
               "budgets": [
                 {

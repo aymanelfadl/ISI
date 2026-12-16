@@ -19,7 +19,7 @@ export class Shell {
   readonly compact = signal(false);
   readonly query = signal('');
   readonly workspace = inject(Workspace);
-  readonly site = 'http://localhost:4200/';
+  readonly site = new URL(document.baseURI).pathname === '/admin/' ? '/' : 'http://localhost:4200/';
   closeOnDesktop() {
     if (window.innerWidth > 960) this.mobile.set(false);
   }

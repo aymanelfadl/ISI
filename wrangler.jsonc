@@ -5,8 +5,10 @@
   "observability": {
     "enabled": true
   },
+  "main": "worker.js",
   "assets": {
+    "binding": "ASSETS",
     "directory": "./dist/master-isi-angular/browser",
-    "not_found_handling": "single-page-application"
+    "html_handling": "none"
   }
 }
