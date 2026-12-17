@@ -18,14 +18,25 @@ export class Dashboard {
   readonly programme = inject(ProgrammeStore);
   readonly news = inject(NewsStore);
   readonly stats = computed(() => [
-    { path: 'actualites', label: 'Actualités', value: this.news.articles().length },
-    { path: 'programme', label: 'Modules', value: this.programme.count() },
+    {
+      path: 'actualites',
+      icon: 'newspaper',
+      label: 'Actualités',
+      value: this.news.articles().length,
+    },
+    { path: 'programme', icon: 'books', label: 'Modules', value: this.programme.count() },
     {
       path: 'enseignants',
+      icon: 'chalkboard-teacher',
       label: 'Enseignants',
       value: this.workspace.content().enseignants.length,
     },
-    { path: 'promotions', label: 'Promotions', value: this.promotions.groups().length },
+    {
+      path: 'promotions',
+      icon: 'graduation-cap',
+      label: 'Promotions',
+      value: this.promotions.groups().length,
+    },
   ]);
   readonly shortcuts = sections.filter((s) => ['admission', 'medias'].includes(s.path));
 }

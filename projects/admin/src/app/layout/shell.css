@@ -23,12 +23,12 @@ dialog a {
 }
 .brand,
 header {
-  height: 80px;
+  height: 70px;
   flex: none;
   padding: 0 24px;
 }
 .brand {
-  height: 96px;
+  height: 80px;
   padding-inline: 26px;
 }
 .brand span {
@@ -52,7 +52,7 @@ nav a {
   gap: 15px;
   padding: 0 15px;
   border-radius: 9px;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
 }
 nav isi-icon {
   --size: 22px;
@@ -83,10 +83,10 @@ nav h2 {
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: #96b5d0;
-  margin: 22px 15px 19px;
+  margin: 20px 15px 10px;
 }
 .profile {
-  padding: 22px 0 30px;
+  padding: 16px 0;
   margin-inline: 24px;
   border-top: 1px solid #ffffff20;
   font-weight: 700;
@@ -124,12 +124,22 @@ header button {
   --size: 24px;
 }
 .search {
-  padding: 9px 6px;
+  padding: 10px 14px;
+  background: #f5f8fb;
+  border: 1px solid var(--line);
+  width: min(32vw, 400px);
   color: var(--muted);
   border-radius: 8px;
 
   font-weight: 500;
   font-size: 14px;
+}
+.search:hover {
+  border-color: #92adc3;
+  background: #edf4fa;
+}
+.site:hover {
+  text-decoration: underline;
 }
 .demo {
   margin-left: auto;
@@ -209,8 +219,11 @@ dialog a:focus {
   }
   .search {
     width: auto;
-    padding: 6px;
+    padding: 8px;
     border: 0;
+  }
+  .mobile {
+    padding: 8px;
   }
   .brand {
     padding: 0 14px;

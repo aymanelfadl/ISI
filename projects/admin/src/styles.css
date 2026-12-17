@@ -43,6 +43,19 @@ a {
   color: inherit;
   text-decoration: none;
 }
+::selection {
+  background: #ffdbb9;
+  color: var(--ink);
+}
+input,
+textarea {
+  caret-color: var(--blue);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
 button:focus-visible,
 a:focus-visible,
 input:focus,
@@ -106,9 +119,9 @@ p {
 .panel {
   border: 1px solid var(--line);
   background: white;
-  border-radius: 18px;
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 2px 4px #142e4704;
+  box-shadow: 0 3px 8px #142e4708;
 }
 .panel-head {
   padding: 22px;
