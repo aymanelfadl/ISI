@@ -1,13 +1,17 @@
 @import 'tailwindcss/theme.css' theme(inline);
+@import './styles/section-tabs.css';
 :root {
   font:
     14px 'Plus Jakarta Sans Variable',
     sans-serif;
-  color: #102f49;
-  background: #f2f6fa;
+  --ink: #102f49;
+  --mist: #f1f6f9;
+  --orange: #ff963d;
+  color: var(--ink);
+  background: var(--mist);
   --blue: #094c80;
-  --line: #dce5ee;
-  --muted: #546d83;
+  --line: #dfe8ef;
+  --muted: #567086;
 }
 * {
   box-sizing: border-box;
@@ -50,16 +54,18 @@ select:focus {
 .icon {
   @apply inline-block flex-none bg-current;
   mask: var(--svg) center/contain no-repeat;
-  width: var(--size, 20px);
-  height: var(--size, 20px);
+  width: var(--size, 21px);
+  height: var(--size, 21px);
   vertical-align: middle;
 }
 h1 {
-  font-size: clamp(25px, 2.3vw, 34px);
+  font-size: clamp(26px, 2.75vw, 38px);
+  font-weight: 800;
   letter-spacing: -0.04em;
 }
 h2 {
-  font-size: 18px;
+  font-size: 19px;
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 p {
@@ -76,7 +82,8 @@ p {
   justify-content: space-between;
 }
 .heading {
-  margin-bottom: 26px;
+  min-height: 56px;
+  margin-bottom: 32px;
   flex-wrap: wrap;
 }
 .heading p {
@@ -85,12 +92,13 @@ p {
 .primary {
   background: var(--blue);
   color: white;
-  border-radius: 8px;
-  padding: 13px 18px;
+  border-radius: 10px;
+  min-height: 48px;
+  padding: 12px 20px;
   font-weight: 700;
-  font-size: 13px;
-  gap: 8px;
-  --size: 18px;
+  font-size: 15px;
+  gap: 11px;
+  --size: 21px;
 }
 .primary:hover {
   background: #073961;
@@ -98,7 +106,7 @@ p {
 .panel {
   border: 1px solid var(--line);
   background: white;
-  border-radius: 14px;
+  border-radius: 18px;
   overflow: hidden;
   box-shadow: 0 2px 4px #142e4704;
 }
@@ -150,7 +158,10 @@ body:has(dialog[open]) {
     margin-bottom: 18px;
   }
   .primary {
-    padding: 11px 13px;
+    min-height: 42px;
+    padding: 10px 13px;
+    font-size: 13px;
+    gap: 7px;
   }
 }
 

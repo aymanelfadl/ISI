@@ -1,45 +1,38 @@
 <div class="heading">
   <div>
     <h1>Tableau de bord</h1>
-    <p>Vue d’ensemble du site du Master ISI</p>
+    <p>Master Ingénierie des Systèmes Intelligents</p>
   </div>
   <a class="primary" routerLink="/actualites/nouvelle">
-    <isi-icon name="plus" />Nouvelle actualité
+    <isi-icon name="pen-nib" />Nouvelle actualité
   </a>
 </div>
-<div class="stats">
-  @for (s of stats; track s.path) {
-    <a class="panel" [routerLink]="['/', s.path]"
-      ><span><isi-icon [name]="s.icon" /></span>
-      <div>
-        <b>{{
-          s.path === 'actualites'
-            ? news.articles().length
-            : s.path === 'promotions'
-              ? promotions.groups().length
-              : s.path === 'programme'
-                ? programme.count()
-                : data().enseignants.length
-        }}</b>{{ s.path === 'programme' ? 'Modules' : s.label }}
-      </div>
-      <isi-icon name="arrow-up-right"
-    /></a>
-  }
-</div>
 <div class="columns">
-  <section class="panel">
+  <section class="panel recent">
     <div class="panel-head">
-      <h2>Actualités</h2>
+      <h2>Actualités récentes</h2>
       <a routerLink="/actualites">Tout voir <isi-icon name="arrow-right" /></a>
     </div>
     <news-list [compact]="true" />
   </section>
   <div class="side">
-    <section class="panel">
-      <div class="panel-head"><h2>Accès rapide</h2></div>
+    <section class="panel figures">
+      <h2>En chiffres</h2>
+      <div class="stats">
+        @for (s of stats(); track s.path) {
+          <a [routerLink]="['/', s.path]">
+            <b>{{ s.value }}</b>
+            <isi-icon name="arrow-up-right" />
+            <span>{{ s.label }}</span>
+          </a>
+        }
+      </div>
+    </section>
+    <section class="panel quick">
+      <h2>Accès rapide</h2>
       @for (s of shortcuts; track s.path) {
         <a [routerLink]="['/', s.path]"
-          ><isi-icon [name]="s.icon" />{{ s.label }}<isi-icon name="caret-right"
+          ><isi-icon [name]="s.icon" />{{ s.label }}<isi-icon name="arrow-right"
         /></a>
       }
     </section>

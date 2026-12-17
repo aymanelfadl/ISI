@@ -1,34 +1,54 @@
+<div class="heading">
+  <h1>Admissions</h1>
+  @if (faq() && store.ready()) {
+    <button class="primary" (click)="open(editor, store.groups()[0])">
+      <isi-icon name="plus" /> Ajouter une question
+    </button>
+  }
+</div>
 @if (store.warning()) {
   <p role="alert">{{ store.warning() }}</p>
 }
 <section class="panel" aria-label="Admissions">
-  <nav aria-label="Rubriques des admissions">
-    <button [attr.aria-pressed]="faq()" (click)="faq.set(true)">Q&amp;A</button>
-    <button [attr.aria-pressed]="!faq()" (click)="faq.set(false)">Dossier</button>
+  <nav class="section-tabs" aria-label="Rubriques des admissions">
+    <button [attr.aria-pressed]="faq()" (click)="faq.set(true)">
+      Q&amp;A <b class="count">{{ store.groups()[0].items.length }}</b>
+    </button>
+    <button [attr.aria-pressed]="!faq()" (click)="faq.set(false)">
+      Dossier <b class="count">{{ dossierCount() }}</b>
+    </button>
   </nav>
   @if (store.ready()) {
     @for (group of store.groups(); track group.heading; let first = $first) {
       @if (first === faq()) {
-        <div class="panel-head">
-          <h2>{{ group.heading }}</h2>
-          <button class="primary" (click)="open(editor, group)">
-            <isi-icon name="plus" />{{ faq() ? 'Ajouter une question' : 'Ajouter' }}
-          </button>
-        </div>
-        @for (item of group.items; track item; let i = $index) {
-          <button class="entry" (click)="open(editor, group, i)">
-            <isi-icon [name]="item.icon" />
-            <span
-              ><strong dir="auto">{{ item.label }}</strong>
-              @if (item.answer) {
-                <span class="answer" dir="auto">{{ item.answer }}</span>
-              }
-            </span>
-            <isi-icon name="pencil-simple" />
-          </button>
-        } @empty {
-          <p>Aucun élément pour le moment.</p>
-        }
+        <section class="group" [class.dossier]="!first" [attr.aria-label]="group.heading">
+          @if (!first) {
+            <div class="panel-head">
+              <h2>{{ group.heading }}</h2>
+              <button
+                class="add"
+                [attr.aria-label]="'Ajouter · ' + group.heading"
+                (click)="open(editor, group)"
+              >
+                <isi-icon name="plus" />Ajouter
+              </button>
+            </div>
+          }
+          @for (item of group.items; track item; let i = $index) {
+            <button class="entry" (click)="open(editor, group, i)">
+              <span class="pict"><isi-icon [name]="item.icon" /></span>
+              <span class="copy">
+                <strong dir="auto">{{ item.label }}</strong>
+                @if (item.answer) {
+                  <span class="answer" dir="auto">{{ item.answer }}</span>
+                }
+              </span>
+              <span class="edit"><isi-icon name="pencil-simple" /></span>
+            </button>
+          } @empty {
+            <p>Aucun élément pour le moment.</p>
+          }
+        </section>
       }
     }
   }
@@ -46,7 +66,7 @@
           required
           name="answer"
           dir="auto"
-          rows="6"
+          rows="4"
           [(ngModel)]="draft.answer"
         ></textarea>
       </label>
@@ -69,7 +89,7 @@
       @if (editing) {
         <button type="button" class="danger" (click)="confirm.showModal()">Supprimer</button>
       }
-      <button type="button" (click)="editor.close()">Annuler</button>
+      <button type="button" class="secondary" (click)="editor.close()">Annuler</button>
       <button class="primary" [disabled]="!draft.label.trim() || (faq() && !draft.answer?.trim())">
         Enregistrer
       </button>
@@ -81,7 +101,10 @@
   <p>{{ group?.items?.[index]?.label }}</p>
   <footer>
     <button (click)="confirm.close()">Annuler</button>
-    <button class="primary" (click)="store.update(group, index); confirm.close(); editor.close()">
+    <button
+      class="primary confirm-delete"
+      (click)="store.update(group, index); confirm.close(); editor.close()"
+    >
       Supprimer
     </button>
   </footer>

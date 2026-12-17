@@ -1,6 +1,6 @@
 @reference '../../styles.css';
 .layout {
-  --rail: 245px;
+  --rail: 244px;
 }
 aside {
   position: fixed;
@@ -8,7 +8,7 @@ aside {
   width: var(--rail);
   display: flex;
   flex-direction: column;
-  background: #082c4b;
+  background: #0a2e4c;
   color: white;
   z-index: 3;
 }
@@ -23,15 +23,18 @@ dialog a {
 }
 .brand,
 header {
-  height: 74px;
+  height: 80px;
   flex: none;
   padding: 0 24px;
-  border-bottom: 1px solid #ffffff20;
+}
+.brand {
+  height: 96px;
+  padding-inline: 26px;
 }
 .brand span {
-  font-size: 12px;
+  font-weight: 700;
   border-left: 1px solid #ffffff40;
-  padding-left: 12px;
+  padding: 6px 0 6px 14px;
   color: #dae9f6;
 }
 nav {
@@ -39,34 +42,52 @@ nav {
   scrollbar-width: thin;
   scrollbar-color: #476984 transparent;
   flex: 1;
-  padding: 18px 13px;
+  padding: 14px 16px;
 }
 nav a {
-  height: 40px;
-  color: #d1e0ee;
-  font-weight: 500;
-  padding: 0 14px;
-  border-radius: 7px;
-  margin: 2px 0;
+  position: relative;
+  height: 46px;
+  color: #e3edf5;
+  font-weight: 600;
+  gap: 15px;
+  padding: 0 15px;
+  border-radius: 9px;
+  margin-bottom: 6px;
+}
+nav isi-icon {
+  --size: 22px;
+  color: #b4d3e9;
+}
+nav .active isi-icon {
+  color: #ffb36a;
+}
+nav .active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 4px;
+  height: 26px;
+  border-radius: 2px;
+  background: var(--orange);
 }
 nav a:hover {
   background: #ffffff0e;
 }
 nav a.active {
   color: white;
-  background: #185481;
-  box-shadow: inset 3px 0 #ff963b;
+  background: #194f78;
   font-weight: 700;
 }
 nav h2 {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: #96b5d0;
-  margin: 23px 14px 9px;
+  margin: 22px 15px 19px;
 }
 .profile {
-  padding: 17px 22px;
+  padding: 22px 0 30px;
+  margin-inline: 24px;
   border-top: 1px solid #ffffff20;
   font-weight: 700;
 }
@@ -76,8 +97,8 @@ nav h2 {
   background: #dbeafa;
   color: #174c77;
   border-radius: 50%;
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
 }
 .profile small {
   display: block;
@@ -90,38 +111,43 @@ nav h2 {
 }
 header {
   background: white;
-  border-color: var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 0 4%;
   gap: 20px;
 }
 header button {
-  color: #506980;
+  color: var(--blue);
+}
+.desktop {
+  padding-right: 24px;
+  border-right: 1px solid var(--line);
+  --size: 24px;
 }
 .search {
-  padding: 9px 14px;
-  border: 1px solid var(--line);
+  padding: 9px 6px;
+  color: var(--muted);
   border-radius: 8px;
-  width: min(32vw, 345px);
+
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14px;
 }
 .demo {
   margin-left: auto;
   background: #fff2df;
   color: #8b450b;
-  padding: 6px 10px;
-  border-radius: 6px;
+  padding: 8px 16px;
+  border-radius: 18px;
   font-weight: 700;
 }
 .site {
   color: var(--blue);
   font-weight: 700;
-  gap: 6px;
-  --size: 17px;
+  gap: 12px;
 }
 main {
   max-width: 1380px;
   margin: auto;
-  padding: clamp(20px, 3vw, 48px);
+  padding: clamp(22px, 3vw, 40px) clamp(18px, 3.34vw, 48px) 48px;
 }
 .mobile,
 .shade {
@@ -148,6 +174,9 @@ dialog a:focus {
   .compact .profile {
     justify-content: center;
     padding-inline: 0;
+  }
+  .compact .profile {
+    margin-inline: 12px;
   }
   .compact img {
     width: 58px;
@@ -187,7 +216,26 @@ dialog a:focus {
     padding: 0 14px;
     gap: 8px;
   }
+  .brand button {
+    margin-left: auto;
+  }
   .brand img {
     width: 66px;
+  }
+}
+
+@media (max-width: 480px) {
+  header {
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .demo {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+  .site {
+    font-size: 12px;
+    gap: 4px;
+    --size: 16px;
   }
 }

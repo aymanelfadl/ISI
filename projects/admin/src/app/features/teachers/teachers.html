@@ -1,57 +1,71 @@
+<div class="heading">
+  <h1>Enseignants</h1>
+  <div class="tools">
+    <label>
+      <isi-icon name="magnifying-glass" />
+      <input
+        type="search"
+        aria-label="Rechercher un enseignant ou un module"
+        placeholder="Enseignant ou module…"
+        [(ngModel)]="query"
+      />
+    </label>
+    <label>
+      <isi-icon name="funnel-simple" />
+      <select aria-label="Fonction" [(ngModel)]="role">
+        <option value="">Toutes les fonctions</option>
+        @for (r of roles(); track r) {
+          <option>{{ r }}</option>
+        }
+      </select>
+      <isi-icon name="caret-down" />
+    </label>
+    <button class="primary" (click)="addTeacher()">
+      <isi-icon name="plus" />Ajouter un enseignant
+    </button>
+  </div>
+</div>
 <section class="panel" aria-label="Enseignants">
-  <nav aria-label="Semestres">
+  <nav class="section-tabs" aria-label="Semestres">
     @for (s of semesters; track s.name; let i = $index) {
-      <button [attr.aria-pressed]="semester() === i + 1" (click)="semester.set(i + 1)">
-        <span>Semestre </span><b>S</b>{{ i + 1 }}
+      <button
+        [attr.aria-label]="s.name"
+        [attr.aria-pressed]="semester() === i + 1"
+        (click)="semester.set(i + 1)"
+      >
+        <span>{{ s.name }}</span><b>S{{ i + 1 }}</b>
       </button>
     }
     <button [attr.aria-pressed]="semester() === 0" (click)="semester.set(0)">Tous</button>
   </nav>
-  <div class="panel-head">
-    <input
-      type="search"
-      aria-label="Rechercher un enseignant ou un module"
-      placeholder="Enseignant ou module…"
-      [(ngModel)]="query"
-    />
-    <select aria-label="Fonction" [(ngModel)]="role">
-      <option value="">Toutes les fonctions</option>
-      @for (r of roles(); track r) {
-        <option>{{ r }}</option>
-      }
-    </select>
-    <button
-      class="primary"
-      (click)="semester.set(0); query.set(''); role.set(''); workspace.open('enseignants')"
-    >
-      <isi-icon name="plus" />Ajouter un enseignant
-    </button>
+  <div class="columns">
+    <span>Enseignant</span><span>Fonction</span><span>Modules enseignés</span>
   </div>
   @if (store.ready()) {
     @for (group of groups(); track group.key) {
-      @if (group.label) {
-        <div class="panel-head">
-          <h2>
-            {{ group.label }} <small>{{ group.rows.length }}</small>
-          </h2>
-        </div>
+      @if (semester() === 3) {
+        <h2>{{ group.label }}</h2>
       }
       @for (row of group.rows; track row.teacher) {
-        <div class="module">
-          <button class="details" (click)="workspace.open('enseignants', row.teacher)">
-            <isi-icon name="chalkboard-teacher" />
-            <strong
-              >{{ row.teacher.title
-              }}<small
-                >{{ row.teacher.group }}{{ row.teacher.draft ? ' · Brouillon' : '' }}</small
-              ></strong
-            >
-            <span>{{ row.modules.join(' · ') || 'Aucun module attribué' }}</span>
-            <isi-icon name="pencil-simple" />
-          </button>
-        </div>
+        <button class="details" (click)="workspace.open('enseignants', row.teacher)">
+          <span class="profile">
+            <span class="initials" aria-hidden="true">{{ row.initials }}</span>
+            <strong dir="auto">{{ row.teacher.title }}</strong>
+          </span>
+          <span class="role"
+            >{{ row.teacher.group }}{{ row.teacher.draft ? ' · Brouillon' : '' }}</span
+          >
+          <span class="modules">
+            @for (module of row.modules; track module) {
+              <span><isi-icon [name]="module.icon" />{{ module.name }}</span>
+            } @empty {
+              Aucun module attribué
+            }
+          </span>
+          <isi-icon class="edit" name="pencil-simple" />
+        </button>
       } @empty {
-        <p class="intro">
+        <p>
           {{ query() || role() ? 'Aucun résultat pour ces filtres.' : 'Aucun enseignant affecté.' }}
         </p>
       }

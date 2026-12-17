@@ -1,128 +1,158 @@
-.stats,
+.heading {
+  margin-bottom: 38px;
+}
+.heading p {
+  font-size: 15px;
+}
 .columns,
-.side {
+.side,
+.stats {
   display: grid;
+}
+.columns {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
+  gap: 24px;
+  align-items: start;
+}
+.panel-head {
+  min-height: 80px;
+  padding-inline: 26px;
+}
+.panel-head h2 {
+  font-size: 21px;
+}
+.panel-head a {
+  font-size: 14px;
+  --size: 21px;
+  white-space: nowrap;
+}
+.panel-head a:hover {
+  text-decoration: underline;
+}
+.side {
   gap: 20px;
 }
+.side section {
+  padding: 20px 22px 14px;
+}
+.side h2 {
+  margin-bottom: 12px;
+}
 .stats {
-  grid-template-columns: repeat(4, 1fr);
-  margin-bottom: 26px;
+  grid-template-columns: repeat(2, 1fr);
 }
 .stats a {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  padding: 22px 18px;
-  gap: 14px;
+  gap: 8px;
+  padding: 18px 16px 19px 0;
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
-}
-.stats a:hover {
-  border-color: #8eafc9;
-}
-.stats span {
-  background: #e2effc;
-  color: #125591;
-  padding: 12px;
-  border-radius: 12px;
-  --size: 25px;
-}
-.stats a:nth-child(2) span {
-  background: #fff0df;
-  color: #ae5408;
-}
-.stats a:nth-child(3) span {
-  background: #e6f4f2;
-  color: #087369;
-}
-.stats a:nth-child(4) span {
-  background: #eeeafa;
-  color: #684bad;
-}
-.stats b {
-  display: block;
-  color: #102f49;
-  font-size: 28px;
-  letter-spacing: -0.04em;
-  margin-bottom: 2px;
-}
-a > isi-icon:last-child {
-  margin-left: auto;
-  color: #71879a;
   --size: 16px;
 }
-.stats a > isi-icon {
-  align-self: flex-start;
+.stats b {
+  font-size: 26px;
+  color: var(--blue);
+  font-weight: 800;
 }
-.columns {
-  grid-template-columns: minmax(0, 2.1fr) minmax(250px, 1fr);
-  align-items: start;
+.stats span {
+  grid-column: span 2;
 }
-.side a {
+.stats a:nth-child(even) {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+  padding-right: 4px;
+}
+.stats a:nth-child(n + 3),
+.quick a + a {
+  border-top: 1px solid var(--line);
+}
+.quick a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px 22px;
-  border-top: 1px solid var(--line);
-  font-weight: 600;
-  font-size: 13px;
+  gap: 14px;
+  height: 48px;
+  font-weight: 700;
+}
+.quick isi-icon {
   color: var(--blue);
 }
+.quick isi-icon:last-child {
+  margin-left: auto;
+}
 .side a:hover {
-  background: #eff6fc;
+  color: var(--blue);
+  background: var(--mist);
 }
 .campus {
-  border-radius: 14px;
+  border-radius: 16px;
   background:
-    linear-gradient(10deg, #042747fa, #03264a24),
+    linear-gradient(15deg, #042747f5, #03264a08 95%),
     url('/assets/images/campus-aerial.jpg') center/cover;
   color: white;
-  min-height: 178px;
-  padding: 22px;
+  min-height: 186px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   justify-content: end;
 }
 .campus span {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 7px;
 }
 .campus h2 {
   font-size: 21px;
+  margin: 0;
 }
-@media (max-width: 1210px) {
-  .stats {
-    gap: 10px;
-  }
-  .stats a {
-    padding: 16px 10px;
-    gap: 9px;
-  }
-  .stats span {
-    padding: 8px;
-  }
-  .stats a > isi-icon {
-    display: none;
-  }
-}
-@media (max-width: 780px) {
+@media (max-width: 1150px) {
   .columns {
-    grid-template-columns: 1fr;
+    grid-template-columns: 100%;
   }
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
+  .side {
+    grid-template-columns: 1.2fr 1fr 1fr;
   }
-  .stats b {
-    font-size: 23px;
+  .side section {
+    padding: 16px;
   }
   .stats a {
-    font-size: 12px;
+    padding: 12px 8px 12px 0;
   }
-  .stats span {
-    --size: 19px;
-    padding: 6px;
+  .stats a:nth-child(even) {
+    padding-left: 10px;
+  }
+}
+@media (max-width: 810px) {
+  .side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .campus {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 600px) {
+  .heading {
+    margin-bottom: 18px;
+  }
+  .heading p {
+    font-size: 13px;
+  }
+  .side {
+    grid-template-columns: 100%;
+  }
+  .panel-head {
+    padding: 14px;
+    min-height: 64px;
+  }
+  .panel-head h2 {
+    font-size: 16px;
+  }
+  .panel-head a {
+    font-size: 12px;
+    --size: 16px;
   }
 }
