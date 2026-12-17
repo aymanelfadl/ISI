@@ -7,6 +7,16 @@
     <isi-icon name="pen-nib" />Nouvelle actualité
   </a>
 </div>
+<nav class="panel stats" aria-label="En chiffres">
+  @for (s of stats(); track s.path) {
+    <a [routerLink]="['/', s.path]">
+      <div class="symbol"><isi-icon [name]="s.icon" /></div>
+      <b>{{ s.value }}</b>
+      <span>{{ s.label }}</span>
+      <isi-icon name="arrow-up-right" />
+    </a>
+  }
+</nav>
 <div class="columns">
   <section class="panel recent">
     <div class="panel-head">
@@ -16,18 +26,6 @@
     <news-list [compact]="true" />
   </section>
   <div class="side">
-    <section class="panel figures">
-      <h2>En chiffres</h2>
-      <div class="stats">
-        @for (s of stats(); track s.path) {
-          <a [routerLink]="['/', s.path]">
-            <b>{{ s.value }}</b>
-            <isi-icon name="arrow-up-right" />
-            <span>{{ s.label }}</span>
-          </a>
-        }
-      </div>
-    </section>
     <section class="panel quick">
       <h2>Accès rapide</h2>
       @for (s of shortcuts; track s.path) {
