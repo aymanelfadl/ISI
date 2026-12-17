@@ -1,4 +1,4 @@
-import { Component, Injectable, inject, signal } from '@angular/core';
+import { Component, Injectable, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { get, set } from 'idb-keyval';
 import { Icon } from '@shared/ui/icon/icon';
@@ -90,6 +90,12 @@ export class Admission {
   readonly store = inject(AdmissionStore);
   readonly icons = Object.entries(choices);
   readonly faq = signal(true);
+  readonly dossierCount = computed(() =>
+    this.store
+      .groups()
+      .slice(1)
+      .reduce((count, group) => count + group.items.length, 0),
+  );
   group!: Group;
   index = 0;
   draft: Item = { label: '', icon: 'file-text' };

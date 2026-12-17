@@ -1,45 +1,104 @@
-nav,
-footer {
+footer,
+.add {
   display: flex;
   align-items: center;
-  gap: 20px;
 }
 nav {
-  padding: 0 22px;
   border-bottom: 1px solid var(--line);
 }
-nav button {
-  padding: 18px 6px;
-  color: var(--muted);
-  font-weight: 700;
-  border-bottom: 3px solid transparent;
-}
-nav button[aria-pressed='true'] {
-  color: var(--blue);
-  border-color: #e57c22;
-}
-.panel-head {
-  flex-wrap: wrap;
+.group {
+  padding: 0 26px;
 }
 .entry {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 20px;
-  gap: 14px;
   width: 100%;
-  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  padding: 22px 0;
+  min-height: 115px;
   text-align: start;
-  line-height: 1.6;
+  line-height: 1.5;
+  color: var(--ink);
   overflow-wrap: anywhere;
+}
+.entry + .entry,
+.group + .group {
   border-top: 1px solid var(--line);
 }
-.entry:hover {
-  background: #f5f9fc;
+.pict,
+.edit {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 12px;
 }
-.entry + .panel-head {
-  border-top: 1px solid var(--line);
-}
-.entry isi-icon {
+.pict {
+  width: 46px;
+  height: 46px;
+  background: #eaf3f9;
   color: var(--blue);
+  --size: 24px;
+}
+.edit {
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+}
+.entry:hover .edit,
+.entry:focus-visible .edit {
+  background: var(--mist);
+  color: var(--blue);
+}
+.entry:hover strong,
+.entry:focus-visible strong {
+  color: var(--blue);
+}
+.copy {
+  flex: 1;
+  min-width: 0;
+}
+strong {
+  display: block;
+  font-size: 15px;
+}
+.answer {
+  display: block;
+  max-width: 860px;
+  color: var(--muted);
+  margin-top: 6px;
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.panel-head {
+  padding: 22px 0 10px;
+  flex-wrap: wrap;
+}
+h2 {
+  font-size: 19px;
+  font-weight: 800;
+}
+.add {
+  gap: 8px;
+  color: var(--blue);
+  font-weight: 700;
+}
+.dossier .entry {
+  min-height: 64px;
+  padding: 11px 0;
+}
+.dossier .pict {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  --size: 21px;
+}
+.dossier strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+dialog {
+  width: min(94vw, 530px);
 }
 fieldset {
   border: 0;
@@ -66,12 +125,6 @@ fieldset button:hover {
 fieldset button[aria-pressed='true'] {
   background: var(--blue);
   color: white;
-}
-.answer {
-  display: block;
-  color: var(--muted);
-  margin-top: 5px;
-  white-space: pre-line;
 }
 form,
 label {
@@ -105,10 +158,45 @@ p {
   padding: 16px;
   overflow-wrap: anywhere;
 }
-@media (max-width: 560px) {
-  .entry,
-  .panel-head {
-    padding: 15px;
+
+.confirm-delete {
+  background: #a52a19;
+}
+.confirm-delete:hover {
+  background: #852115;
+}
+@media (max-width: 620px) {
+  .group {
+    padding: 0 15px;
+  }
+  .entry {
+    align-items: start;
     gap: 10px;
+    padding: 18px 0;
+  }
+  .dossier .entry {
+    align-items: center;
+  }
+  .pict {
+    width: 36px;
+    height: 36px;
+    --size: 20px;
+  }
+  .edit {
+    width: 22px;
+    height: 32px;
+    --size: 18px;
+  }
+  .answer {
+    font-size: 13px;
+  }
+  .panel-head h2 {
+    font-size: 16px;
+  }
+  dialog {
+    padding: 18px;
+  }
+  footer {
+    gap: 9px;
   }
 }

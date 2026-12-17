@@ -2,10 +2,10 @@ export const groups = [
   {
     title: 'Contenu',
     items: [
+      { path: 'actualites', label: 'Actualités', icon: 'newspaper' },
       { path: 'programme', label: 'Programme', icon: 'books' },
       { path: 'enseignants', label: 'Enseignants', icon: 'chalkboard-teacher' },
       { path: 'admission', label: 'Admissions', icon: 'clipboard-text' },
-      { path: 'actualites', label: 'Actualités', icon: 'newspaper' },
       { path: 'promotions', label: 'Promotions', icon: 'graduation-cap' },
       { path: 'alumni', label: 'Alumni', icon: 'users-three' },
       { path: 'contact', label: 'Contact', icon: 'envelope' },

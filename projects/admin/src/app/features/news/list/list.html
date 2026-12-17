@@ -1,15 +1,16 @@
-<section [class.panel]="!compact()" [class.compact]="compact()" aria-label="Actualités">
-  @if (!compact()) {
-    <div class="tools row">
-      <label
-        ><isi-icon name="magnifying-glass" /><input
-          type="search"
-          placeholder="Rechercher une actualité…"
-          aria-label="Rechercher une actualité"
-          [value]="query()"
-          (input)="query.set($any($event.target).value)"
-      /></label>
-      <select
+@if (!compact()) {
+  <div class="heading tools">
+    <h1>Actualités</h1>
+    <label
+      ><isi-icon name="magnifying-glass" /><input
+        type="search"
+        placeholder="Rechercher une actualité…"
+        aria-label="Rechercher une actualité"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+    /></label>
+    <label class="filter"
+      ><isi-icon name="funnel-simple" /><select
         aria-label="Catégorie"
         [value]="category()"
         (change)="category.set($any($event.target).value)"
@@ -17,20 +18,20 @@
         <option value="">Toutes les catégories</option>
         @for (c of categories(); track c) {
           <option>{{ c }}</option>
-        }
-      </select>
-      <a class="primary" routerLink="/actualites/nouvelle"
-        ><isi-icon name="plus" />Nouvelle actualité</a
-      >
-    </div>
-    <div class="tabs">
+        }</select
+      ><isi-icon name="caret-down"
+    /></label>
+    <a class="primary" routerLink="/actualites/nouvelle"
+      ><isi-icon name="pen-nib" />Nouvelle actualité</a
+    >
+  </div>
+}
+<section [class.panel]="!compact()" [class.compact]="compact()" aria-label="Actualités">
+  @if (!compact()) {
+    <div class="section-tabs" role="group" aria-label="Statut des actualités">
       @for (t of tabs(); track t.value) {
-        <button
-          [class.active]="tab() === t.value"
-          [attr.aria-pressed]="tab() === t.value"
-          (click)="tab.set(t.value)"
-        >
-          {{ t.label }} <span>{{ t.count }}</span>
+        <button [attr.aria-pressed]="tab() === t.value" (click)="tab.set(t.value)">
+          {{ t.label }} <span class="count">{{ t.count }}</span>
         </button>
       }
     </div>
@@ -44,21 +45,34 @@
   @for (a of results(); track a.id) {
     <div class="line">
       <a class="title" [routerLink]="['/actualites', a.id]">
-        @if (a.image) {
-          <img [src]="a.image" alt="" />
-        } @else {
-          <div class="placeholder"><isi-icon name="newspaper" /></div>
-        }
+        <div class="thumbnail">
+          @if (a.image) {
+            <img [src]="a.image" alt="" />
+          } @else {
+            <div class="placeholder"><isi-icon name="newspaper" /></div>
+          }
+          @if (compact() && a.lead) {
+            <b class="lead">À la une</b>
+          }
+        </div>
         <div>
           <strong dir="auto">{{ a.title }}</strong><small>
-            @if (a.lead) {
-              <b>À la une</b>
+            @if (!compact() && a.lead) {
+              <b class="lead">À la une</b>
             }
-            {{ compact() ? a.category : a.author }}</small
-          >
+            {{ compact() ? a.category : a.author }}
+            @if (compact() && date(a)) {
+              · {{ date(a) }}
+            }
+          </small>
         </div></a
       >
-      <span class="category">{{ a.category }}</span>
+      <span class="category"
+        >{{ a.category }}
+        @if (date(a)) {
+          <span class="inline-date"> · {{ date(a) }}</span>
+        }
+      </span>
       <span class="badge" [attr.data-status]="state(a)">{{ state(a) }}</span>
       <span class="date">{{ date(a) || '—' }}</span>
       <button
@@ -66,7 +80,7 @@
         [attr.aria-label]="'Actions · ' + a.title"
         (click)="selected.set(a); actions.showModal()"
       >
-        <span aria-hidden="true">•••</span>
+        <isi-icon name="dots-three" />
       </button>
     </div>
   } @empty {

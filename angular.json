@@ -109,7 +109,7 @@
               },
               {
                 "input": "node_modules/@phosphor-icons/core/assets/duotone",
-                "glob": "{squares-four,clock-counter-clockwise,plus,sidebar,gear-six,caret-right,pencil-simple,file-plus,folder-open,eye,copy,archive,trash,floppy-disk}-duotone.svg",
+                "glob": "{squares-four,clock-counter-clockwise,plus,sidebar,gear-six,caret-right,pencil-simple,file-plus,folder-open,eye,copy,archive,trash,floppy-disk,funnel-simple,dots-three}-duotone.svg",
                 "output": "assets/icons/phosphor"
               },
               {
