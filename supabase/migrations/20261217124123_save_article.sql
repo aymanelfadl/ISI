@@ -33,6 +33,11 @@ begin
     select article_key, file_id, ordinality from unnest(files) with ordinality as f(file_id,ordinality);
 end
 $$;
-revoke all on function public.save_article(jsonb,uuid[]) from public, anon;
-grant execute on function public.save_article(jsonb,uuid[]) to authenticated;
+
+revoke all on function public.save_article (jsonb, uuid [])
+from public, anon;
+
+grant
+execute on function public.save_article (jsonb, uuid []) to authenticated;
+
 commit;
