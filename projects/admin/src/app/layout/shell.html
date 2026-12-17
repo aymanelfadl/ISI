@@ -1,6 +1,7 @@
+@if (!session.authorized()) { <admin-login /> } @else {
 <div class="layout" [class.compact]="compact()" [class.open]="mobile()">
   @if (mobile()) {
-    <button class="shade" aria-label="Fermer le menu" (click)="mobile.set(false)"></button>
+  <button class="shade" aria-label="Fermer le menu" (click)="mobile.set(false)"></button>
   }
   <aside id="sidebar">
     <div class="brand">
@@ -10,27 +11,15 @@
       </button>
     </div>
     <nav aria-label="Administration" (click)="mobile.set(false)">
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        [routerLinkActiveOptions]="{ exact: true }"
-        title="Tableau de bord"
-        aria-label="Tableau de bord"
-        ><isi-icon name="house" /><span>Tableau de bord</span></a
-      >
+      <a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }" title="Tableau de bord" aria-label="Tableau de bord"><isi-icon
+          name="house" /><span>Tableau de bord</span></a>
       @for (group of groups; track group.title) {
-        <h2>{{ group.title }}</h2>
-        @for (item of group.items; track item.path) {
-          <a
-            [routerLink]="['/', item.path]"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            [title]="item.label"
-            [attr.aria-label]="item.label"
-            ><isi-icon [name]="item.icon" /><span>{{ item.label }}</span></a
-          >
-        }
+      <h2>{{ group.title }}</h2>
+      @for (item of group.items; track item.path) {
+      <a [routerLink]="['/', item.path]" routerLinkActive="active" ariaCurrentWhenActive="page" [title]="item.label"
+        [attr.aria-label]="item.label"><isi-icon [name]="item.icon" /><span>{{ item.label }}</span></a>
+      }
       }
     </nav>
     <div class="profile">
@@ -39,60 +28,41 @@
   </aside>
   <div class="body" [attr.inert]="mobile() ? '' : null">
     <header>
-      <button
-        class="mobile"
-        aria-label="Ouvrir le menu"
-        aria-controls="sidebar"
-        [attr.aria-expanded]="mobile()"
-        (click)="mobile.set(true)"
-      >
+      <button class="mobile" aria-label="Ouvrir le menu" aria-controls="sidebar" [attr.aria-expanded]="mobile()"
+        (click)="mobile.set(true)">
         <isi-icon name="list" />
       </button>
-      <button
-        class="desktop"
-        [attr.aria-label]="compact() ? 'Développer le menu' : 'Réduire le menu'"
-        [attr.aria-expanded]="!compact()"
-        (click)="compact.set(!compact())"
-      >
+      <button class="desktop" [attr.aria-label]="compact() ? 'Développer le menu' : 'Réduire le menu'"
+        [attr.aria-expanded]="!compact()" (click)="compact.set(!compact())">
         <isi-icon name="list" />
       </button>
-      <button
-        class="search"
-        aria-label="Rechercher une rubrique"
-        (click)="query.set(''); finder.showModal()"
-      >
+      <button class="search" aria-label="Rechercher une rubrique" (click)="query.set(''); finder.showModal()">
         <isi-icon name="magnifying-glass" /> <span>Rechercher une rubrique…</span>
       </button>
-      <small class="demo">Mode démo</small>
-      <a class="site" [href]="site" target="_blank" rel="noopener"
-        >Voir le site <isi-icon name="arrow-up-right"
-      /></a>
+      <button type="button" (click)="session.logout()">Déconnexion</button>
+      <a class="site" [href]="site" target="_blank" rel="noopener">Voir le site <isi-icon name="arrow-up-right" /></a>
     </header>
-    <main><router-outlet /></main>
+    <main>
+      @if(session.error()){ <p role="alert">{{session.error()}}</p> }
+      <router-outlet />
+    </main>
   </div>
 </div>
 <dialog #finder aria-label="Rechercher une rubrique">
   <div class="row">
-    <input
-      autofocus
-      type="search"
-      aria-label="Rubrique"
-      placeholder="Rechercher une rubrique…"
-      [value]="query()"
-      (input)="query.set($any($event.target).value)"
-      (keydown.enter)="firstResult.querySelector('a')?.click()"
-    /><button aria-label="Fermer" (click)="finder.close()"><isi-icon name="x" /></button>
+    <input autofocus type="search" aria-label="Rubrique" placeholder="Rechercher une rubrique…" [value]="query()"
+      (input)="query.set($any($event.target).value)" (keydown.enter)="firstResult.querySelector('a')?.click()" /><button
+      aria-label="Fermer" (click)="finder.close()"><isi-icon name="x" /></button>
   </div>
   <div #firstResult>
     @for (item of matches; track item.path) {
-      <a [routerLink]="['/', item.path]" (click)="finder.close()"
-        ><isi-icon [name]="item.icon" />{{ item.label }}</a
-      >
+    <a [routerLink]="['/', item.path]" (click)="finder.close()"><isi-icon [name]="item.icon" />{{ item.label }}</a>
     } @empty {
-      <p>Aucune rubrique trouvée.</p>
+    <p>Aucune rubrique trouvée.</p>
     }
   </div>
 </dialog>
 @if (workspace.editing()) {
-  <admin-editor />
+<admin-editor />
+}
 }

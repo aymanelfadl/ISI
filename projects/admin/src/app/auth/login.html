@@ -1,0 +1,17 @@
+<main>
+  <form (submit)="$event.preventDefault(); session.login(email.value.trim(), password.value); password.value = ''">
+    <img src="/assets/images/logo-isi.png" width="100" alt="Master ISI" />
+    <h1>Administration</h1>
+    <p>Faculté des Sciences Aïn Chock</p>
+    <label>Adresse e-mail<input required type="email" autocomplete="username" #email /></label>
+    <label>Mot de passe<input required type="password" autocomplete="current-password" #password /></label>
+    @if (!session.configured) {
+    <p role="alert">La connexion à Supabase n’est pas configurée.</p>
+    } @else if (session.error()) {
+    <p role="alert">{{session.error()}}</p>
+    }
+    <button class="primary" type="submit" [disabled]="!session.configured || session.busy()">
+      {{session.busy() ? 'Vérification…' : 'Se connecter'}}
+    </button>
+  </form>
+</main>
