@@ -1,11 +1,14 @@
 import { Injectable, signal } from '@angular/core';
 import { initial, type Entry } from './content';
 import { sections } from '../navigation';
+
 type Key = Exclude<keyof typeof initial, 'historique'>;
+
 @Injectable({ providedIn: 'root' })
 export class Workspace {
   readonly content = signal(initial);
   readonly editing = signal<{ key: Key; entry?: Entry } | null>(null);
+  
   open(key: Key, entry?: Entry) {
     this.editing.set({ key, entry });
   }

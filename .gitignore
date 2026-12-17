@@ -45,3 +45,11 @@ __screenshots__/
 Thumbs.db
 
 docs/
+
+# Local Supabase configuration
+.env*
+!.env.example
+/supabase/.temp/
+/supabase/.branches/
+
+/src/app/shared/supabase/config.generated.ts
