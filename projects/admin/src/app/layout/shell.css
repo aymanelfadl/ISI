@@ -239,3 +239,56 @@ dialog a:focus {
     --size: 16px;
   }
 }
+
+header .logout,
+header .site {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 13px;
+  border-radius: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+header .logout {
+  margin-left: auto;
+}
+header .site {
+  border: 1px solid var(--line);
+}
+header button:hover,
+header .site:hover {
+  background: var(--mist);
+}
+header .logout:hover {
+  background: #fff1ed;
+  color: #973822;
+}
+header .desktop,
+header .mobile {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+}
+@media (max-width: 1050px) {
+  header .logout span {
+    display: none;
+  }
+  header .logout {
+    padding: 0;
+    width: 42px;
+  }
+}
+@media (max-width: 480px) {
+  header .site {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  header {
+    gap: 5px;
+  }
+}

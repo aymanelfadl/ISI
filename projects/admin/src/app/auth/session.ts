@@ -23,7 +23,15 @@ export class Session {
       if (email && password) {
         const { error } = await db.auth.signInWithPassword({ email, password });
         if (error) {
-          this.error.set('Connexion impossible. Vérifiez votre adresse et votre mot de passe.');
+          this.error.set(
+            error.code === 'invalid_credentials'
+              ? 'Adresse e-mail ou mot de passe incorrect. Vérifiez vos identifiants et réessayez.'
+              : error.status === 429
+                ? 'Trop de tentatives. Patientez quelques minutes avant de réessayer.'
+                : error.code === 'email_not_confirmed'
+                  ? 'Confirmez votre adresse e-mail avant de vous connecter.'
+                  : 'Connexion impossible. Vérifiez votre connexion Internet et réessayez.',
+          );
           return;
         }
       } else {
@@ -34,7 +42,9 @@ export class Session {
           }
         });
       }
-      const { data: { session } } = await db.auth.getSession();
+      const {
+        data: { session },
+      } = await db.auth.getSession();
       if (!session) return;
       const { data, error } = await db.rpc('is_admin');
       if (error) throw error;
@@ -47,7 +57,9 @@ export class Session {
       await this.news.load();
       this.authorized.set(true);
     } catch {
-      this.error.set('Administration indisponible. Vérifiez la connexion et les migrations Supabase.');
+      this.error.set(
+        'Administration indisponible. Vérifiez la connexion et les migrations Supabase.',
+      );
     } finally {
       this.busy.set(false);
     }
