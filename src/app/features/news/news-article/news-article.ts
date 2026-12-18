@@ -2,7 +2,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '@shared/ui/icon/icon';
-import type news from '@mock/news.json';
+import type { PublicContent } from '@shared/supabase/published';
 
 @Component({
   selector: 'isi-news-article',
@@ -11,5 +11,11 @@ import type news from '@mock/news.json';
   styleUrl: './news-article.css',
 })
 export class NewsArticle {
-  readonly article = input.required<(typeof news)[number]>();
+  readonly article =
+    input.required<
+      Pick<
+        PublicContent['news'][number],
+        'slug' | 'image' | 'icon' | 'category' | 'month' | 'monthLabel' | 'headline'
+      >
+    >();
 }

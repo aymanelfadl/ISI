@@ -1,8 +1,10 @@
 @let story = article();
 <a [routerLink]="['/actualites', story.slug]">
-  <div class="photo">
-    <img [ngSrc]="story.image" alt="" fill />
-  </div>
+  @if (story.image) {
+    <div class="photo">
+      <img [ngSrc]="story.image" alt="" fill />
+    </div>
+  }
   <div class="metadata">
     <isi-icon [name]="story.icon" />
     <span>{{ story.category }}</span>

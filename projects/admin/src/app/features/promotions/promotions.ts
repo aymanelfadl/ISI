@@ -15,26 +15,31 @@ export class Promotions {
   private readonly router = inject(Router);
   readonly rows = computed(() =>
     this.store.groups().map((g) => ({
+      group: g,
       year: g.year,
       slug: g.year.replace('–', '-'),
       count: g.students.length,
       quotes: g.students.filter((s) => s.quote).length,
     })),
   );
+  toggle(group: import('./promotion-store').Promotion) {
+    void this.store.toggle(group);
+  }
   start = 0;
   error = '';
   newGroup(dialog: HTMLDialogElement) {
-    this.start = Number(this.store.groups()[0].year.slice(0, 4)) + 1;
+    this.start =
+      Number(this.store.groups()[0]?.year.slice(0, 4) ?? new Date().getFullYear() - 1) + 1;
     this.error = '';
     dialog.showModal();
   }
-  create(dialog: HTMLDialogElement) {
+  async create(dialog: HTMLDialogElement) {
     const year = this.start + '–' + (this.start + 2);
     if (this.store.groups().some((g) => g.year === year)) {
       this.error = 'Cette promotion existe déjà.';
       return;
     }
-    this.store.save({ year, students: [] });
+    if (!(await this.store.save({ year, students: [] }))) return;
     void this.router.navigate(['/promotions', year.replace('–', '-')]);
     dialog.close();
   }

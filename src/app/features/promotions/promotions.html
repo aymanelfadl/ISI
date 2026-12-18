@@ -5,25 +5,25 @@
       <p lang="ar-MA" dir="rtl">بغيتي تكون معانا فكتاب ديال <span>الپرومو الجاية؟</span></p>
     </header>
 
-    <isi-bookcase>
-      @for (album of albums; track album.year) {
-        <button
-          #volume
-          type="button"
-          class="volume"
-          (click)="reader.open(volume, album)"
-          [attr.aria-label]="'Ouvrir l’album de la promotion ' + album.year"
-          aria-haspopup="dialog"
-        >
-          <isi-book-spine [year]="album.year" />
-        </button>
-      }
-      <span class="volume" role="img" aria-label="Prochaine promotion 2026–2028">
-        <isi-book-spine year="2026–2028" />
-      </span>
-    </isi-bookcase>
+    @if (albums.length) {
+      <isi-album-reader #reader /><isi-bookcase>
+        @for (album of albums; track album.year) {
+          <button
+            #volume
+            type="button"
+            class="volume"
+            (click)="reader.open(volume, album)"
+            [attr.aria-label]="'Ouvrir l’album de la promotion ' + album.year"
+            aria-haspopup="dialog"
+          >
+            <isi-book-spine [year]="album.year" />
+          </button>
+        }
+      </isi-bookcase>
+    } @else {
+      <p>Aucun album publié.</p>
+    }
   </div>
 </section>
 
-<isi-album-reader #reader />
 <isi-next-page path="/alumni" heading="Alumni">Les parcours de nos diplômés</isi-next-page>

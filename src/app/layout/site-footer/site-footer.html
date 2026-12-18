@@ -22,15 +22,21 @@
         }
         <a href="https://www.fsac-scholar.me/">Espace étudiant ↗</a>
       </nav>
-      <address>
-        <a [href]="'mailto:' + contact.email"><isi-icon name="envelope" />{{ contact.email }}</a>
-        <a [href]="'tel:' + contact.phone.replaceAll(' ', '')"
-          ><isi-icon name="phone" />{{ contact.phone }}</a
-        >
-        <a class="address" [href]="contact.googleMapsLink"
-          ><isi-icon name="map-pin-line" />Km 8, route d’El Jadida<br />Casablanca 20100, Maroc</a
-        >
-      </address>
+      @if (contact.email) {
+        <address>
+          <a [href]="'mailto:' + contact.email"><isi-icon name="envelope" />{{ contact.email }}</a>
+          @if (contact.phone) {
+            <a [href]="'tel:' + contact.phone.replaceAll(' ', '')"
+              ><isi-icon name="phone" />{{ contact.phone }}</a
+            >
+          }
+          @if (contact.address) {
+            <a class="address" [attr.href]="contact.googleMapsLink || null"
+              ><isi-icon name="map-pin-line" />{{ contact.address }}</a
+            >
+          }
+        </address>
+      }
     </div>
     <div class="legal">
       <span

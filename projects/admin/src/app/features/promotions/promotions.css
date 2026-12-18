@@ -92,8 +92,7 @@ td a {
   color: var(--blue);
   text-align: start;
 }
-td button::after,
-td a::after {
+td .identity::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -181,4 +180,16 @@ img,
     align-items: start;
     gap: 6px;
   }
+}
+
+.cohorts :is(th, td):last-child {
+  width: auto;
+  white-space: nowrap;
+}
+.cohorts button {
+  padding: 8px;
+  overflow-wrap: normal;
+}
+.cohorts a {
+  min-height: 40px;
 }

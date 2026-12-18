@@ -1,7 +1,7 @@
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { isActive, Router, RouterLink } from '@angular/router';
 import { Icon } from '@shared/ui/icon/icon';
-import { itineraryLink } from '@mock/contact.json';
 import { navigation } from '../../navigation';
 
 @Component({
@@ -16,7 +16,7 @@ export class SiteMenu {
     ...link,
     current: isActive('/' + link.path, this.router, { paths: link.path ? 'subset' : 'exact' }),
   }));
-  readonly itineraryLink = itineraryLink;
+  readonly itineraryLink = inject(PUBLIC_CONTENT).contact.itineraryLink;
   readonly navigate = output<void>();
   readonly destination = signal<number | null>(null);
 

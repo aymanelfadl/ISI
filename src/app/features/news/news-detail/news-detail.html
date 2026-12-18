@@ -7,7 +7,9 @@
   <a routerLink="/actualites"><isi-icon name="arrow-left" />Toutes les actualités</a>
   @if (article(); as story) {
     <p>{{ story.author }} / {{ story.date }}</p>
-    <div class="cover"><img [ngSrc]="story.image" fill priority alt="" /></div>
+    @if (story.image) {
+      <div class="cover"><img [ngSrc]="story.image" fill priority alt="" /></div>
+    }
     <div class="body">
       @if (story.category === 'Archives') {
         <aside>
@@ -16,17 +18,10 @@
           /></a>
         </aside>
       }
-      @for (block of story.blocks; track $index) {
-        @switch (block.type) {
-          @case ('h2') {
-            <h2>{{ block.text }}</h2>
-          }
-          @case ('li') {
-            <p class="point"><isi-icon [name]="block.icon || 'books'" />{{ block.text }}</p>
-          }
-          @default {
-            <p>{{ block.text }}</p>
-          }
+      <div [innerHTML]="story.body_html"></div>
+      @for (file of story.attachments; track file.id) {
+        @if (file.url) {
+          <a [href]="file.url">{{ file.name }}</a>
         }
       }
     </div>

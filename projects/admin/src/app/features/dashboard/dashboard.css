@@ -194,3 +194,21 @@
     --size: 16px;
   }
 }
+.upcoming a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+  padding-block: 6px;
+  overflow-wrap: anywhere;
+}
+.upcoming time {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.heading .row {
+  flex-wrap: wrap;
+}

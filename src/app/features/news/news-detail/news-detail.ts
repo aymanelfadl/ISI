@@ -1,3 +1,4 @@
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { Component, inject, computed } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -5,7 +6,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { PageIntro } from '@shared/ui/page-intro/page-intro';
 import { Icon } from '@shared/ui/icon/icon';
 import { NextPage } from '@shared/ui/next-page/next-page';
-import news from '@mock/news.json';
 
 @Component({
   imports: [PageIntro, NgOptimizedImage, RouterLink, Icon, NextPage],
@@ -14,9 +14,10 @@ import news from '@mock/news.json';
 })
 export class NewsDetail {
   private readonly params = toSignal(inject(ActivatedRoute).paramMap);
+  readonly stories = inject(PUBLIC_CONTENT).news;
   private readonly index = computed(() =>
-    news.findIndex((article) => article.slug === this.params()?.get('slug')),
+    this.stories.findIndex((article) => article.slug === this.params()?.get('slug')),
   );
-  readonly article = computed(() => news[this.index()]);
-  readonly next = computed(() => news[this.index() + 1]);
+  readonly article = computed(() => this.stories[this.index()]);
+  readonly next = computed(() => this.stories[this.index() + 1]);
 }

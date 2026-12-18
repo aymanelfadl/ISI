@@ -7,18 +7,18 @@
   }
 </div>
 @if (store.warning()) {
-  <p role="alert">{{ store.warning() }}</p>
+  <p role="alert">{{ store.warning() }} <button (click)="store.load()">Actualiser</button></p>
 }
 @if (store.ready()) {
   <section class="panel">
     <nav class="section-tabs" aria-label="Semestres">
-      @for (s of semesters; track s.name; let i = $index) {
+      @for (s of store.semesters(); track s.id) {
         <button
           [attr.aria-label]="s.name"
-          [attr.aria-pressed]="semester() === i + 1"
-          (click)="semester.set(i + 1)"
+          [attr.aria-pressed]="semester() === s.id"
+          (click)="semester.set(s.id)"
         >
-          <span>{{ s.name }}</span><b>S{{ i + 1 }}</b>
+          <span>{{ s.name }}</span><b>S{{ s.id }}</b>
         </button>
       }
     </nav>
@@ -53,6 +53,9 @@
 }
 <dialog #editor aria-labelledby="module-title">
   <form ngNativeValidate (ngSubmit)="save(editor)">
+    @if (store.warning()) {
+      <p role="alert">{{ store.warning() }}</p>
+    }
     <div class="between row">
       <h2 id="module-title">{{ original ? 'Modifier le module' : 'Ajouter un module' }}</h2>
       <button type="button" aria-label="Fermer" (click)="editor.close()">
@@ -73,7 +76,7 @@
       >Enseignant<select name="teacher" [(ngModel)]="assignment">
         <option value="">À attribuer</option>
         @for (t of teachers(); track t) {
-          <option [value]="t.teacherId ?? t.title">{{ t.title }}</option>
+          <option [value]="t.teacherId">{{ t.title }}</option>
         }
         <option value="other">Autre intervenant ou encadrement</option>
       </select></label
@@ -96,6 +99,7 @@
         </button>
       }
     </fieldset>
+    <label><input type="checkbox" name="published" [(ngModel)]="draft.published" /> Publié</label>
     <footer>
       @if (original) {
         <button class="danger" type="button" (click)="confirm.showModal()">Supprimer</button>
@@ -110,11 +114,6 @@
   <p>{{ original?.name }}</p>
   <footer>
     <button (click)="confirm.close()">Annuler</button
-    ><button
-      class="primary delete"
-      (click)="store.remove(original!); confirm.close(); editor.close()"
-    >
-      Supprimer
-    </button>
+    ><button class="primary delete" (click)="remove(confirm, editor)">Supprimer</button>
   </footer>
 </dialog>

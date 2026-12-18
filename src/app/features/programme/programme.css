@@ -41,26 +41,6 @@ p {
   font-size: 1.1875rem;
   margin: 22px 0 32px;
 }
-ul {
-  @apply grid list-none p-0 m-0 gap-6 pb-10;
-}
-.facts {
-  @apply grid-cols-4;
-}
-.careers {
-  @apply grid-cols-2;
-}
-li {
-  @apply flex items-center gap-3 font-bold;
-  --size: 30px;
-  font-size: 1.1875rem;
-}
-.facts li {
-  @apply flex-col items-start;
-}
-.icon {
-  @apply text-fsac;
-}
 @media (max-width: 760px) {
   .curriculum {
     padding: 23px 0 38px;
@@ -87,13 +67,6 @@ li {
   .courses {
     @apply ml-0;
   }
-  .facts {
-    @apply grid-cols-2;
-  }
-  .careers {
-    @apply grid-cols-1;
-  }
-  li,
   p {
     font-size: 1rem;
   }

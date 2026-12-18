@@ -1,3 +1,5 @@
+import { inject } from '@angular/core';
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { Route, Routes } from '@angular/router';
 import { HomePage } from './features/home/home-page';
 export const routes: Routes = [
@@ -39,9 +41,8 @@ export const routes: Routes = [
   {
     path: 'actualites/:slug',
     canMatch: [
-      async (_, segments) => {
-        const { default: articles } = await import('@mock/news.json');
-        return articles.some((article) => article.slug === segments[1].path);
+      (_, segments) => {
+        return inject(PUBLIC_CONTENT).news.some((article) => article.slug === segments[1].path);
       },
     ],
     title: 'Actualités | Master ISI',

@@ -1,8 +1,10 @@
 import { Component, Injectable, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { get, set } from 'idb-keyval';
+import { RemoteStore } from '../../data/remote';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
 import { Icon } from '@shared/ui/icon/icon';
-import admission from '@mock/admission.json';
+import { admissionSections } from '@shared/supabase/curriculum';
 
 const questionIcons = ['calendar-check', 'certificate', 'globe', 'chalkboard-teacher', 'bank'];
 const choices = {
@@ -27,6 +29,9 @@ const choices = {
   'lightbulb-filament': 'Conseil',
 };
 interface Item {
+  id?: string;
+  published?: boolean;
+  position?: number;
   label: string;
   icon: string;
   answer?: string;
@@ -35,52 +40,65 @@ interface Group {
   heading: string;
   items: Item[];
 }
-const key = 'isi-admin-admission-v1';
 
+const sections = ['faq', ...admissionSections.map((s) => s.key)];
 @Injectable({ providedIn: 'root' })
-export class AdmissionStore {
-  readonly ready = signal(false);
-  readonly warning = signal('');
-  readonly groups = signal<Group[]>([
-    {
-      heading: 'Questions et réponses',
-      items: admission.faq.map((f, i) => ({
-        label: f.q,
-        answer: f.a,
-        icon: questionIcons[i] ?? 'student',
-      })),
-    },
-    ...admission.sections.map((s) => ({
-      ...s,
-      heading: s.heading === 'Dossier' ? 'Pièces à fournir' : s.heading,
-    })),
-  ]);
+export class AdmissionStore extends RemoteStore {
+  readonly groups = signal<Group[]>(
+    [
+      'Questions et réponses',
+      ...admissionSections.map((s) => (s.heading === 'Dossier' ? 'Pièces à fournir' : s.heading)),
+    ].map((heading) => ({ heading, items: [] })),
+  );
   constructor() {
-    get<Group[]>(key)
-      .then((data) => {
-        if (!data) return;
-        data[0].items.forEach((item, i) => {
-          if (item.icon === 'chat') item.icon = questionIcons[i] ?? 'student';
-        });
-        this.groups.set(data);
-      })
-      .catch(() => this.warn())
-      .finally(() => this.ready.set(true));
+    super();
+    void this.load();
   }
-  private warn() {
-    this.warning.set('Stockage local indisponible. Les modifications restent en mémoire.');
+  async read(db: SupabaseClient) {
+    const [faq, items] = await Promise.all(
+      ['admission_faq', 'admission_items'].map((table) =>
+        db.from(table).select('*').order('position').order('id'),
+      ),
+    );
+    if (faq.error || items.error) throw faq.error ?? items.error;
+    this.groups.update((groups) =>
+      groups.map((g, i) => ({
+        ...g,
+        items: i
+          ? items.data.filter((r) => r.section === sections[i])
+          : faq.data.map((r, j) => ({ ...r, label: r.question, icon: r.icon || questionIcons[j] })),
+      })),
+    );
   }
   update(group: Group, index: number, item?: Item) {
-    const items = [...group.items];
-    if (item) items[index] = item;
-    else items.splice(index, 1);
-    this.groups.update((groups) => groups.map((g) => (g === group ? { ...g, items } : g)));
-    void set(key, this.groups())
-      .then(() => this.warning.set(''))
-      .catch(() => this.warn());
+    const section = sections[this.groups().indexOf(group)];
+    const faq = section === 'faq';
+    const id = group.items[index]?.id;
+    return this.write(async (db) => {
+      const table = db.from(faq ? 'admission_faq' : 'admission_items');
+      const values = item
+        ? {
+            icon: item.icon,
+            published: !!item.published,
+            position: item.position ?? Math.max(-1, ...group.items.map((x) => x.position ?? 0)) + 1,
+            ...(faq
+              ? { question: item.label, answer: item.answer }
+              : { label: item.label, section }),
+          }
+        : {};
+      const { error } = await (
+        !item
+          ? table.delete().eq('id', id)
+          : id
+            ? table.update(values).eq('id', id)
+            : table.insert(values)
+      )
+        .select('id')
+        .single();
+      if (error) throw error;
+    });
   }
 }
-
 @Component({
   imports: [FormsModule, Icon],
   templateUrl: './admission.html',
@@ -109,11 +127,16 @@ export class Admission {
       : { label: '', icon: this.faq() ? 'student' : 'file-text' };
     dialog.showModal();
   }
-  save(dialog: HTMLDialogElement) {
+  async remove(confirm: HTMLDialogElement, editor: HTMLDialogElement) {
+    confirm.close();
+    if (await this.store.update(this.group, this.index)) editor.close();
+  }
+  async save(dialog: HTMLDialogElement) {
     const label = this.draft.label.trim();
     const answer = this.draft.answer?.trim();
     if (!label || (this.faq() && !answer)) return;
-    this.store.update(this.group, this.index, { ...this.draft, label, answer });
+    if (!(await this.store.update(this.group, this.index, { ...this.draft, label, answer })))
+      return;
     dialog.close();
   }
 }

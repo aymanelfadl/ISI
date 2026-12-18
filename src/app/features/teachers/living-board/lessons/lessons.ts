@@ -11,22 +11,25 @@ import {
   semanticWeb,
 } from './software';
 
-// Keys match the stable teacher IDs in public/mock-data/teachers.json.
-export const lessons: Record<number, Lesson> = {
-  16: cloud,
-  1: distributed,
-  2: regression,
-  3: modelling,
-  4: fullStack,
-  5: semanticWeb,
-  6: maths,
-  7: neural,
-  8: database,
-  9: structures,
-  10: security,
-  11: pixels,
-  12: artificialIntelligence,
-  13: microservices,
-  14: python,
-  15: agents,
-};
+const examples: Lesson[] = [
+  cloud,
+  distributed,
+  regression,
+  modelling,
+  fullStack,
+  semanticWeb,
+  maths,
+  neural,
+  database,
+  structures,
+  security,
+  pixels,
+  artificialIntelligence,
+  microservices,
+  python,
+  agents,
+];
+export function lessonFor(name: string) {
+  const normalize = (s: string) => s.toLowerCase().replaceAll('’', "'");
+  return examples.find((example) => normalize(example.moduleTitle) === normalize(name));
+}

@@ -33,17 +33,19 @@
     </div>
   </div>
   <div class="access wrap">
-    <a
-      [href]="itineraryLink"
-      aria-label="Itinéraire vers la FSAC"
-      target="_blank"
-      rel="noopener"
-      (click)="navigate.emit()"
-    >
-      <isi-icon name="map-pin-line" />
-      <span>Itinéraire <span class="destination">vers la FSAC</span></span>
-      <isi-icon class="external" name="arrow-up-right" />
-    </a>
+    @if (itineraryLink) {
+      <a
+        [href]="itineraryLink"
+        aria-label="Itinéraire vers la FSAC"
+        target="_blank"
+        rel="noopener"
+        (click)="navigate.emit()"
+      >
+        <isi-icon name="map-pin-line" />
+        <span>Itinéraire <span class="destination">vers la FSAC</span></span>
+        <isi-icon class="external" name="arrow-up-right" />
+      </a>
+    }
     <a
       class="action primary"
       href="https://www.fsac-scholar.me/"

@@ -64,6 +64,9 @@ erDiagram
 | [20261216000700_admissions.sql](migrations/20261216000700_admissions.sql) | Questions, conditions, pièces et sélection |
 | [20261216000800_contact.sql](migrations/20261216000800_contact.sql) | Coordonnées et horaires |
 | [20261216000900_media_storage.sql](migrations/20261216000900_media_storage.sql) | Visibilité des médias liés et bucket privé isi-media |
+| [20261217124122_admin_authorization.sql](migrations/20261217124122_admin_authorization.sql) | Vérification du compte administrateur |
+| [20261217124123_save_article.sql](migrations/20261217124123_save_article.sql) | Enregistrement d’une actualité et de ses fichiers |
+| [20261217181500_article_homepage.sql](migrations/20261217181500_article_homepage.sql) | Mise à jour du choix d’affichage sur la page d’accueil |
 
 Chaque fichier regroupe les tables du domaine, leurs contraintes, les index et les règles d’accès. Une table est protégée dès sa création. La lecture publique des fichiers arrive en dernier car elle dépend des actualités, des étudiants et des employeurs.
 

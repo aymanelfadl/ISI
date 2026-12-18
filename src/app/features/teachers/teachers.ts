@@ -1,9 +1,9 @@
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { PageIntro } from '@shared/ui/page-intro/page-intro';
 import { NextPage } from '@shared/ui/next-page/next-page';
-import { semesterModules as semesters } from '@mock/programme.json';
 import { teachingTeam } from './teaching-team';
 import { TeacherList } from './teacher-list/teacher-list';
 
@@ -13,35 +13,44 @@ import { TeacherList } from './teacher-list/teacher-list';
   templateUrl: './teachers.html',
 })
 export class Teachers {
+  readonly teachers = inject(PUBLIC_CONTENT).teachers;
+  readonly semesters = inject(PUBLIC_CONTENT).programme.semesterModules;
   readonly sections = [
     {
-      semester: semesters.s1,
+      semester: this.semesters.s1,
       heading: 'Fondamentaux',
-      groups: [{ title: '', modules: semesters.s1.modules }],
+      groups: [{ title: '', modules: this.semesters.s1.modules }],
     },
     {
-      semester: semesters.s2,
+      semester: this.semesters.s2,
       heading: 'Approfondissement',
-      groups: [{ title: '', modules: semesters.s2.modules }],
+      groups: [{ title: '', modules: this.semesters.s2.modules }],
     },
     {
-      semester: semesters.s3,
+      semester: this.semesters.s3,
       heading: 'Spécialisation',
       groups: [
-        { title: 'Modules communs', modules: semesters.s3.commonModules },
-        ...semesters.s3.options.map((track) => ({
+        { title: 'Modules communs', modules: this.semesters.s3.commonModules },
+        ...this.semesters.s3.options.map((track) => ({
           title: track.shortName,
           modules: track.modules,
         })),
       ],
     },
-  ].map((section) => ({
-    ...section,
-    groups: section.groups.map((group) => ({
-      title: group.title,
-      team: teachingTeam(group.modules),
-    })),
-  }));
+    {
+      semester: this.semesters.s4,
+      heading: 'Projet de fin d’études',
+      groups: [{ title: '', modules: this.semesters.s4.modules }],
+    },
+  ]
+    .map((section) => ({
+      ...section,
+      groups: section.groups.map((group) => ({
+        title: group.title,
+        team: teachingTeam(group.modules, this.teachers),
+      })),
+    }))
+    .filter((section) => section.groups.some((group) => group.team.length));
 
   readonly fragment = toSignal(inject(ActivatedRoute).fragment);
   readonly target = computed(() => {

@@ -13,7 +13,7 @@ import { BookSpine } from '../book-spine/book-spine';
 import { BookCover } from '../book-cover/book-cover';
 import { AlbumPage } from '../album-page/album-page';
 import { IndexPages } from '../student-index/index-pages';
-import { albums, type Album, type Student } from '../data/album';
+import { createAlbum, type Album, type Student } from '../data/album';
 import { moveCover } from './binding-motion';
 
 interface PageTurn {
@@ -45,7 +45,7 @@ export class AlbumReader {
   readonly index = signal<IndexPages | null>(null);
   readonly mobile = signal(singlePage());
   readonly turn = signal<PageTurn | null>(null);
-  readonly album = signal(albums[0]);
+  readonly album = signal<Album>(createAlbum({ year: '', students: [] }));
   private readonly bookmark = computed(() => 'isi-album-' + this.album().year);
   readonly count = computed(() => this.index()?.count() ?? this.album().pageCount);
   readonly first = computed(() => {

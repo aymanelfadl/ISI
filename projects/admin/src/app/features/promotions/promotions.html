@@ -1,5 +1,5 @@
 @if (store.warning()) {
-  <p role="alert">{{ store.warning() }}</p>
+  <p role="alert">{{ store.warning() }} <button (click)="store.load()">Actualiser</button></p>
 }
 @if (store.ready()) {
   <section class="panel">
@@ -8,13 +8,13 @@
         <isi-icon name="plus" />Nouvelle promotion
       </button>
     </div>
-    <table aria-label="Promotions">
+    <table class="cohorts" aria-label="Promotions">
       <thead>
         <tr>
           <th>Promotion</th>
           <th>Étudiants</th>
           <th>Citations</th>
-          <th aria-label="Ouvrir"></th>
+          <th>Publication</th>
         </tr>
       </thead>
       <tbody>
@@ -25,7 +25,20 @@
             </td>
             <td>{{ row.count }}</td>
             <td>{{ row.quotes }}</td>
-            <td><isi-icon name="caret-right" /></td>
+            <td>
+              <button
+                type="button"
+                [attr.aria-label]="(row.group.published ? 'Dépublier ' : 'Publier ') + row.year"
+                [disabled]="store.busy()"
+                (click)="toggle(row.group)"
+              >
+                {{ row.group.published ? 'Dépublier' : 'Publier' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">Aucune promotion enregistrée.</td>
           </tr>
         }
       </tbody>
@@ -34,6 +47,9 @@
 }
 <dialog #groupDialog aria-labelledby="new-group">
   <form ngNativeValidate (ngSubmit)="create(groupDialog)">
+    @if (store.warning()) {
+      <p role="alert">{{ store.warning() }}</p>
+    }
     <h2 id="new-group">Nouvelle promotion</h2>
     <label
       >Année d’entrée<input

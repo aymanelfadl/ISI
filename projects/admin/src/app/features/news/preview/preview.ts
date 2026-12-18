@@ -16,7 +16,11 @@ export class Preview {
     this.modal().nativeElement.showModal();
     this.modal().nativeElement.scrollTop = 0;
   }
-  download(file: File) {
+  download(file: Article['attachments'][number]) {
+    if (!(file instanceof File)) {
+      if (file.url) window.open(file.url, '_blank', 'noopener');
+      return;
+    }
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');
     link.href = url;

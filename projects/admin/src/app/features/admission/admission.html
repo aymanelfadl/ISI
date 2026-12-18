@@ -7,7 +7,7 @@
   }
 </div>
 @if (store.warning()) {
-  <p role="alert">{{ store.warning() }}</p>
+  <p role="alert">{{ store.warning() }} <button (click)="store.load()">Actualiser</button></p>
 }
 <section class="panel" aria-label="Admissions">
   <nav class="section-tabs" aria-label="Rubriques des admissions">
@@ -55,6 +55,9 @@
 </section>
 <dialog #editor aria-labelledby="edit-title">
   <form ngNativeValidate (ngSubmit)="save(editor)">
+    @if (store.warning()) {
+      <p role="alert">{{ store.warning() }}</p>
+    }
     <h2 id="edit-title">{{ editing ? 'Modifier' : 'Ajouter' }} · {{ group?.heading }}</h2>
     <label
       >{{ faq() ? 'Question' : 'Intitulé'
@@ -85,6 +88,7 @@
         </button>
       }
     </fieldset>
+    <label><input type="checkbox" name="published" [(ngModel)]="draft.published" /> Publié</label>
     <footer>
       @if (editing) {
         <button type="button" class="danger" (click)="confirm.showModal()">Supprimer</button>
@@ -101,11 +105,6 @@
   <p>{{ group?.items?.[index]?.label }}</p>
   <footer>
     <button (click)="confirm.close()">Annuler</button>
-    <button
-      class="primary confirm-delete"
-      (click)="store.update(group, index); confirm.close(); editor.close()"
-    >
-      Supprimer
-    </button>
+    <button class="primary confirm-delete" (click)="remove(confirm, editor)">Supprimer</button>
   </footer>
 </dialog>

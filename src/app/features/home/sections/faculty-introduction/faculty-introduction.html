@@ -1,19 +1,25 @@
 <section aria-labelledby="faculty-heading">
   <div class="campus-photo" isiReveal>
-    <img [ngSrc]="coordinator.image" fill alt="Entrée de la Faculté des Sciences Aïn Chock" />
+    <img
+      ngSrc="assets/images/faculty-entrance.png"
+      fill
+      alt="Entrée de la Faculté des Sciences Aïn Chock"
+    />
   </div>
   <div class="introduction" isiReveal="left">
     <h2 id="faculty-heading">
       <isi-icon name="chalkboard-teacher" />
-      {{ coordinator.badge }}
+      Enseignants
     </h2>
-    <figure>
-      <blockquote>« {{ coordinator.message }} »</blockquote>
-      <figcaption>
-        <strong>{{ coordinator.name }}</strong>
-        {{ coordinator.title }}
-      </figcaption>
-    </figure>
+    @if (coordinator) {
+      <figure>
+        <p>{{ coordinator.speciality }}</p>
+        <figcaption>
+          <strong>{{ coordinator.name }}</strong>
+          {{ coordinator.title }}
+        </figcaption>
+      </figure>
+    }
     <a class="action" routerLink="/enseignants">
       Rencontrer les enseignants <isi-icon name="arrow-right" />
     </a>

@@ -1,6 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { hero } from '@mock/home.json';
 import { Icon } from '@shared/ui/icon/icon';
 import { SiteMenu } from './site-menu/site-menu';
 
@@ -14,7 +13,7 @@ import { SiteMenu } from './site-menu/site-menu';
   },
 })
 export class SiteHeader {
-  readonly faculty = hero.faculty;
+  readonly faculty = 'Faculté des Sciences Aïn Chock';
   readonly university = 'Université Hassan II';
   private readonly openedBy = signal<'hover' | 'press' | null>(null);
   readonly menuOpen = computed(() => this.openedBy() !== null);

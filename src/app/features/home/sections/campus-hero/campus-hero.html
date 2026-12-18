@@ -1,28 +1,30 @@
 <section class="hero wrap" aria-labelledby="master-title">
   <div class="intro">
-    <p class="welcome">{{ hero.welcome }}</p>
+    <p class="welcome">Bienvenue dans votre prochain chapitre.</p>
     <h1 id="master-title">
-      {{ hero.title }}
+      Master ISI
       <svg class="underline" viewBox="0 0 140 15" aria-hidden="true">
         <path d="M1 11Q51 -1 136 3Q141 4 137 6Q66 5 6 14Z" />
         <path d="M27 14Q78 6 116 9Q117 10 106 10Q73 10 27 15Z" />
       </svg>
     </h1>
-    <p class="degree">{{ hero.subtitle }}</p>
-    <p class="description">{{ hero.description }}</p>
+    <p class="degree">Ingénierie des Systèmes Intelligents</p>
+    <p class="description">
+      Un lieu pour apprendre, expérimenter et construire ensemble les technologies de demain.
+    </p>
     <p class="faculty">
       <isi-icon name="bank" />
       <span>
-        <strong>{{ hero.faculty }}</strong>
-        {{ hero.university }}
+        <strong>Faculté des Sciences Aïn Chock</strong>
+        Université Hassan II de Casablanca
       </span>
     </p>
     <div class="actions">
       <a class="action primary" routerLink="/programme">
-        {{ hero.cta_primary }} <isi-icon name="arrow-right" />
+        Explorer le programme <isi-icon name="arrow-right" />
       </a>
       <a class="action admission" routerLink="/admission">
-        {{ hero.cta_secondary }} <isi-icon name="arrow-right" />
+        Admission <isi-icon name="arrow-right" />
       </a>
     </div>
   </div>

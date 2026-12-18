@@ -1,15 +1,20 @@
 <isi-page-intro heading="Alumni">Découvrez leurs parcours</isi-page-intro>
-<isi-feature-band
-  class="reverse"
-  image="assets/images/campus-walkway.png"
-  description="Allée du campus de la FSAC"
->
-  <isi-icon name="quotes" />
-  <blockquote>« {{ featured.review }} »</blockquote>
-  <strong>{{ featured.name }}</strong>
-  <p>{{ featured.role }} chez {{ featured.company }} &nbsp; / &nbsp; {{ featured.promo }}</p>
-</isi-feature-band>
+@if (featured) {
+  <isi-feature-band
+    class="reverse"
+    image="assets/images/campus-walkway.png"
+    description="Allée du campus de la FSAC"
+  >
+    <isi-icon name="quotes" />
+    <blockquote>« {{ featured.review }} »</blockquote>
+    <strong>{{ featured.name }}</strong>
+    <p>{{ featured.role }} chez {{ featured.company }} &nbsp; / &nbsp; {{ featured.promo }}</p>
+  </isi-feature-band>
+}
 <div class="wrap page-content">
+  @if (!featured) {
+    <p>Aucun témoignage publié.</p>
+  }
   @for (graduate of graduates; track graduate.id) {
     <article>
       <isi-icon name="graduation-cap" />

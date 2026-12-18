@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '@shared/ui/icon/icon';
 import { navigation } from '../navigation';
-import contact from '@mock/contact.json';
 
 @Component({
   selector: 'isi-site-footer',
@@ -12,5 +12,5 @@ import contact from '@mock/contact.json';
 })
 export class SiteFooter {
   readonly links = navigation.filter((link) => link.path);
-  readonly contact = contact;
+  readonly contact = inject(PUBLIC_CONTENT).contact;
 }

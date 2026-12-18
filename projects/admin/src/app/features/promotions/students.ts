@@ -69,8 +69,8 @@ export class Students {
     this.error = '';
     dialog.showModal();
   }
-  save(dialog: HTMLDialogElement) {
-    if (this.loading()) return;
+  async save(dialog: HTMLDialogElement) {
+    if (this.loading() || this.store.busy()) return;
     const name = this.person.name.trim();
     if (!name) {
       this.error = 'Indiquez le nom de l’étudiant.';
@@ -78,12 +78,15 @@ export class Students {
     }
     const group = this.current();
     if (!group) return;
-    this.store.save(group, {
-      ...this.person,
-      id: this.person.id || crypto.randomUUID(),
-      name,
-      quote: this.person.quote.trim(),
-    });
+    if (
+      !(await this.store.save(group, {
+        ...this.person,
+
+        name,
+        quote: this.person.quote.trim(),
+      }))
+    )
+      return;
     this.query.set('');
     this.missing.set(false);
     dialog.close();

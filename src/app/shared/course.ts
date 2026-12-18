@@ -2,7 +2,7 @@ export interface Course {
   name: string;
   prof: string;
   icon: string;
-  teacherId?: number;
+  teacherId?: string;
 }
 
 // One professor can teach several courses, even within the same programme.

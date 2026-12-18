@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { Component, inject } from '@angular/core';
 import { NextPage } from '@shared/ui/next-page/next-page';
-import { albums } from './data/album';
+
 import { Bookcase } from './bookcase/bookcase';
 import { BookSpine } from './book-spine/book-spine';
 import { AlbumReader } from './album-reader/album-reader';
@@ -11,5 +12,5 @@ import { AlbumReader } from './album-reader/album-reader';
   styleUrl: './promotions.css',
 })
 export class Promotions {
-  readonly albums = albums;
+  readonly albums = inject(PUBLIC_CONTENT).albums;
 }

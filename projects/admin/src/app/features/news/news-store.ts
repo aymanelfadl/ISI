@@ -1,47 +1,97 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { get, set } from 'idb-keyval';
-import { Workspace } from '../../data/workspace';
-import { Article, initialArticles } from './news';
+import { DestroyRef, inject, Injectable, InjectionToken, signal } from '@angular/core';
+import { adminClient } from '@shared/supabase/client';
+import { readArticles } from '@shared/supabase/articles';
+import { uploadMedia } from '@shared/supabase/media';
+import { Article } from './news';
 
-const key = 'isi-admin-news-v1';
+export const contentClient = new InjectionToken<typeof adminClient>('Content client', {
+  factory: () => adminClient,
+});
+function localTime(value: string | null) {
+  if (!value) return '';
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+}
 @Injectable({ providedIn: 'root' })
 export class NewsStore {
-  readonly articles = signal(initialArticles);
+  readonly connect = inject(contentClient);
+  readonly categories = signal<string[]>([]);
+  readonly articles = signal<Article[]>([]);
   readonly now = signal(Date.now());
   readonly warning = signal('');
-  private readonly workspace = inject(Workspace);
   constructor() {
     const timer = setInterval(() => this.now.set(Date.now()), 15000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
   async load() {
     try {
-      this.articles.set((await get<Article[]>(key)) ?? initialArticles);
+      const db = await this.connect();
+      const [rows, categories] = await Promise.all([
+        readArticles(db),
+        db.from('news_categories').select('name').order('name').returns<{ name: string }[]>(),
+      ]);
+      if (categories.error) throw categories.error;
+      this.categories.set(categories.data.map((c) => c.name));
+      this.articles.set(
+        rows.map((a) => ({
+          ...a,
+          body: a.body_html,
+          coverId: a.cover?.id,
+          start: localTime(a.publish_at),
+          end: localTime(a.archive_at),
+          date: '',
+        })),
+      );
+      this.now.set(Date.now());
+      this.warning.set('');
+      return true;
     } catch {
-      this.warning.set('Stockage local indisponible. Les modifications restent en mémoire.');
+      this.warning.set('Lecture des actualités impossible. Réessayez.');
+      return false;
     }
   }
-  async save(article: Article, action: string) {
-    const remaining = this.articles().filter((a) => a.id !== article.id);
-    if (action === 'Suppression') this.articles.set(remaining);
-    else
-      this.articles.set([
-        article,
-        ...remaining.map((a) => (article.lead && a.lead ? { ...a, lead: false } : a)),
-      ]);
-    this.now.set(Date.now());
-    this.workspace.content.update((data) => ({
-      ...data,
-      historique: [
-        { title: article.title, detail: 'Actualités', group: action },
-        ...data.historique,
-      ],
-    }));
+  async save(a: Article, action: string) {
     try {
-      await set(key, this.articles());
-      this.warning.set('');
+      const db = await this.connect();
+      if (action === 'Suppression') {
+        const { error } = await db.from('articles').delete().eq('id', a.id).select('id').single();
+        if (error) throw error;
+      } else {
+        const cover_id = a.image.startsWith('data:')
+          ? await uploadMedia('news', a.image)
+          : (a.coverId ?? null);
+        const files = [];
+        for (const file of a.attachments)
+          files.push(file instanceof File ? await uploadMedia('news', file) : file.id);
+        const story = {
+          id: a.id,
+          slug: a.slug || a.id,
+          title: a.title,
+          category: a.category,
+          author: a.author,
+          excerpt: a.excerpt,
+          body: a.body,
+          lead: a.lead,
+          homepage: a.homepage ?? true,
+          state: a.state,
+          cover_id,
+          publish_at: a.start ? new Date(a.start).toISOString() : null,
+          archive_at: a.end ? new Date(a.end).toISOString() : null,
+        };
+        const { error } = await db.rpc('save_article', { story, files });
+        if (error) throw error;
+      }
     } catch {
-      this.warning.set('Enregistrement local impossible. Les modifications restent en mémoire.');
+      this.warning.set(
+        'Échec de l’enregistrement. Vérifiez les dates, les fichiers et la connexion.',
+      );
+      return false;
     }
+    const loaded = await this.load();
+    if (!loaded)
+      this.warning.set(
+        'Enregistrement réussi. Rechargez les actualités pour voir les modifications.',
+      );
+    return true;
   }
 }

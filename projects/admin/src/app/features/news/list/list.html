@@ -27,20 +27,20 @@
   </div>
 }
 <section [class.panel]="!compact()" [class.compact]="compact()" aria-label="Actualités">
+  <div class="section-tabs" role="group" aria-label="Statut des actualités">
+    @for (t of tabs(); track t.value) {
+      <button [attr.aria-pressed]="tab() === t.value" (click)="tab.set(t.value)">
+        {{ t.label }} <span class="count">{{ t.count }}</span>
+      </button>
+    }
+  </div>
   @if (!compact()) {
-    <div class="section-tabs" role="group" aria-label="Statut des actualités">
-      @for (t of tabs(); track t.value) {
-        <button [attr.aria-pressed]="tab() === t.value" (click)="tab.set(t.value)">
-          {{ t.label }} <span class="count">{{ t.count }}</span>
-        </button>
-      }
-    </div>
     <div class="line labels">
       <span>Actualité</span><span>Catégorie</span><span>Statut</span><span>Publication</span>
     </div>
   }
   @if (store.warning()) {
-    <p role="alert">{{ store.warning() }}</p>
+    <p role="alert">{{ store.warning() }} <button (click)="store.load()">Actualiser</button></p>
   }
   @for (a of results(); track a.id) {
     <div class="line">
@@ -75,6 +75,7 @@
       </span>
       <span class="badge" [attr.data-status]="state(a)">{{ state(a) }}</span>
       <span class="date">{{ date(a) || '—' }}</span>
+
       <button
         class="more"
         [attr.aria-label]="'Actions · ' + a.title"
@@ -84,7 +85,11 @@
       </button>
     </div>
   } @empty {
-    <p>Aucune actualité. <button (click)="reset()">Réinitialiser les filtres</button></p>
+    @if (compact() && !articles().length) {
+      <p>Aucune actualité. <a routerLink="/actualites/nouvelle">Créer une actualité</a></p>
+    } @else {
+      <p>Aucune actualité. <button (click)="reset()">Réinitialiser les filtres</button></p>
+    }
   }
 </section>
 <dialog class="actions" #actions aria-label="Actions de l’article">

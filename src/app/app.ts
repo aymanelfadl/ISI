@@ -1,17 +1,68 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { Router, RouterOutlet } from '@angular/router';
 import { SiteHeader } from './layout/site-header/site-header';
 import { SiteFooter } from './layout/site-footer/site-footer';
 
+const notices: Record<string, { label: string; pages: string[] }> = {
+  articles: { label: 'Actualités', pages: ['', 'actualites'] },
+  promotions: { label: 'Promotions', pages: ['promotions'] },
+  teachers: { label: 'Enseignants', pages: ['', 'programme', 'enseignants'] },
+  semesters: { label: 'Semestres', pages: ['programme', 'enseignants'] },
+  tracks: { label: 'Parcours', pages: ['', 'programme', 'enseignants'] },
+  modules: { label: 'Modules', pages: ['', 'programme', 'enseignants'] },
+  admission_faq: { label: 'Questions fréquentes', pages: ['admission'] },
+  admission_items: { label: 'Dossier d’admission', pages: ['admission'] },
+  contact: { label: 'Coordonnées', pages: ['contact'] },
+  employers: { label: 'Partenaires', pages: [''] },
+  testimonials: { label: 'Témoignages', pages: ['', 'alumni'] },
+};
 @Component({
   selector: 'app-root',
   imports: [SiteHeader, RouterOutlet, SiteFooter],
+  styles: [
+    `
+      aside {
+        position: relative;
+        z-index: 1;
+        margin-top: var(--header-height);
+        padding: 1rem;
+        background: #fff3dd;
+        text-align: center;
+      }
+      button {
+        font-weight: 700;
+        text-decoration: underline;
+      }
+    `,
+  ],
   template: `
     <isi-site-header #header />
     <div [inert]="header.menuOpen()">
+      @if (unavailable(); as names) {
+        <aside role="alert">
+          Chargement impossible pour {{ names }}.
+          <button type="button" (click)="retry()">Réessayer</button>
+        </aside>
+      }
       <main><router-outlet /></main>
       <isi-site-footer />
     </div>
   `,
 })
-export class App {}
+export class App {
+  private readonly router = inject(Router);
+  private readonly failures = inject(PUBLIC_CONTENT).failures;
+  readonly unavailable = computed(() => {
+    const path =
+      this.router.lastSuccessfulNavigation()?.finalUrl?.root.children['primary']?.segments[0]
+        ?.path ?? '';
+    return Object.entries(notices)
+      .filter(([source, notice]) => this.failures.has(source) && notice.pages.includes(path))
+      .map(([, notice]) => notice.label)
+      .join(', ');
+  });
+  retry() {
+    location.reload();
+  }
+}

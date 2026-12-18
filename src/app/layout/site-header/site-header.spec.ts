@@ -1,3 +1,4 @@
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { SiteHeader } from './site-header';
@@ -6,6 +7,10 @@ async function setupHeader() {
   TestBed.configureTestingModule({
     imports: [SiteHeader],
     providers: [
+      {
+        provide: PUBLIC_CONTENT,
+        useValue: { failures: new Set(), contact: { phone: '', itineraryLink: '' } },
+      },
       provideRouter([
         { path: '', children: [] },
         { path: 'programme', children: [] },

@@ -1,17 +1,17 @@
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { ModuleList } from './module-list/module-list';
-import { Component } from '@angular/core';
-import { Icon } from '@shared/ui/icon/icon';
+import { Component, inject } from '@angular/core';
+
 import { PageIntro } from '@shared/ui/page-intro/page-intro';
 import { NextPage } from '@shared/ui/next-page/next-page';
-import programme from '@mock/programme.json';
 @Component({
-  imports: [Icon, PageIntro, NextPage, ModuleList],
+  imports: [PageIntro, NextPage, ModuleList],
   templateUrl: './programme.html',
   styleUrl: './programme.css',
 })
 export class Programme {
-  readonly programme = programme;
-  readonly semesters = programme.semesterModules;
+  readonly programme = inject(PUBLIC_CONTENT).programme;
+  readonly semesters = this.programme.semesterModules;
   readonly sections = [
     { heading: 'Fondamentaux', semester: this.semesters.s1 },
     { heading: 'Approfondissement', semester: this.semesters.s2 },

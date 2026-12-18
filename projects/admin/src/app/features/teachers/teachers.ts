@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Icon } from '@shared/ui/icon/icon';
 import { Workspace } from '../../data/workspace';
-import { ProgrammeStore, semesters } from '../programme/programme-store';
+import { ProgrammeStore } from '../programme/programme-store';
 
 @Component({
   imports: [Icon, FormsModule],
@@ -12,11 +12,11 @@ import { ProgrammeStore, semesters } from '../programme/programme-store';
 export class Teachers {
   readonly workspace = inject(Workspace);
   readonly store = inject(ProgrammeStore);
-  readonly semesters = semesters;
+
   readonly semester = signal(1);
   readonly query = signal('');
   readonly role = signal('');
-  readonly teachers = computed(() => this.workspace.content().enseignants);
+  readonly teachers = this.store.teachers;
   readonly roles = computed(() => [
     ...new Set(
       this.teachers()
@@ -34,11 +34,7 @@ export class Teachers {
     return sections.map((block) => {
       const rows = this.teachers()
         .map((teacher) => {
-          const modules = block.modules.filter((m) =>
-            teacher.teacherId !== undefined
-              ? teacher.teacherId === m.teacherId
-              : !m.teacherId && m.prof === teacher.title,
-          );
+          const modules = block.modules.filter((m) => m.teacherId === teacher.teacherId);
           return { teacher, modules, initials: this.initials(teacher.title) };
         })
         .filter(
@@ -58,7 +54,7 @@ export class Teachers {
     this.semester.set(0);
     this.query.set('');
     this.role.set('');
-    this.workspace.open('enseignants');
+    this.workspace.open();
   }
 
   private initials(name: string): string {

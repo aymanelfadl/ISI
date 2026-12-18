@@ -15,8 +15,9 @@ h2 {
 
 ul {
   @apply grid items-center justify-items-center list-none p-0;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 36px 0 0;
+  row-gap: 24px;
 }
 
 li {
@@ -30,7 +31,11 @@ img {
 
 .wordmark {
   @apply font-extrabold;
-  font-size: 2.875rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  line-height: 1.25;
+  font-size: clamp(1rem, 1.6vw, 1.375rem);
   letter-spacing: -0.04em;
   color: #00528d;
 }
@@ -55,10 +60,10 @@ img {
 
   li {
     @apply h-11;
-    width: min(28%, 120px);
+    width: min(45%, 155px);
   }
 
   .wordmark {
-    font-size: 1.625rem;
+    font-size: 0.9375rem;
   }
 }

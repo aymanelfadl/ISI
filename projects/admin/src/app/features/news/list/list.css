@@ -229,3 +229,14 @@ p button {
     font-size: 12px;
   }
 }
+.compact .section-tabs {
+  gap: 16px;
+  flex-wrap: wrap;
+  row-gap: 0;
+  border-bottom: 1px solid var(--line);
+}
+.compact .section-tabs button {
+  height: 44px;
+  gap: 6px;
+  font-size: 13px;
+}

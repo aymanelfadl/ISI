@@ -1,6 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import alumni from '@mock/alumni.json';
 import { Icon } from '@shared/ui/icon/icon';
 import { ScrollReveal } from '@shared/directives/scroll-reveal';
 
@@ -11,7 +11,7 @@ import { ScrollReveal } from '@shared/directives/scroll-reveal';
   styleUrl: './alumni-testimonials.css',
 })
 export class AlumniTestimonials {
-  readonly testimonials = alumni.filter((graduate) => graduate.homepage);
+  readonly testimonials = inject(PUBLIC_CONTENT).alumni.filter((graduate) => graduate.homepage);
   readonly activeIndex = signal(0);
 
   changeTestimonial(direction: number) {

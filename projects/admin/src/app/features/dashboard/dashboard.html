@@ -3,40 +3,59 @@
     <h1>Tableau de bord</h1>
     <p>Master Ingénierie des Systèmes Intelligents</p>
   </div>
-  <a class="primary" routerLink="/actualites/nouvelle">
-    <isi-icon name="pen-nib" />Nouvelle actualité
-  </a>
-</div>
-<nav class="panel stats" aria-label="En chiffres">
-  @for (s of stats(); track s.path) {
-    <a [routerLink]="['/', s.path]">
-      <div class="symbol"><isi-icon [name]="s.icon" /></div>
-      <b>{{ s.value }}</b>
-      <span>{{ s.label }}</span>
-      <isi-icon name="arrow-up-right" />
-    </a>
-  }
-</nav>
-<div class="columns">
-  <section class="panel recent">
-    <div class="panel-head">
-      <h2>Actualités récentes</h2>
-      <a routerLink="/actualites">Tout voir <isi-icon name="arrow-right" /></a>
-    </div>
-    <news-list [compact]="true" />
-  </section>
-  <div class="side">
-    <section class="panel quick">
-      <h2>Accès rapide</h2>
-      @for (s of shortcuts; track s.path) {
-        <a [routerLink]="['/', s.path]"
-          ><isi-icon [name]="s.icon" />{{ s.label }}<isi-icon name="arrow-right"
-        /></a>
-      }
-    </section>
-    <div class="campus">
-      <span>Université Hassan II</span>
-      <h2>Faculté des Sciences<br />Aïn Chock</h2>
-    </div>
+  <div class="row">
+    <a class="primary" routerLink="/actualites/nouvelle">Nouvelle actualité</a
+    ><button class="outline" [disabled]="overview.isLoading()" (click)="overview.reload()">
+      Actualiser
+    </button>
   </div>
 </div>
+@if (overview.error()) {
+  <p role="alert">Chargement impossible. Sélectionnez « Actualiser » pour réessayer.</p>
+} @else if (overview.isLoading() && !overview.hasValue()) {
+  <p role="status">Chargement du tableau de bord…</p>
+}
+@if (overview.hasValue()) {
+  <nav class="panel stats" aria-label="En chiffres">
+    @for (s of stats(); track s.path) {
+      <a [routerLink]="['/', s.path]">
+        <div class="symbol"><isi-icon [name]="s.icon" /></div>
+        <b>{{ s.value }}</b>
+        <span>{{ s.label }}</span>
+        <isi-icon name="arrow-up-right" />
+      </a>
+    }
+  </nav>
+  <div class="columns">
+    <section class="panel recent">
+      <div class="panel-head">
+        <h2>Actualités récentes</h2>
+        <a routerLink="/actualites">Tout voir <isi-icon name="arrow-right" /></a>
+      </div>
+      <news-list [compact]="true" [(tab)]="selectedStatus" />
+    </section>
+    <div class="side">
+      @if (upcoming(); as article) {
+        <section class="panel upcoming">
+          <h2>Prochaine publication</h2>
+          <a [routerLink]="['/actualites', article.id]">
+            <time [attr.datetime]="article.start">{{ article.when }}</time>
+            <strong dir="auto">{{ article.title }}</strong>
+          </a>
+        </section>
+      }
+      <section class="panel quick">
+        <h2>Accès rapide</h2>
+        @for (s of shortcuts; track s.path) {
+          <a [routerLink]="['/', s.path]"
+            ><isi-icon [name]="s.icon" />{{ s.label }}<isi-icon name="arrow-right"
+          /></a>
+        }
+      </section>
+      <div class="campus">
+        <span>Université Hassan II</span>
+        <h2>Faculté des Sciences<br />Aïn Chock</h2>
+      </div>
+    </div>
+  </div>
+}

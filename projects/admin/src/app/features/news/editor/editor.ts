@@ -14,8 +14,9 @@ import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import { get, set, del } from 'idb-keyval';
 import { Icon } from '@shared/ui/icon/icon';
+import { Session } from '../../../auth/session';
 import { NewsStore } from '../news-store';
-import { Article, blank, categories } from '../news';
+import { Article, blank } from '../news';
 import { Preview } from '../preview/preview';
 
 @Component({
@@ -28,8 +29,8 @@ export class NewsEditor {
   readonly router = inject(Router);
   readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
   readonly original = this.store.articles().find((a) => a.id === this.id) ?? blank();
-  readonly categories = categories;
-  readonly message = signal('Modifications locales uniquement');
+  readonly categories = this.store.categories();
+  readonly message = signal('Prêt');
   readonly error = signal('');
   readonly ready = signal(false);
   readonly saving = signal(false);
@@ -37,16 +38,18 @@ export class NewsEditor {
   readonly field = viewChild.required<ElementRef>('writing');
   readonly form = inject(FormBuilder).nonNullable.group({
     title: ['', [Validators.required, Validators.pattern(/\S/)]],
-    category: ['Annonce', Validators.required],
+    category: ['', Validators.required],
     excerpt: '',
-    author: '',
+    author: ['', Validators.required],
     start: '',
     end: '',
     lead: false,
+    homepage: true,
     image: '',
-    attachments: [[] as File[]],
+    attachments: [[] as Article['attachments']],
   });
-  private readonly recovery = 'isi-recovery-' + (this.id ?? 'new');
+  private readonly recovery =
+    'isi-server-recovery-' + inject(Session).userId + '-' + (this.id ?? 'new');
   private timer?: ReturnType<typeof setTimeout>;
   private dirty = false;
   editor?: Editor;
@@ -61,6 +64,8 @@ export class NewsEditor {
       const recovered = await get<Article>(this.recovery).catch(() => undefined);
       if (destroy.destroyed) return;
       this.init(recovered ?? this.original);
+      if (recovered && !recovered.coverId && !recovered.image)
+        this.form.controls.image.markAsDirty();
       if (recovered) this.message.set('Modifications récupérées sur cet appareil');
     });
     destroy.onDestroy(() => {
@@ -87,12 +92,20 @@ export class NewsEditor {
   }
   changed() {
     this.dirty = true;
-    this.message.set('Enregistrement…');
+    this.message.set('Copie locale…');
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.recover(), 600);
   }
   article(): Article {
-    return { ...this.original, ...this.form.getRawValue(), body: this.editor?.getHTML() ?? '' };
+    return {
+      ...this.original,
+      ...this.form.getRawValue(),
+      coverId:
+        this.form.controls.image.dirty && !this.form.controls.image.value
+          ? undefined
+          : this.original.coverId,
+      body: this.editor?.getHTML() ?? '',
+    };
   }
   async recover() {
     try {
@@ -109,10 +122,11 @@ export class NewsEditor {
     this.router.navigateByUrl('/actualites');
   }
   async save(draft: boolean) {
+    if (this.saving() || !this.ready()) return;
     const a = this.article();
     const now = Date.now();
     if (this.form.invalid) {
-      this.error.set('Saisissez un titre et une catégorie.');
+      this.error.set('Saisissez un titre, une catégorie et un auteur.');
       return;
     }
     if (!draft) {
@@ -138,13 +152,20 @@ export class NewsEditor {
     }
     this.saving.set(true);
     clearTimeout(this.timer);
+    await this.recover();
     a.state = draft ? 'draft' : 'published';
     if (draft) a.lead = false;
-    await this.store.save(
+    const saved = await this.store.save(
       a,
       draft ? 'Brouillon' : this.scheduled() ? 'Programmation' : 'Publication',
     );
-    if (!this.store.warning()) await del(this.recovery).catch(() => {});
+    if (!saved) {
+      this.error.set(this.store.warning());
+      this.saving.set(false);
+      return;
+    }
+    this.dirty = false;
+    await del(this.recovery).catch(() => {});
     this.router.navigateByUrl('/actualites');
   }
   cover(input: HTMLInputElement) {

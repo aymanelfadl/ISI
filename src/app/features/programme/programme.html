@@ -1,18 +1,9 @@
 <isi-page-intro heading="Le programme">Choisissez un semestre</isi-page-intro>
 <div class="wrap curriculum">
-  <details>
-    <summary>Le master en bref</summary>
-    <ul class="facts">
-      @for (fact of programme.quickInfo; track fact.label) {
-        <li><isi-icon [name]="fact.icon" />{{ fact.value }}</li>
-      }
-    </ul>
-  </details>
   @for (section of sections; track section.heading) {
     <details>
       <summary>
-        <span>{{ section.semester.name }}</span
-        >{{ section.heading }}
+        <span>{{ section.semester.name }}</span>{{ section.heading }}
       </summary>
       <div class="courses">
         @if ('modules' in section.semester) {
@@ -26,20 +17,9 @@
             <isi-module-list [modules]="track.modules" />
           }
         }
-        @if (section.semester === semesters.s4) {
-          <p>{{ programme.s4Section.description }}</p>
-        }
       </div>
     </details>
   }
-  <details>
-    <summary>Débouchés</summary>
-    <ul class="careers">
-      @for (job of programme.careerOutcomes; track job.role) {
-        <li><isi-icon [name]="job.icon" />{{ job.role }}</li>
-      }
-    </ul>
-  </details>
 </div>
 <isi-next-page path="/admission" heading="Admission"
   >Conditions d’accès et pièces à préparer</isi-next-page

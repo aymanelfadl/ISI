@@ -3,7 +3,6 @@ import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ScrollReveal } from '@shared/directives/scroll-reveal';
 import { Icon } from '@shared/ui/icon/icon';
-import { cta_band } from '@mock/home.json';
 
 @Component({
   selector: 'isi-admission-invitation',
@@ -11,6 +10,4 @@ import { cta_band } from '@mock/home.json';
   templateUrl: './admission-invitation.html',
   styleUrl: './admission-invitation.css',
 })
-export class AdmissionInvitation {
-  readonly invitation = cta_band;
-}
+export class AdmissionInvitation {}

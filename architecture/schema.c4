@@ -2,7 +2,7 @@ model {
   users = service 'auth.users' 'Identités Supabase Auth'
   policies = guard 'Row Level Security' 'Lecture filtrée et écritures réservées aux administrateurs.'
   objects = service 'storage.objects' 'Bucket privé isi-media. Images et PDF, 10 Mo maximum.'
-  api = service 'API Supabase' 'Intégration Angular prévue'
+  api = service 'API Supabase' 'Données du site public et de l’administration'
   admins = entity 'isi_private.admins' 'user_id (PK)'
   assets = entity 'assets' 'id (PK), path, name, mime_type, alt_text, created_at'
   semesters = entity 'semesters' 'id (PK), name'
