@@ -47,9 +47,20 @@ export const routes: Routes = [
     title: 'Admissions · Master ISI',
     loadComponent: () => import('./features/admission/admission').then((m) => m.Admission),
   },
+  ...[
+    { path: 'accueil', label: 'Accueil' },
+    { path: 'site', label: 'Site' },
+    { path: 'programme/contenu', label: 'Contenu du programme' },
+  ].map(({path,label}) => ({
+    path, title: label + ' · Master ISI', data: { path, label },
+    loadComponent: () => import('./features/editorial/editorial').then(m => m.Editorial),
+    canDeactivate: [(page: import('./features/editorial/editorial').Editorial) => page.canLeave()],
+  })),
   ...sections
     .filter(
       (s) =>
+        s.path !== 'accueil' &&
+        s.path !== 'site' &&
         s.path !== 'actualites' &&
         s.path !== 'promotions' &&
         s.path !== 'programme' &&

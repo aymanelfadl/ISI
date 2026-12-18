@@ -2,6 +2,8 @@ export const groups = [
   {
     title: 'Contenu',
     items: [
+      { path: 'accueil', label: 'Accueil', icon: 'browser' },
+      { path: 'site', label: 'Site', icon: 'globe' },
       { path: 'actualites', label: 'Actualités', icon: 'newspaper' },
       { path: 'programme', label: 'Programme', icon: 'books' },
       { path: 'enseignants', label: 'Enseignants', icon: 'chalkboard-teacher' },

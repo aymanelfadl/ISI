@@ -215,3 +215,5 @@ footer {
 .delete {
   background: #a52a19;
 }
+
+.content-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 9px; color: var(--blue); font-weight: 700; --size: 16px; }

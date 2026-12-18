@@ -1,11 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Icon } from '@shared/ui/icon/icon';
 
 import { Block, Course, ProgrammeStore } from './programme-store';
 
 @Component({
-  imports: [FormsModule, Icon],
+  imports: [FormsModule, Icon, RouterLink],
   templateUrl: './programme.html',
   styleUrl: './programme.css',
 })
