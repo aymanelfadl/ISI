@@ -421,6 +421,40 @@ it('uses only visible stories for ordering and keeps month precision independent
   });
 });
 
+it.each([
+  { published: false, students: true, canOpen: false },
+  { published: true, students: false, canOpen: false },
+  { published: true, students: true, canOpen: true },
+])(
+  'shows the configured shelf volume with album published=$published and students public=$students',
+  async ({ published, students, canOpen }) => {
+    const site = await publishedContent(
+      fixture({
+        site_sections: [{ key: 'promotions.shelf', details: { future_start_year: '2031' } }],
+        promotions: [
+          {
+            start_year: 2031,
+            end_year: 2033,
+            published,
+            students: [{ name: 'Profil', published: students }],
+          },
+        ],
+      }),
+    );
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), { provide: PUBLIC_CONTENT, useValue: site }],
+    });
+    const router = await RouterTestingHarness.create();
+    await router.navigateByUrl('/promotions');
+    const page = router.routeNativeElement!;
+    const volumes = page.querySelectorAll('isi-bookcase .volume');
+    expect(volumes).toHaveLength(1);
+    expect(volumes[0].textContent).toContain('2031–2033');
+    expect(volumes[0].matches('button')).toBe(canOpen);
+    expect(page.textContent).not.toContain('Aucun album publié');
+  },
+);
+
 it('routes every page using its own metadata and keeps private records out of direct navigation', async () => {
   const site = await publishedContent(
     fixture({

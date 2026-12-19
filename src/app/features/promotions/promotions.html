@@ -9,8 +9,9 @@
       }
     </header>
 
-    @if (albums.length) {
-      <isi-album-reader #reader /><isi-bookcase>
+    @if (albums.length || future) {
+      <isi-album-reader #reader />
+      <isi-bookcase>
         @for (album of albums; track album.year) {
           <button
             #volume
