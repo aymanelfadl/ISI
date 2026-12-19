@@ -84,8 +84,14 @@ a:is(:hover, :focus-visible) h3 {
 
 .story-overlay {
   @apply absolute inset-0 flex flex-col justify-end text-white;
-  padding: clamp(16px, 2.3vw, 32px);
-  background: linear-gradient(180deg, transparent 28%, rgb(15 27 39 / 78%) 100%);
+  padding: min(7%, 32px);
+  background: linear-gradient(
+    180deg,
+    rgb(15 27 39 / 36%),
+    rgb(15 27 39 / 68%) 40%,
+    rgb(15 27 39 / 90%)
+  );
+  text-shadow: 0 1px 3px rgb(0 0 0 / 55%);
   opacity: 0;
   transition: opacity 220ms ease-out;
 }
@@ -93,7 +99,7 @@ a:is(:hover, :focus-visible) h3 {
 .story-overlay h3 {
   @apply m-0 font-bold;
   max-width: 30ch;
-  font-size: clamp(1.05rem, 2vw, 1.8rem);
+  font-size: clamp(0.9375rem, 1.65vw, 1.5rem);
   line-height: 1.2;
   text-wrap: balance;
 }

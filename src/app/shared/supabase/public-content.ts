@@ -61,7 +61,6 @@ interface Review {
 interface Contact {
   footer_address: string | null;
   email: string;
-  phone: string | null;
   mobile: string | null;
   address: string | null;
   location_name: string | null;
@@ -351,6 +350,8 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
       };
     });
   const c = contacts[0];
+  const mobile = c?.mobile?.trim() ?? '';
+  const whatsappNumber = mobile.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '212');
   return {
     failures,
     pages,
@@ -373,8 +374,8 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
     },
     contact: {
       email: c?.email ?? '',
-      phone: c?.phone ?? '',
-      mobile: c?.mobile ?? '',
+      mobile,
+      whatsappLink: whatsappNumber ? 'https://wa.me/' + whatsappNumber : '',
       address: c?.address ?? '',
       footerAddress: c?.footer_address ?? c?.address ?? '',
       locationName: c?.location_name ?? '',

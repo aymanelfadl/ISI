@@ -34,10 +34,15 @@
       @if (contact.email) {
         <address>
           <a [href]="'mailto:' + contact.email"><isi-icon name="envelope" />{{ contact.email }}</a>
-          @if (contact.phone) {
-            <a [href]="'tel:' + contact.phone.replaceAll(' ', '')"
-              ><isi-icon name="phone" />{{ contact.phone }}</a
+          @if (contact.whatsappLink) {
+            <a
+              [href]="contact.whatsappLink"
+              target="_blank"
+              rel="noopener noreferrer"
+              [attr.aria-label]="'WhatsApp ' + contact.mobile"
             >
+              <isi-icon name="whatsapp-logo" />{{ contact.mobile }}
+            </a>
           }
           @if (contact.footerAddress) {
             <a class="address" [attr.href]="contact.googleMapsLink || null"
