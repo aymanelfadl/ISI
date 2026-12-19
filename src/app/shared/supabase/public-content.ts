@@ -97,6 +97,7 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
     'site_pages',
     'site_sections',
     'site_links',
+    'notebook_entries',
     'programme_items',
   ]);
   async function isolate<T>(source: string, request: () => Promise<T[]>) {
