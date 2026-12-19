@@ -124,28 +124,16 @@ h2 {
 
   .articles.scrapbook {
     @apply w-full;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: clamp(88px, 24vw, 138px);
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    gap: 24px;
   }
 
-  .articles.scrapbook isi-news-article:nth-child(6n + 1) {
-    grid-column: span 2;
-    grid-row: span 2;
-    margin: 8px 4px 12px 0;
-  }
-  .articles.scrapbook isi-news-article:nth-child(6n + 4) {
-    grid-column: span 2;
-    grid-row: span 1;
-    margin: 8px 4px 12px 0;
-  }
-  .articles.scrapbook isi-news-article:nth-child(6n + 2),
-  .articles.scrapbook isi-news-article:nth-child(6n + 3),
-  .articles.scrapbook isi-news-article:nth-child(6n + 5),
-  .articles.scrapbook isi-news-article:nth-child(6n) {
+  .articles.scrapbook isi-news-article {
     grid-column: span 1;
-    grid-row: span 1;
-    margin: 14px 0 8px 4px;
+    grid-row: auto;
+    rotate: 0deg;
+    margin: 0;
   }
 
   .articles isi-news-article {

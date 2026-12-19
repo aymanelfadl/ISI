@@ -149,4 +149,34 @@ a:is(:hover, :focus-visible) h3 {
     font-size: 1.1875rem;
     line-height: 26px;
   }
+
+  :host(.scrapbook) {
+    height: auto;
+  }
+
+  :host(.scrapbook) a,
+  :host(.scrapbook) .photo {
+    height: auto;
+  }
+
+  :host(.scrapbook) .photo {
+    aspect-ratio: 16 / 9;
+  }
+
+  :host(.scrapbook) img {
+    object-fit: cover;
+  }
+
+  :host(.scrapbook) .story-overlay {
+    padding: 22px;
+  }
+
+  :host(.scrapbook) .story-overlay h3 {
+    font-size: clamp(1.25rem, 5vw, 1.55rem);
+    line-height: 1.2;
+  }
+
+  :host(.scrapbook) .story-overlay time {
+    font-size: 0.95rem;
+  }
 }
