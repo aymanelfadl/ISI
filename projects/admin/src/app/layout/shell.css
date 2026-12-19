@@ -28,11 +28,10 @@ header {
   padding: 0 24px;
 }
 .brand {
-  height: 80px;
   padding-inline: 26px;
 }
 .brand span {
-  font-weight: 700;
+  font-weight: 600;
   border-left: 1px solid #ffffff40;
   padding: 6px 0 6px 14px;
   color: #dae9f6;
@@ -42,11 +41,11 @@ nav {
   scrollbar-width: thin;
   scrollbar-color: #476984 transparent;
   flex: 1;
-  padding: 14px 16px;
+  padding: 0 14px 12px;
 }
 nav a {
   position: relative;
-  height: 46px;
+  min-height: 44px;
   color: #e3edf5;
   font-weight: 600;
   gap: 15px;
@@ -76,20 +75,20 @@ nav a:hover {
 nav a.active {
   color: white;
   background: #194f78;
-  font-weight: 700;
 }
 nav h2 {
-  font-size: 11px;
-  letter-spacing: 0.15em;
+  font-size: var(--meta);
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #96b5d0;
-  margin: 20px 15px 10px;
+  margin: 12px 15px 4px;
 }
 .profile {
-  padding: 16px 0;
+  padding: 10px 0;
   margin-inline: 24px;
   border-top: 1px solid #ffffff20;
-  font-weight: 700;
+  font-weight: 600;
 }
 .profile b {
   display: grid;
@@ -97,8 +96,8 @@ nav h2 {
   background: #dbeafa;
   color: #174c77;
   border-radius: 50%;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
 }
 .profile small {
   display: block;
@@ -119,8 +118,6 @@ header button {
   color: var(--blue);
 }
 .desktop {
-  padding-right: 24px;
-  border-right: 1px solid var(--line);
   --size: 24px;
 }
 .search {
@@ -141,18 +138,9 @@ header button {
 .site:hover {
   text-decoration: underline;
 }
-.demo {
-  margin-left: auto;
-  background: #fff2df;
-  color: #8b450b;
-  padding: 8px 16px;
-  border-radius: 18px;
-  font-weight: 700;
-}
+
 .site {
   color: var(--blue);
-  font-weight: 700;
-  gap: 12px;
 }
 main {
   max-width: 1380px;
@@ -175,8 +163,7 @@ dialog a:focus {
   .compact {
     --rail: 78px;
   }
-  .compact aside span,
-  .compact nav h2 {
+  .compact aside span {
     display: none;
   }
   .compact nav a,
@@ -239,17 +226,11 @@ dialog a:focus {
 
 @media (max-width: 480px) {
   header {
-    gap: 10px;
+    gap: 5px;
     padding: 0 12px;
   }
-  .demo {
-    padding: 6px 9px;
-    font-size: 11px;
-  }
   .site {
-    font-size: 12px;
-    gap: 4px;
-    --size: 16px;
+    font-size: 14px;
   }
 }
 
@@ -259,10 +240,10 @@ header .site {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 13px;
   border-radius: 9px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 header .logout {
@@ -281,8 +262,8 @@ header .logout:hover {
 }
 header .desktop,
 header .mobile {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 9px;
@@ -293,7 +274,7 @@ header .mobile {
   }
   header .logout {
     padding: 0;
-    width: 42px;
+    width: 44px;
   }
 }
 @media (max-width: 480px) {
@@ -301,7 +282,27 @@ header .mobile {
     padding: 0 8px;
     gap: 4px;
   }
-  header {
-    gap: 5px;
+}
+
+nav a:focus-visible,
+aside button:focus-visible {
+  outline-color: #ffbf7f;
+  box-shadow: none;
+}
+@media (min-width: 961px) {
+  .compact nav h2 {
+    display: block;
+    font-size: 0;
+    border-top: 1px solid #ffffff42;
+    margin: 10px 6px;
   }
+}
+@media (max-height: 850px) {
+  .profile {
+    display: none;
+  }
+}
+.mobile {
+  align-items: center;
+  justify-content: center;
 }

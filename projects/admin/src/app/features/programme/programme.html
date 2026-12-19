@@ -1,6 +1,13 @@
+@if (store.busy()) {
+  <p role="status">{{ store.ready() ? 'Mise à jour en cours…' : 'Chargement…' }}</p>
+}
 <div class="heading">
-  <div><h1>Programme</h1>
-  <a class="content-link" routerLink="/programme/contenu">Présentation, semestres et leçons <isi-icon name="arrow-right"/></a></div>
+  <div>
+    <h1>Programme</h1>
+    <a class="content-link" routerLink="/programme/contenu"
+      >Présentation, semestres et leçons <isi-icon name="arrow-right"
+    /></a>
+  </div>
   @if (blocks()[0]; as first) {
     <button class="primary" [disabled]="!store.ready()" (click)="edit(editor, first)">
       <isi-icon name="plus" /> Ajouter un module
@@ -8,7 +15,10 @@
   }
 </div>
 @if (store.warning()) {
-  <p role="alert">{{ store.warning() }} <button (click)="store.load()">Actualiser</button></p>
+  <p role="alert">
+    {{ store.warning() }}
+    <button [disabled]="store.busy()" (click)="store.load()">Actualiser</button>
+  </p>
 }
 @if (store.ready()) {
   <section class="panel">
@@ -37,10 +47,15 @@
               <isi-icon name="plus" /><span>Ajouter</span>
             </button>
           </header>
-          @for (m of block.modules; track m) {
+          @for (m of block.modules; track m.id) {
             <button class="module" (click)="edit(editor, block, m)">
               <span class="glyph"><isi-icon [name]="m.icon" /></span>
-              <strong>{{ m.name }}</strong>
+              <strong
+                >{{ m.name }}
+                @if (!m.published) {
+                  <small>Brouillon</small>
+                }
+              </strong>
               <span class="teacher">{{ teacherName(m) || 'À attribuer' }}</span>
               <isi-icon class="edit" name="pencil-simple" />
             </button>
@@ -52,14 +67,14 @@
     </div>
   </section>
 }
-<dialog #editor aria-labelledby="module-title">
-  <form ngNativeValidate (ngSubmit)="save(editor)">
+<dialog #editor [adminDraft]="store.busy()" aria-labelledby="module-title">
+  <form [attr.inert]="store.busy() ? '' : null" ngNativeValidate (ngSubmit)="save(editor)">
     @if (store.warning()) {
       <p role="alert">{{ store.warning() }}</p>
     }
     <div class="between row">
       <h2 id="module-title">{{ original ? 'Modifier le module' : 'Ajouter un module' }}</h2>
-      <button type="button" aria-label="Fermer" (click)="editor.close()">
+      <button type="button" aria-label="Fermer" (click)="editor.requestClose()">
         <isi-icon name="x" />
       </button>
     </div>
@@ -76,7 +91,7 @@
     <label
       >Enseignant<select name="teacher" [(ngModel)]="assignment">
         <option value="">À attribuer</option>
-        @for (t of teachers(); track t) {
+        @for (t of teachers(); track t.teacherId) {
           <option [value]="t.teacherId">{{ t.title }}</option>
         }
         <option value="other">Autre intervenant ou encadrement</option>
@@ -92,7 +107,9 @@
       @for (icon of icons; track icon) {
         <button
           type="button"
-          [attr.aria-label]="icon"
+          [attr.aria-label]="iconNames[icon] ?? icon"
+          [title]="iconNames[icon] ?? icon"
+          data-edit
           [attr.aria-pressed]="draft.icon === icon"
           (click)="draft.icon = icon"
         >
@@ -105,8 +122,14 @@
       @if (original) {
         <button class="danger" type="button" (click)="confirm.showModal()">Supprimer</button>
       }
-      <button type="button" (click)="editor.close()">Annuler</button
-      ><button class="primary">Enregistrer</button>
+      <button type="button" (click)="editor.requestClose()">Annuler</button
+      ><button
+        adminSave
+        [saving]="store.busy()"
+        [published]="!!draft.published"
+        [wasPublished]="!!original?.published"
+        [disabled]="store.busy()"
+      ></button>
     </footer>
   </form>
 </dialog>

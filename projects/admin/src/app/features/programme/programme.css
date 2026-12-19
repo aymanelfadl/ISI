@@ -31,15 +31,14 @@ header {
   border-block: 1px solid var(--line);
   gap: 12px;
 }
-header h2 {
-  font-size: 17px;
-  font-weight: 800;
-}
+
 small {
+  display: inline-block;
+  padding-inline: 5px;
   min-width: 26px;
   text-align: center;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--meta);
+  font-weight: 600;
   line-height: 23px;
   background: #dfebf6;
   color: var(--blue);
@@ -48,10 +47,10 @@ small {
 .add {
   gap: 5px;
   margin-left: auto;
-  font-weight: 700;
-  font-size: 13px;
+  font-weight: 600;
+  font-size: var(--label);
   color: var(--blue);
-  min-height: 36px;
+  min-height: var(--target);
   --size: 16px;
 }
 .module {
@@ -65,7 +64,7 @@ small {
   min-height: 65px;
   padding-block: 12px;
   overflow-wrap: anywhere;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.42;
 }
 .module + .module {
@@ -87,7 +86,7 @@ small {
 }
 .teacher {
   font-weight: 500;
-  font-size: 13px;
+  font-size: var(--label);
   color: var(--muted);
 }
 .module:hover strong,
@@ -121,7 +120,7 @@ small {
     grid-row: 1/3;
   }
   .teacher {
-    font-size: 12px;
+    font-size: var(--meta);
   }
 }
 @container (max-width: 540px) {
@@ -148,13 +147,9 @@ small {
     --gutter: 14px;
     gap: 4px 8px;
   }
-  header h2 {
-    font-size: 15px;
-  }
   .add {
+    min-width: 44px;
     justify-content: center;
-    min-width: 36px;
-    --size: 19px;
   }
   .add span {
     display: none;
@@ -171,8 +166,8 @@ form .row {
 }
 label,
 legend {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--label);
+  font-weight: 600;
   gap: 7px;
 }
 input,
@@ -199,21 +194,26 @@ fieldset button {
 fieldset button[aria-pressed='true'],
 fieldset button:hover {
   background: #e3eff9;
-  box-shadow: inset 0 0 0 1px #9cbdda;
+  box-shadow: inset 0 0 0 2px var(--blue);
 }
 footer {
   justify-content: flex-end;
   gap: 14px;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: var(--label);
   margin-top: 12px;
 }
 .danger {
   margin-right: auto;
   color: #a52a19;
 }
-.delete {
-  background: #a52a19;
-}
 
-.content-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 9px; color: var(--blue); font-weight: 700; --size: 16px; }
+.content-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  color: var(--blue);
+  font-weight: 600;
+  --size: 16px;
+}

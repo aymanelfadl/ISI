@@ -1,3 +1,4 @@
+import { DraftDialog } from '../../shared/changes';
 import { Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Icon } from '@shared/ui/icon/icon';
@@ -5,7 +6,7 @@ import { PromotionStore } from './promotion-store';
 
 import { Router, RouterLink } from '@angular/router';
 @Component({
-  imports: [FormsModule, Icon, RouterLink],
+  imports: [DraftDialog, FormsModule, Icon, RouterLink],
   templateUrl: './promotions.html',
   styleUrl: './promotions.css',
 })
@@ -56,7 +57,7 @@ export class Promotions {
   async create(dialog: HTMLDialogElement) {
     const year = this.start + '–' + (this.start + 2);
     if (this.store.groups().some((g) => g.year === year)) {
-      this.error = 'Cette promotion existe déjà.';
+      this.error = 'Cette promotion existe déjà. Choisissez une autre année.';
       return;
     }
     if (!(await this.store.save({ year, students: [] }))) return;

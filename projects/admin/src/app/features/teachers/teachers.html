@@ -1,32 +1,38 @@
+@if (store.busy()) {
+  <p role="status">{{ store.ready() ? 'Mise à jour en cours…' : 'Chargement…' }}</p>
+}
 @if (store.warning()) {
-  <p role="alert">{{ store.warning() }} <button (click)="store.load()">Actualiser</button></p>
+  <p role="alert">
+    {{ store.warning() }}
+    <button [disabled]="store.busy()" (click)="store.load()">Actualiser</button>
+  </p>
 }
 <div class="heading">
   <h1>Enseignants</h1>
-  <div class="tools">
-    <label>
-      <isi-icon name="magnifying-glass" />
-      <input
-        type="search"
-        aria-label="Rechercher un enseignant ou un module"
-        placeholder="Enseignant ou module…"
-        [(ngModel)]="query"
-      />
-    </label>
-    <label>
-      <isi-icon name="funnel-simple" />
-      <select aria-label="Fonction" [(ngModel)]="role">
-        <option value="">Toutes les fonctions</option>
-        @for (r of roles(); track r) {
-          <option>{{ r }}</option>
-        }
-      </select>
-      <isi-icon name="caret-down" />
-    </label>
-    <button class="primary" [disabled]="!store.ready() || store.busy()" (click)="addTeacher()">
-      <isi-icon name="plus" />Ajouter un enseignant
-    </button>
-  </div>
+  <button class="primary" [disabled]="!store.ready() || store.busy()" (click)="addTeacher()">
+    <isi-icon name="plus" />Ajouter un enseignant
+  </button>
+</div>
+<div class="filters">
+  <label>
+    <isi-icon name="magnifying-glass" />
+    <input
+      type="search"
+      aria-label="Rechercher un enseignant ou un module"
+      placeholder="Enseignant ou module…"
+      [(ngModel)]="query"
+    />
+  </label>
+  <label>
+    <isi-icon name="funnel-simple" />
+    <select aria-label="Fonction" [(ngModel)]="role">
+      <option value="">Toutes les fonctions</option>
+      @for (r of roles(); track r) {
+        <option>{{ r }}</option>
+      }
+    </select>
+    <isi-icon name="caret-down" />
+  </label>
 </div>
 <section class="panel" aria-label="Enseignants">
   <nav class="section-tabs" aria-label="Semestres">
@@ -49,7 +55,7 @@
       @if (semester() === 3) {
         <h2>{{ group.label }}</h2>
       }
-      @for (row of group.rows; track row.teacher) {
+      @for (row of group.rows; track row.teacher.teacherId) {
         <button class="details" (click)="workspace.open(row.teacher)">
           <span class="profile">
             <span class="initials" aria-hidden="true">{{ row.initials }}</span>
@@ -59,7 +65,7 @@
             >{{ row.teacher.group }}{{ row.teacher.draft ? ' · Brouillon' : '' }}</span
           >
           <span class="modules">
-            @for (module of row.modules; track module) {
+            @for (module of row.modules; track module.id) {
               <span><isi-icon [name]="module.icon" />{{ module.name }}</span>
             } @empty {
               Aucun module attribué

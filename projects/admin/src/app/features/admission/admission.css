@@ -74,14 +74,11 @@ strong {
   padding: 22px 0 10px;
   flex-wrap: wrap;
 }
-h2 {
-  font-size: 19px;
-  font-weight: 800;
-}
+
 .add {
   gap: 8px;
   color: var(--blue);
-  font-weight: 700;
+  font-weight: 600;
 }
 .dossier .entry {
   min-height: 64px;
@@ -110,7 +107,7 @@ fieldset {
   gap: 4px;
 }
 legend {
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 8px;
 }
 fieldset button {
@@ -132,7 +129,7 @@ label {
   gap: 16px;
 }
 label {
-  font-weight: 700;
+  font-weight: 600;
   gap: 8px;
 }
 input,
@@ -143,28 +140,19 @@ textarea {
 footer {
   justify-content: flex-end;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: var(--label);
   gap: 14px;
 }
 .danger {
   color: #a52a19;
   margin-right: auto;
 }
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
+
 p {
   padding: 16px;
   overflow-wrap: anywhere;
 }
 
-.confirm-delete {
-  background: #a52a19;
-}
-.confirm-delete:hover {
-  background: #852115;
-}
 @media (max-width: 620px) {
   .group {
     padding: 0 15px;
@@ -187,16 +175,12 @@ p {
     height: 32px;
     --size: 18px;
   }
-  .answer {
-    font-size: 13px;
-  }
-  .panel-head h2 {
-    font-size: 16px;
-  }
-  dialog {
-    padding: 18px;
-  }
+
   footer {
     gap: 9px;
   }
+}
+.destination {
+  width: 100%;
+  justify-content: space-between;
 }

@@ -4,10 +4,12 @@
     <p>Master Ingénierie des Systèmes Intelligents</p>
   </div>
   <div class="row">
-    <a class="primary" routerLink="/actualites/nouvelle">Nouvelle actualité</a
-    ><button class="outline" [disabled]="overview.isLoading()" (click)="overview.reload()">
-      Actualiser
+    <button class="outline" [disabled]="overview.isLoading()" (click)="overview.reload()">
+      {{ overview.isLoading() ? 'Actualisation…' : 'Actualiser' }}
     </button>
+    <a class="primary" routerLink="/actualites/nouvelle"
+      ><isi-icon name="pen-nib" />Nouvelle actualité</a
+    >
   </div>
 </div>
 @if (overview.error()) {

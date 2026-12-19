@@ -111,6 +111,6 @@ export class ProgrammeStore extends RemoteStore {
     return this.write(async (db) => {
       const { error } = await db.from('modules').delete().eq('id', course.id).select('id').single();
       if (error) throw error;
-    });
+    }, 'Module supprimé.');
   }
 }

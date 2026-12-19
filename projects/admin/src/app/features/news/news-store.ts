@@ -1,3 +1,4 @@
+import { Feedback } from '../../shared/feedback';
 import { DestroyRef, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { adminClient } from '@shared/supabase/client';
 import { readArticles } from '@shared/supabase/articles';
@@ -14,6 +15,8 @@ function localTime(value: string | null) {
 }
 @Injectable({ providedIn: 'root' })
 export class NewsStore {
+  private readonly feedback = inject(Feedback);
+  readonly busy = signal(false);
   readonly connect = inject(contentClient);
   readonly extended = signal(false);
   readonly categories = signal<string[]>([]);
@@ -25,6 +28,14 @@ export class NewsStore {
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
   async load() {
+    this.busy.set(true);
+    try {
+      return await this.read();
+    } finally {
+      this.busy.set(false);
+    }
+  }
+  private async read() {
     try {
       const db = await this.connect();
       const [rows, categories] = await Promise.all([
@@ -57,6 +68,15 @@ export class NewsStore {
     }
   }
   async save(a: Article, action: string) {
+    if (this.busy()) return false;
+    this.busy.set(true);
+    try {
+      return await this.write(a, action);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+  private async write(a: Article, action: string) {
     try {
       const db = await this.connect();
       if (action === 'Suppression') {
@@ -99,12 +119,24 @@ export class NewsStore {
       }
     } catch {
       this.warning.set(
-        'Échec de l’enregistrement. Vérifiez les dates, les fichiers et la connexion.',
+        action === 'Suppression'
+          ? 'Suppression impossible. Vérifiez la connexion et réessayez.'
+          : 'Enregistrement impossible. Vérifiez les dates, les fichiers et la connexion, puis réessayez.',
       );
       return false;
     }
-    const loaded = await this.load();
-    if (!loaded)
+    const loaded = await this.read();
+    const outcomes: Record<string, string> = {
+      Suppression: 'Actualité supprimée.',
+      Duplication: 'Copie enregistrée en brouillon.',
+      Restauration: 'Actualité restaurée en brouillon.',
+      Archivage: 'Actualité archivée.',
+      Brouillon: 'Brouillon enregistré.',
+      Programmation: 'Publication programmée.',
+      Publication: 'Actualité publiée.',
+    };
+    if (loaded) this.feedback.success(outcomes[action]);
+    else
       this.warning.set(
         'Enregistrement réussi. Rechargez les actualités pour voir les modifications.',
       );

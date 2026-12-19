@@ -1,6 +1,8 @@
+import { inject } from '@angular/core';
+import { Changes } from './shared/changes';
 import { Routes } from '@angular/router';
 import { sections } from './navigation';
-export const routes: Routes = [
+const pages: Routes = [
   {
     path: '',
     pathMatch: 'full',
@@ -56,7 +58,6 @@ export const routes: Routes = [
     title: label + ' · Master ISI',
     data: { path, label },
     loadComponent: () => import('./features/editorial/editorial').then((m) => m.Editorial),
-    canDeactivate: [(page: import('./features/editorial/editorial').Editorial) => page.canLeave()],
   })),
   ...sections
     .filter(
@@ -77,3 +78,18 @@ export const routes: Routes = [
     })),
   { path: '**', redirectTo: '' },
 ];
+export const routes: Routes = pages.map((page) =>
+  page.redirectTo !== undefined
+    ? page
+    : {
+        ...page,
+        canDeactivate: [
+          () =>
+            inject(Changes).canLeave(
+              page.path?.startsWith('actualites/')
+                ? 'Quitter sans enregistrer les modifications sur le site ?'
+                : undefined,
+            ),
+        ],
+      },
+);

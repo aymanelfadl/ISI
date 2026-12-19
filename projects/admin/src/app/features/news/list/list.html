@@ -1,6 +1,11 @@
 @if (!compact()) {
-  <div class="heading tools">
+  <div class="heading">
     <h1>Actualités</h1>
+    <a class="primary" routerLink="/actualites/nouvelle"
+      ><isi-icon name="pen-nib" />Nouvelle actualité</a
+    >
+  </div>
+  <div class="filters">
     <label
       ><isi-icon name="magnifying-glass" /><input
         type="search"
@@ -9,7 +14,7 @@
         [value]="query()"
         (input)="query.set($any($event.target).value)"
     /></label>
-    <label class="filter"
+    <label
       ><isi-icon name="funnel-simple" /><select
         aria-label="Catégorie"
         [value]="category()"
@@ -21,9 +26,6 @@
         }</select
       ><isi-icon name="caret-down"
     /></label>
-    <a class="primary" routerLink="/actualites/nouvelle"
-      ><isi-icon name="pen-nib" />Nouvelle actualité</a
-    >
   </div>
 }
 <section [class.panel]="!compact()" [class.compact]="compact()" aria-label="Actualités">
@@ -39,8 +41,14 @@
       <span>Actualité</span><span>Catégorie</span><span>Statut</span><span>Publication</span>
     </div>
   }
+  @if (store.busy()) {
+    <p role="status">Opération en cours…</p>
+  }
   @if (store.warning()) {
-    <p role="alert">{{ store.warning() }} <button (click)="store.load()">Actualiser</button></p>
+    <p role="alert">
+      {{ store.warning() }}
+      <button [disabled]="store.busy()" (click)="store.load()">Actualiser</button>
+    </p>
   }
   @for (a of results(); track a.id) {
     <div class="line">
@@ -81,17 +89,21 @@
 
       <button
         class="more"
+        aria-haspopup="dialog"
+        [disabled]="store.busy()"
         [attr.aria-label]="'Actions · ' + a.title"
         (click)="selected.set(a); actions.showModal()"
       >
-        <isi-icon name="dots-three" />
+        <span>Actions</span><isi-icon name="dots-three" />
       </button>
     </div>
   } @empty {
-    @if (compact() && !articles().length) {
-      <p>Aucune actualité. <a routerLink="/actualites/nouvelle">Créer une actualité</a></p>
-    } @else {
-      <p>Aucune actualité. <button (click)="reset()">Réinitialiser les filtres</button></p>
+    @if (!store.busy() && !store.warning()) {
+      @if (!articles().length) {
+        <p>Aucune actualité. <a routerLink="/actualites/nouvelle">Créer une actualité</a></p>
+      } @else {
+        <p>Aucune actualité. <button (click)="reset()">Réinitialiser les filtres</button></p>
+      }
     }
   }
 </section>
@@ -111,7 +123,9 @@
       <a class="primary" [routerLink]="['/actualites', a.id]"
         ><isi-icon name="pencil-simple" />Modifier</a
       >
-      <button (click)="actions.close(); preview.open(a)"><isi-icon name="eye" />Aperçu</button>
+      <button class="outline" (click)="actions.close(); preview.open(a)">
+        <isi-icon name="eye" />Aperçu
+      </button>
     </div>
     <button (click)="actions.close(); duplicate(a)"><isi-icon name="copy" />Dupliquer</button>
     <button (click)="actions.close(); archive(a)">
@@ -120,7 +134,7 @@
       }}
     </button>
     <hr />
-    <button class="red" (click)="actions.close(); confirm.showModal()">
+    <button class="danger" (click)="actions.close(); confirm.showModal()">
       <isi-icon name="trash" />Supprimer
     </button>
   }
@@ -129,7 +143,7 @@
   <h2>Supprimer cette actualité ?</h2>
   <p>{{ selected()?.title }}</p>
   <div class="row between">
-    <button (click)="confirm.close()">Annuler</button
+    <button class="outline" (click)="confirm.close()">Annuler</button
     ><button class="primary delete" (click)="remove(selected()!); confirm.close()">
       Supprimer
     </button>

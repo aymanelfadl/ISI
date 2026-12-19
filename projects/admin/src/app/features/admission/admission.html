@@ -1,13 +1,34 @@
+@if (store.busy()) {
+  <p role="status">{{ store.ready() ? 'Mise à jour en cours…' : 'Chargement…' }}</p>
+}
 <div class="heading">
   <h1>Admissions</h1>
   @if (faq() && store.ready()) {
     <button class="primary" (click)="open(editor, store.groups()[0])">
       <isi-icon name="plus" /> Ajouter une question
     </button>
+  } @else if (store.ready()) {
+    <button class="primary" aria-haspopup="dialog" (click)="sections.showModal()">
+      <isi-icon name="plus" />Ajouter un élément
+    </button>
   }
 </div>
+<dialog #sections aria-labelledby="group-title">
+  <div class="row between">
+    <h2 id="group-title">Ajouter au dossier</h2>
+    <button aria-label="Fermer" (click)="sections.close()"><isi-icon name="x" /></button>
+  </div>
+  @for (section of store.groups().slice(1); track section.heading) {
+    <button class="destination quiet" (click)="sections.close(); open(editor, section)">
+      {{ section.heading }}<isi-icon name="arrow-right" />
+    </button>
+  }
+</dialog>
 @if (store.warning()) {
-  <p role="alert">{{ store.warning() }} <button (click)="store.load()">Actualiser</button></p>
+  <p role="alert">
+    {{ store.warning() }}
+    <button [disabled]="store.busy()" (click)="store.load()">Actualiser</button>
+  </p>
 }
 <section class="panel" aria-label="Admissions">
   <nav class="section-tabs" aria-label="Rubriques des admissions">
@@ -34,11 +55,14 @@
               </button>
             </div>
           }
-          @for (item of group.items; track item; let i = $index) {
+          @for (item of group.items; track item.id; let i = $index) {
             <button class="entry" (click)="open(editor, group, i)">
               <span class="pict"><isi-icon [name]="item.icon" /></span>
               <span class="copy">
                 <strong dir="auto">{{ item.label }}</strong>
+                @if (!item.published) {
+                  <small>Brouillon</small>
+                }
                 @if (item.answer) {
                   <span class="answer" dir="auto">{{ item.answer }}</span>
                 }
@@ -53,8 +77,8 @@
     }
   }
 </section>
-<dialog #editor aria-labelledby="edit-title">
-  <form ngNativeValidate (ngSubmit)="save(editor)">
+<dialog #editor [adminDraft]="store.busy()" aria-labelledby="edit-title">
+  <form [attr.inert]="store.busy() ? '' : null" ngNativeValidate (ngSubmit)="save(editor)">
     @if (store.warning()) {
       <p role="alert">{{ store.warning() }}</p>
     }
@@ -81,6 +105,7 @@
           type="button"
           [attr.aria-label]="icon[1]"
           [title]="icon[1]"
+          data-edit
           [attr.aria-pressed]="draft.icon === icon[0]"
           (click)="draft.icon = icon[0]"
         >
@@ -93,10 +118,14 @@
       @if (editing) {
         <button type="button" class="danger" (click)="confirm.showModal()">Supprimer</button>
       }
-      <button type="button" class="secondary" (click)="editor.close()">Annuler</button>
-      <button class="primary" [disabled]="!draft.label.trim() || (faq() && !draft.answer?.trim())">
-        Enregistrer
-      </button>
+      <button type="button" class="secondary" (click)="editor.requestClose()">Annuler</button>
+      <button
+        adminSave
+        [saving]="store.busy()"
+        [published]="!!draft.published"
+        [wasPublished]="!!group?.items?.[index]?.published"
+        [disabled]="store.busy() || !draft.label.trim() || (faq() && !draft.answer?.trim())"
+      ></button>
     </footer>
   </form>
 </dialog>
@@ -105,6 +134,6 @@
   <p>{{ group?.items?.[index]?.label }}</p>
   <footer>
     <button (click)="confirm.close()">Annuler</button>
-    <button class="primary confirm-delete" (click)="remove(confirm, editor)">Supprimer</button>
+    <button class="primary delete" (click)="remove(confirm, editor)">Supprimer</button>
   </footer>
 </dialog>

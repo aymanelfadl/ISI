@@ -4,16 +4,17 @@ a {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 700;
-  font-size: 13px;
+  font-weight: 600;
+  font-size: var(--label);
 }
 a,
 em {
   color: var(--blue);
   font-style: normal;
 }
-.heading label {
-  flex-wrap: wrap;
+.panel-head label {
+  min-height: var(--target);
+  cursor: pointer;
 }
 select {
   width: auto;
@@ -57,12 +58,10 @@ footer {
 }
 
 .heading {
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 20px;
 }
-.panel-head > .primary:only-child {
-  margin-left: auto;
-}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -76,7 +75,7 @@ td {
 }
 th {
   background: #f5f8fc;
-  font-size: 12px;
+  font-size: var(--label);
   color: var(--muted);
 }
 tbody tr {
@@ -86,9 +85,9 @@ tbody tr:hover,
 tbody tr:focus-within {
   background: #f4f9fd;
 }
-td button,
+td .identity,
 td a {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--blue);
   text-align: start;
 }
@@ -123,7 +122,10 @@ td button {
   th,
   td {
     padding: 14px 7px;
-    font-size: 12px;
+    font-size: 15px;
+  }
+  th {
+    font-size: var(--label);
   }
   th:first-child,
   td:first-child {
@@ -165,14 +167,14 @@ img,
 }
 .portrait button {
   color: var(--blue);
-  font-weight: 700;
+  font-weight: 600;
   margin: 4px 12px 4px 0;
 }
 .portrait .remove {
   color: #973809;
 }
 .portrait p {
-  font-size: 12px;
+  font-size: var(--label);
 }
 @media (max-width: 560px) {
   .identity {
@@ -187,11 +189,10 @@ img,
   white-space: nowrap;
 }
 .cohorts button {
-  padding: 8px;
   overflow-wrap: normal;
 }
 .cohorts a {
-  min-height: 40px;
+  min-height: var(--target);
 }
 
 .visibility {
@@ -199,4 +200,46 @@ img,
   font-weight: 500;
   color: var(--muted);
   margin-top: 4px;
+}
+
+@media (max-width: 620px) {
+  .cohorts thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cohorts tbody,
+  .cohorts {
+    display: block;
+  }
+  .cohorts tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    padding: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .cohorts td:first-child,
+  .cohorts td,
+  .cohorts td:last-child:not([colspan]) {
+    padding: 0;
+    border: 0;
+  }
+  .cohorts td:first-child {
+    grid-column: 1;
+  }
+  .cohorts td:last-child:not([colspan]) {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .cohorts td[data-label]::before {
+    content: attr(data-label) ' · ';
+    color: var(--muted);
+  }
+  .cohorts a {
+    font-size: 16px;
+  }
 }

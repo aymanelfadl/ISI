@@ -1,4 +1,6 @@
+import { SaveAction } from '../../shared/save-action';
 import { Component, inject, signal } from '@angular/core';
+import { Changes } from '../../shared/changes';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Icon } from '@shared/ui/icon/icon';
@@ -45,7 +47,7 @@ const linkNames: Record<string, string> = {
 };
 
 @Component({
-  imports: [FormsModule, RouterLink, Icon],
+  imports: [SaveAction, FormsModule, RouterLink, Icon],
   templateUrl: './editorial.html',
   styleUrl: './editorial.css',
 })
@@ -86,7 +88,9 @@ export class Editorial {
   dirty = false;
   loaded = false;
   private initial = '';
+  private readonly changes = inject(Changes);
   constructor() {
+    this.changes.track(() => this.dirty);
     void this.load(this.tab);
   }
   get table() {
@@ -139,7 +143,7 @@ export class Editorial {
     return 'Publié';
   }
   canLeave() {
-    return !this.dirty || confirm('Abandonner les modifications non enregistrées ?');
+    return this.changes.canLeave();
   }
   private snapshot() {
     return JSON.stringify([this.values, this.published, this.approved]);
@@ -169,6 +173,7 @@ export class Editorial {
     if (this.busy() || !this.canLeave()) return;
     this.busy.set(true);
     this.loaded = false;
+    this.dirty = false;
     this.tab = tab;
     this.selected.set(null);
     this.rows.set([]);
@@ -263,7 +268,7 @@ export class Editorial {
     } catch (e) {
       this.error.set(
         ['PGRST205', '42P01', '42703', 'PGRST204'].includes((e as Row)?.['code'])
-          ? 'Les tables éditoriales ne sont pas encore installées sur cette base. Les migrations de la phase 3 sont nécessaires.'
+          ? 'Cette rubrique n’est pas encore disponible. Demandez à l’administrateur de vérifier la configuration.'
           : 'Lecture impossible. Vérifiez votre connexion et vos droits, puis réessayez.',
       );
     } finally {
@@ -334,7 +339,7 @@ export class Editorial {
     } catch (e) {
       this.error.set(
         (e as Row)?.['code'] === '23505'
-          ? 'Cet élément existe déjà. Actualisez la liste.'
+          ? 'Cet élément existe déjà. Vérifiez le nom ou modifiez l’élément existant.'
           : 'Enregistrement impossible. Vérifiez les champs et la connexion. Votre saisie est conservée.',
       );
       return;
@@ -343,7 +348,7 @@ export class Editorial {
     }
     if (this.tab === 'categories') await this.news.load();
     await this.load(this.tab, id);
-    if (this.loaded) this.feedback.set('Modifications enregistrées dans Supabase.');
+    if (this.loaded) this.feedback.set('Modifications enregistrées.');
     else this.error.set('Enregistrement effectué. Actualisez pour relire les modifications.');
   }
 }

@@ -43,15 +43,18 @@ export class PromotionStore extends RemoteStore {
     this.groups.set(groups);
   }
   toggle(group: Promotion) {
-    return this.write(async (db) => {
-      const { error } = await db
-        .from('promotions')
-        .update({ published: !group.published })
-        .eq('id', group.id)
-        .select('id')
-        .single();
-      if (error) throw error;
-    });
+    return this.write(
+      async (db) => {
+        const { error } = await db
+          .from('promotions')
+          .update({ published: !group.published })
+          .eq('id', group.id)
+          .select('id')
+          .single();
+        if (error) throw error;
+      },
+      group.published ? 'Promotion dépubliée.' : 'Promotion publiée.',
+    );
   }
   save(group: Promotion, person?: Person) {
     return this.write(async (db) => {

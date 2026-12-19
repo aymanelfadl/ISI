@@ -9,7 +9,7 @@ import { Preview } from '../preview/preview';
   selector: 'news-list',
   imports: [Icon, RouterLink, Preview],
   templateUrl: './list.html',
-  styleUrls: ['./list.css', './toolbar.css', './actions.css'],
+  styleUrls: ['./list.css', './actions.css'],
 })
 export class NewsList {
   readonly articles = computed(() => this.store.articles());
@@ -74,6 +74,7 @@ export class NewsList {
   }
   async archive(a: Article) {
     const restore = this.state(a) === 'Archivée';
+    if (!restore && !confirm('Archiver cette actualité et la retirer du site ?')) return;
     if (
       !(await this.store.save(
         {
