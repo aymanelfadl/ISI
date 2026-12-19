@@ -18,7 +18,9 @@
     >
       @if (site.sections['site.faculty_logo']; as logo) {
         @if (logo.image) {
-          <img [src]="logo.image" width="109" height="42" [alt]="logo.alt" />
+          <span class="faculty" [style.--faculty-logo]="`url('${logo.image}')`">
+            <img [src]="logo.image" width="109" height="42" [alt]="logo.alt" />
+          </span>
         }
       }
       @if (site.sections['site.master_logo']; as logo) {

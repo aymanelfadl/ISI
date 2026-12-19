@@ -22,6 +22,16 @@ header {
 .brand img {
   @apply min-w-0 max-w-full object-contain;
 }
+.faculty {
+  @apply relative block min-w-0;
+}
+/* Recolor only the caption below the badge, keeping the FSAC letters white. */
+.faculty::after {
+  content: '';
+  @apply absolute inset-0 bg-fsac;
+  mask: var(--faculty-logo) center / contain no-repeat;
+  clip-path: inset(70% 0 0);
+}
 .master {
   @apply min-w-0 pl-2.5;
   border-left: 1px solid var(--color-line);
