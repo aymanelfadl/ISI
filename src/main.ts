@@ -3,21 +3,11 @@ import { appConfig } from './app/app.config';
 import { App } from './app/app';
 
 import { loadPublished, PUBLIC_CONTENT } from '@shared/supabase/published';
-const homeOnly = location.pathname.replace(/\/+$/, '') === '';
 
-loadPublished(homeOnly)
+loadPublished()
   .then((content) =>
     bootstrapApplication(App, {
       providers: [...appConfig.providers, { provide: PUBLIC_CONTENT, useValue: content }],
-    }).then((app) => {
-      if (!homeOnly) return;
-      // Complete non-home content after Angular has rendered the initial route.
-      void loadPublished().then((complete) => {
-        content.failures.clear();
-        for (const failure of complete.failures) content.failures.add(failure);
-        Object.assign(content, complete, { failures: content.failures });
-        app.tick();
-      });
     }),
   )
   .catch(() => {
