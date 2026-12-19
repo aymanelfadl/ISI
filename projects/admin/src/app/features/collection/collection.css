@@ -66,3 +66,10 @@ p {
 [role='alert'] {
   color: #a52b21;
 }
+
+.entry small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-weight: 500;
+}

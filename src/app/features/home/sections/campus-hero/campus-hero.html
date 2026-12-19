@@ -1,38 +1,50 @@
-<section class="hero wrap" aria-labelledby="master-title">
-  <div class="intro">
-    <p class="welcome">Bienvenue dans votre prochain chapitre.</p>
-    <h1 id="master-title">
-      Master ISI
-      <svg class="underline" viewBox="0 0 140 15" aria-hidden="true">
-        <path d="M1 11Q51 -1 136 3Q141 4 137 6Q66 5 6 14Z" />
-        <path d="M27 14Q78 6 116 9Q117 10 106 10Q73 10 27 15Z" />
-      </svg>
-    </h1>
-    <p class="degree">Ingénierie des Systèmes Intelligents</p>
-    <p class="description">
-      Un lieu pour apprendre, expérimenter et construire ensemble les technologies de demain.
-    </p>
-    <p class="faculty">
-      <isi-icon name="bank" />
-      <span>
-        <strong>Faculté des Sciences Aïn Chock</strong>
-        Université Hassan II de Casablanca
-      </span>
-    </p>
-    <div class="actions">
-      <a class="action primary" routerLink="/programme">
-        Explorer le programme <isi-icon name="arrow-right" />
-      </a>
-      <a class="action admission" routerLink="/admission">
-        Admission <isi-icon name="arrow-right" />
-      </a>
+@if (site.sections['home.hero']; as section) {
+  <section class="hero wrap" aria-labelledby="master-title">
+    <div class="intro">
+      <p class="welcome">{{ section.eyebrow }}</p>
+      <h1 id="master-title">
+        {{ section.heading }}
+        <svg class="underline" viewBox="0 0 140 15" aria-hidden="true">
+          <path d="M1 11Q51 -1 136 3Q141 4 137 6Q66 5 6 14Z" />
+          <path d="M27 14Q78 6 116 9Q117 10 106 10Q73 10 27 15Z" />
+        </svg>
+      </h1>
+      <p class="degree">{{ section.details['degree'] }}</p>
+      <p class="description">
+        {{ section.body }}
+      </p>
+      @if (site.sections['site.identity']; as identity) {
+        <p class="faculty">
+          <isi-icon name="bank" />
+          <span>
+            <strong>{{ identity.details['faculty'] }}</strong>
+            {{ identity.details['university'] }}
+          </span>
+        </p>
+      }
+      <div class="actions">
+        @if (section.primary && section.primary_label) {
+          <a class="action primary" [routerLink]="section.primary">
+            {{ section.primary_label }} <isi-icon name="arrow-right" />
+          </a>
+        }
+        @if (section.secondary && section.secondary_label) {
+          <a class="action admission" [routerLink]="section.secondary">
+            {{ section.secondary_label }} <isi-icon name="arrow-right" />
+          </a>
+        }
+      </div>
     </div>
-  </div>
-  <isi-notebook-illustration />
-  <a class="discover" href="#parcours" aria-label="Découvrir les parcours">
-    Découvrir
-    <svg viewBox="0 0 41 42" aria-hidden="true">
-      <path d="M3 5C25 1 37 15 30 37M21 25Q25 31 30 38Q34 31 39 28" />
-    </svg>
-  </a>
-</section>
+    @if (site.sections['home.notebook']) {
+      <isi-notebook-illustration />
+    }
+    @if (site.sections['home.programme'] && section.details['discover']) {
+      <a class="discover" href="#parcours">
+        {{ section.details['discover'] }}
+        <svg viewBox="0 0 41 42" aria-hidden="true">
+          <path d="M3 5C25 1 37 15 30 37M21 25Q25 31 30 38Q34 31 39 28" />
+        </svg>
+      </a>
+    }
+  </section>
+}

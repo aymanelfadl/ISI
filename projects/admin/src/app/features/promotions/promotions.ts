@@ -12,6 +12,9 @@ import { Router, RouterLink } from '@angular/router';
 export class Promotions {
   readonly store = inject(PromotionStore);
 
+  constructor() {
+    if (this.store.ready() && !this.store.busy()) void this.store.load();
+  }
   private readonly router = inject(Router);
   readonly rows = computed(() =>
     this.store.groups().map((g) => ({
@@ -23,7 +26,24 @@ export class Promotions {
     })),
   );
   toggle(group: import('./promotion-store').Promotion) {
-    void this.store.toggle(group);
+    const people = group.students.filter((s) => s.published);
+    const action = group.published ? 'Dépublier' : 'Publier';
+    const impact =
+      people.length +
+      ' fiche(s) et ' +
+      this.store.countReviews(people) +
+      ' témoignage(s) associé(s)';
+    if (
+      confirm(
+        action +
+          ' la promotion ' +
+          group.year +
+          ' ? ' +
+          impact +
+          (group.published ? ' seront masqués.' : ' deviendront visibles.'),
+      )
+    )
+      void this.store.toggle(group);
   }
   start = 0;
   error = '';

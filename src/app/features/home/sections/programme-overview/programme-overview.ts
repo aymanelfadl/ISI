@@ -12,6 +12,8 @@ import { ProgrammeScene } from './programme-scene/programme-scene';
   styleUrl: './programme-overview.css',
 })
 export class ProgrammeOverview {
-  readonly tracks = inject(PUBLIC_CONTENT).programme.semesterModules.s3.options;
+  readonly site = inject(PUBLIC_CONTENT);
+
+  readonly tracks = this.site.programme.semesterModules.s3.options;
   readonly selectedTrack = signal(this.tracks[0]?.key ?? '');
 }

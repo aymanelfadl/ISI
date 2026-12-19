@@ -2,6 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 export interface Semester {
   id: number;
+  subtitle?: string | null;
+  description?: string | null;
   name: string;
 }
 export interface Track {
@@ -11,11 +13,7 @@ export interface Track {
 }
 
 export async function readSemesters(db: SupabaseClient) {
-  const { data, error } = await db
-    .from('semesters')
-    .select('id,name')
-    .order('id')
-    .returns<Semester[]>();
+  const { data, error } = await db.from('semesters').select('*').order('id').returns<Semester[]>();
   if (error) throw error;
   return data;
 }
@@ -30,8 +28,4 @@ export async function readTracks(db: SupabaseClient) {
   return data;
 }
 
-export const admissionSections = [
-  { key: 'eligibility', heading: 'Conditions d’accès' },
-  { key: 'documents', heading: 'Dossier' },
-  { key: 'selection', heading: 'Sélection' },
-];
+export const admissionKeys = ['eligibility', 'documents', 'selection'] as const;

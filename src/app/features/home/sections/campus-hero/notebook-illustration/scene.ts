@@ -1,3 +1,4 @@
+import type { NotebookContent } from './content/scientists';
 import { gsap } from 'gsap';
 import {
   DirectionalLight,
@@ -11,7 +12,11 @@ import {
 import { finishReading, introduce, moveCover, pose, turnPage, writeQuote } from './animation';
 import { createNotebook } from './models/notebook';
 
-export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
+export function createScene(
+  canvas: HTMLCanvasElement,
+  context: WebGL2RenderingContext,
+  content: NotebookContent,
+) {
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -29,7 +34,7 @@ export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   light.shadow.intensity = 0.56;
   light.shadow.radius = 5;
   const draw = () => renderer.render(scene, camera);
-  const notebook = createNotebook(draw);
+  const notebook = createNotebook(draw, content);
   notebook.book.traverse((item) => {
     if (item instanceof Mesh) item.castShadow = item.receiveShadow = true;
   });

@@ -1,6 +1,8 @@
-<isi-page-intro heading="Admission">Préparez votre candidature</isi-page-intro>
+@if (page) {
+  <isi-page-intro [heading]="page.heading">{{ page.intro }}</isi-page-intro>
+}
 <div class="wrap page-content">
-  @for (section of sections; track section.heading) {
+  @for (section of sections; track section.key) {
     <section>
       <h2>{{ section.heading }}</h2>
       <ul>
@@ -10,14 +12,21 @@
       </ul>
     </section>
   }
-  <h2>Questions fréquentes</h2>
-  @for (item of questions; track item.q) {
-    <details>
-      <summary>{{ item.q }}</summary>
-      <p>{{ item.a }}</p>
-    </details>
+  @if (questions.length && site.sections['admission.faq']; as faq) {
+    <h2>{{ faq.heading }}</h2>
+    @for (item of questions; track item.q) {
+      <details>
+        <summary>
+          @if (item.icon) {
+            <isi-icon [name]="item.icon" />
+          }
+          {{ item.q }}
+        </summary>
+        <p>{{ item.a }}</p>
+      </details>
+    }
   }
 </div>
-<isi-next-page path="/contact" heading="Nous contacter"
-  >Le secrétariat répond à vos questions.</isi-next-page
->
+@if (page?.next; as next) {
+  <isi-next-page [path]="next.path" [heading]="next.heading">{{ next.detail }}</isi-next-page>
+}

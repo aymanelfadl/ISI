@@ -4,6 +4,7 @@ import { adminClient } from './client';
 export interface Asset {
   id: string;
   path: string;
+  alt_text?: string | null;
   name: string;
 }
 export interface Attachment {

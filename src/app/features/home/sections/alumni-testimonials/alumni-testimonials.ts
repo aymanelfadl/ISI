@@ -11,7 +11,9 @@ import { ScrollReveal } from '@shared/directives/scroll-reveal';
   styleUrl: './alumni-testimonials.css',
 })
 export class AlumniTestimonials {
-  readonly testimonials = inject(PUBLIC_CONTENT).alumni.filter((graduate) => graduate.homepage);
+  readonly site = inject(PUBLIC_CONTENT);
+
+  readonly testimonials = this.site.homeReviews;
   readonly activeIndex = signal(0);
 
   changeTestimonial(direction: number) {

@@ -1,18 +1,22 @@
-<isi-page-intro heading="Alumni">Découvrez leurs parcours</isi-page-intro>
+@if (page) {
+  <isi-page-intro [heading]="page.heading">{{ page.intro }}</isi-page-intro>
+}
 @if (featured) {
-  <isi-feature-band
-    class="reverse"
-    image="assets/images/campus-walkway.png"
-    description="Allée du campus de la FSAC"
-  >
+  <isi-feature-band class="reverse" [image]="feature!.image" [description]="feature!.alt">
     <isi-icon name="quotes" />
     <blockquote>« {{ featured.review }} »</blockquote>
     <strong>{{ featured.name }}</strong>
-    <p>{{ featured.role }} chez {{ featured.company }} &nbsp; / &nbsp; {{ featured.promo }}</p>
+    <p>
+      {{ featured.role }}
+      @if (featured.company) {
+        chez {{ featured.company }}
+      }
+      &nbsp; / &nbsp; {{ featured.promo }}
+    </p>
   </isi-feature-band>
 }
 <div class="wrap page-content">
-  @if (!featured) {
+  @if (!site.alumni.length) {
     <p>Aucun témoignage publié.</p>
   }
   @for (graduate of graduates; track graduate.id) {
@@ -20,16 +24,23 @@
       <isi-icon name="graduation-cap" />
       <div>
         <h2>{{ graduate.name }}</h2>
-        <strong>{{ graduate.role }} / {{ graduate.promo }}</strong>
+        <strong>
+          @if (graduate.role) {
+            {{ graduate.role }} /
+          }
+          {{ graduate.promo }}</strong
+        >
         <p>{{ graduate.company }}</p>
       </div>
       <blockquote>« {{ graduate.review }} »</blockquote>
     </article>
   }
-  <a class="action primary" href="https://www.linkedin.com/company/master-isi-fsac/"
-    >Rejoindre le réseau sur LinkedIn <isi-icon name="linkedin-logo"
-  /></a>
+  @if (site.links['linkedin']; as link) {
+    <a class="action primary" [href]="link.url"
+      >{{ link.label }} <isi-icon name="linkedin-logo"
+    /></a>
+  }
 </div>
-<isi-next-page path="/promotions" heading="Les promotions"
-  >Retrouver une promotion du Master ISI</isi-next-page
->
+@if (page?.next; as next) {
+  <isi-next-page [path]="next.path" [heading]="next.heading">{{ next.detail }}</isi-next-page>
+}

@@ -1,6 +1,6 @@
 # Master ISI · Supabase
 
-Le schéma couvre les contenus dynamiques de l’administration. Le schéma éditorial prépare la gestion du carnet et des rubriques depuis Admin. Leur affichage actuel reste dans Angular. La série initiale de migrations ne charge ni les données de démonstration ni les portraits.
+Le schéma couvre les contenus dynamiques de l’administration. Admin gère le carnet et les rubriques avec le schéma éditorial. Le site public reste à raccorder à ces nouvelles données. La série initiale de migrations ne charge ni les données de démonstration ni les portraits.
 
 ## Relations
 
@@ -74,6 +74,7 @@ erDiagram
 | [20261217181500_article_homepage.sql](migrations/20261217181500_article_homepage.sql) | Mise à jour du choix d’affichage sur la page d’accueil |
 | [20261218144420_editorial_content.sql](migrations/20261218144420_editorial_content.sql) | Pages, rubriques, liens, carnet, programme, attributions et visibilité des médias |
 | [20261218144439_editorial_publication.sql](migrations/20261218144439_editorial_publication.sql) | Enregistrement des titres courts, dates, icônes et positions via `save_article` |
+| [20261218194651_save_coordinator.sql](migrations/20261218194651_save_coordinator.sql) | Transfert de la coordination et retrait du message précédent dans une transaction |
 
 Chaque fichier regroupe les tables du domaine, leurs contraintes, les index et les règles d’accès. Une table est protégée dès sa création. La visibilité des fichiers dépend de leurs références publiques, y compris les rubriques et les portraits du carnet.
 
@@ -105,4 +106,34 @@ Les migrations sont séparées de la reprise. Elles préservent les identifiants
 4. Les fichiers locaux sous `public/` correspondent aux chemins recensés dans `recovery_media`. Vérifier les types et importer uniquement les objets manquants via l’API Storage dans le bucket privé de développement. La reprise prépare les métadonnées. Elle ne transfère aucun fichier. Un même visuel peut avoir plusieurs usages.
 5. Le scénario historique complet retrouve huit pages, 26 rubriques, cinq fiches du carnet, huit éléments du programme et 22 leçons. Une base vide ne contient ni enseignants, ni modules, ni actualités. La simulation signale ces absences et évite de créer de fausses correspondances. Elle ne copie aucun étudiant ou témoignage et ne réactive aucune campagne.
 
-La reprise complète les champs vides des enregistrements compatibles. Elle conserve les rubriques déjà présentes par clé. L’ordre initial des partenaires est proposé seulement si le répertoire entier est sans sélection. En cas d’écart, examiner les conflits avant toute reprise supplémentaire. Pour les leçons, les libellés suivent l’ordre des appels de dessin. Pour les témoignages indépendants, attendre la prise en charge de ce mode par Admin et le site avant publication.
+La reprise complète les champs vides des enregistrements compatibles. Elle conserve les rubriques déjà présentes par clé. L’ordre initial des partenaires est proposé seulement si le répertoire entier est sans sélection. En cas d’écart, examiner les conflits avant toute reprise supplémentaire. Pour les leçons, les libellés suivent l’ordre des appels de dessin. Pour les témoignages indépendants, vérifier le nom et l’année autorisés avant publication.
+
+## Phase 4 — Édition dans Admin
+
+Les écrans **Accueil**, **Site** et **Programme → Présentation, semestres et leçons** nécessitent les migrations éditoriales. Sans ces tables, ils signalent que la base doit être mise à niveau. Les aperçus affichent la saisie en cours.
+
+Pour changer de coordonnateur, ouvrir la fiche de la personne dans **Enseignants**, cocher la coordination et la publication, puis confirmer le transfert. La fonction `save_coordinator` compare le titulaire attendu au titulaire actuel. Elle retire la citation de la publication et conserve le texte en brouillon. Relire le message, confirmer son attribution et sélectionner une image disponible dans **Accueil → Mot du coordonnateur** avant de republier.
+
+Les chiffres de sélection et les statuts des témoignages tiennent compte des fiches étudiantes et des promotions privées. Les choix d’images excluent les portraits associés à une fiche étudiante. Les droits de consultation des médias sont vérifiés avec une session de visiteur distincte.
+
+## Phase 5 — Site public
+
+Préparer une base de développement avec les migrations, la reprise et les médias avant de déployer cette version. Le site charge les contenus une fois par session de page avec un client anonyme distinct du compte Admin. Recharger la page après un enregistrement. Les titres de navigation sont publics dès leur enregistrement. Les rubriques, liens, fiches du carnet, éléments du programme et leçons doivent être publiés séparément. Le site ne remplace pas les brouillons par les anciennes données Angular.
+
+- Vérifier dans **Accueil** que le message, la photo et le coordonnateur correspondent. Un changement de titulaire masque la citation jusqu’à sa nouvelle validation. Une spécialité ne sert jamais de citation.
+- Contrôler les six panneaux du programme, les liens historiques vers les enseignants et le rendu après renommage d’un cours. Une leçon privée laisse la ligne du cours visible, sans tableau interactif.
+- Dans **Actualités**, comparer le corps de l’article dans l’aperçu et sur le site. Ils utilisent le même composant. Les titres courts, dates affichées et positions ne changent ni le slug ni les dates de publication. Le lien final de la série se règle dans la page Actualités. Garder la campagne expirée privée.
+- Les albums vides sont masqués. Une attribution indépendante doit être explicite. Une fiche étudiante privée ne peut jamais fournir le nom de remplacement d’un témoignage. Les sélections d’accueil et la mise en avant sur Alumni sont indépendantes.
+- Si les tables éditoriales sont absentes, un message permet de réessayer. Les autres requêtes restent indépendantes. Les tests Angular vérifient les huit routes, la visibilité, les liens, la lecture des médias et le rendu des articles avec des données de test. Les tests SQL vérifient les politiques et les écritures.
+
+## Phase 6 — Vérification de bout en bout
+
+Utiliser une instance Supabase locale jetable avec toutes les migrations, Auth, l’API de données et Storage en service. Préparer un compte de test autorisé dans `isi_private.admins`. Définir dans l’environnement du processus `LOCAL_SUPABASE_KEY` (clé publique locale), `LOCAL_ADMIN_EMAIL` et `LOCAL_ADMIN_PASSWORD`, puis exécuter depuis la racine du dépôt la commande suivante.
+
+```sh
+node scripts/test-local-editorial.mjs
+```
+
+Le [scénario de test](../scripts/test-local-editorial.mjs) utilise exclusivement `http://127.0.0.1:54321`. Il compare les droits du visiteur et de l’administrateur, publie puis retire une question, vérifie les états d’une actualité, sa sélection sur l’accueil et le téléchargement d’un PDF privé. Il contrôle aussi la visibilité des témoignages, les partenaires et le lien entre une leçon et son module après renommage. Il crée des données temporaires et les supprime en fin d’exécution, y compris en cas d’échec d’une assertion.
+
+Pour la comparaison visuelle, vérifier l’accueil et les pages de détail à 390 et 1360 px. Publier, modifier puis retirer le message du coordonnateur dans Admin et recharger le site à chaque étape. Vérifier aussi les pictogrammes après réouverture d’un article. La reprise initiale restaure les pictogrammes uniquement si le titre et le HTML correspondent aux données d’origine et si les champs de présentation sont vierges. Elle vérifie séparément le résumé historique de l’article IRICT à la une. Une seconde simulation doit indiquer zéro modification.

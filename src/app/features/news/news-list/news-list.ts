@@ -14,10 +14,13 @@ import { NewsArticle } from '../news-article/news-article';
   styleUrl: './news-list.css',
 })
 export class NewsList {
+  readonly site = inject(PUBLIC_CONTENT);
+  readonly page = this.site.pages['actualites'];
+
   readonly homepage = input(false);
-  readonly stories = inject(PUBLIC_CONTENT).news;
+  readonly stories = this.site.news;
   readonly lead = this.stories.find((a) => a.lead) ?? this.stories[0];
   get articles() {
-    return this.stories.filter((a) => (this.homepage() ? a.homepage : a !== this.lead));
+    return this.homepage() ? this.site.homeNews : this.stories.filter((a) => a !== this.lead);
   }
 }

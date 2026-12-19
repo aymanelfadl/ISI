@@ -13,6 +13,9 @@ import { Block, Course, ProgrammeStore } from './programme-store';
 export class Programme {
   readonly store = inject(ProgrammeStore);
 
+  constructor() {
+    if (this.store.ready() && !this.store.busy()) void this.store.load();
+  }
   readonly semester = signal(1);
   readonly blocks = computed(() =>
     this.store.blocks().filter((b) => b.semester === this.semester()),

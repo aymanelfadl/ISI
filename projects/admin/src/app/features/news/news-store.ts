@@ -15,6 +15,7 @@ function localTime(value: string | null) {
 @Injectable({ providedIn: 'root' })
 export class NewsStore {
   readonly connect = inject(contentClient);
+  readonly extended = signal(false);
   readonly categories = signal<string[]>([]);
   readonly articles = signal<Article[]>([]);
   readonly now = signal(Date.now());
@@ -31,6 +32,11 @@ export class NewsStore {
         db.from('news_categories').select('name').order('name').returns<{ name: string }[]>(),
       ]);
       if (categories.error) throw categories.error;
+      this.extended.set(
+        rows.length
+          ? 'headline' in rows[0]
+          : !(await db.from('articles').select('headline', { head: true })).error,
+      );
       this.categories.set(categories.data.map((c) => c.name));
       this.articles.set(
         rows.map((a) => ({
@@ -67,6 +73,16 @@ export class NewsStore {
           id: a.id,
           slug: a.slug || a.id,
           title: a.title,
+          ...(this.extended()
+            ? {
+                headline: a.headline?.trim() || null,
+                icon: a.icon || null,
+                display_date: a.display_date || null,
+                date_precision: a.display_date ? a.date_precision || 'day' : null,
+                position: a.position ?? null,
+                home_position: a.home_position ?? null,
+              }
+            : {}),
           category: a.category,
           author: a.author,
           excerpt: a.excerpt,

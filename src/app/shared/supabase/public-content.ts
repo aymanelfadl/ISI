@@ -1,11 +1,25 @@
+import {
+  pageKeys,
+  keyed,
+  position,
+  homePosition,
+  sitePages,
+  type Page,
+  type Section,
+  type SiteLink,
+  type NotebookEntry,
+  type ProgrammeItem,
+  type ModuleLesson,
+} from './editorial';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { readArticles } from './articles';
 import { readRosters } from './rosters';
 import { signMedia, type Asset } from './media';
-import { admissionSections, readSemesters, readTracks } from './curriculum';
+import { admissionKeys, readSemesters, readTracks } from './curriculum';
 import { createAlbum } from '../../features/promotions/data/album';
 
 interface Teacher {
+  short_name?: string | null;
   id: string;
   name: string;
   role: string;
@@ -14,6 +28,9 @@ interface Teacher {
   coordinator: boolean;
 }
 interface Module {
+  id: string;
+  anchor: string | null;
+  legacy_anchors: string[];
   name: string;
   semester_id: number;
   track_code: string | null;
@@ -22,11 +39,18 @@ interface Module {
   icon: string;
 }
 interface Employer {
+  home_position: number | null;
   id: string;
   name: string;
   logo: Asset | null;
 }
 interface Review {
+  student_id: string | null;
+  byline_name: string | null;
+  byline_year: number | null;
+  position: number | null;
+  home_position: number | null;
+  featured: boolean;
   id: string;
   job_title: string | null;
   review: string;
@@ -35,6 +59,7 @@ interface Review {
   company: { name: string } | null;
 }
 interface Contact {
+  footer_address: string | null;
   email: string;
   phone: string | null;
   mobile: string | null;
@@ -45,6 +70,17 @@ interface Contact {
   itinerary_url: string | null;
   opening_hours: Partial<Record<'week' | 'friday' | 'weekend', string>>;
 }
+
+const imageRequired = [
+  'site.faculty_logo',
+  'site.master_logo',
+  'site.footer_logo',
+  'home.notebook',
+  'home.faculty',
+  'home.admission',
+  'alumni.feature',
+  'contact.campus',
+];
 
 export async function publishedContent(db: SupabaseClient) {
   // Keep independent sections available when one query fails.
@@ -57,12 +93,12 @@ export async function publishedContent(db: SupabaseClient) {
       return [];
     }
   }
-  async function rows<T>(table: string, columns = '*', order = 'id') {
+  async function rows<T>(table: string, columns = '*', order = 'id', tie = 'id') {
     const query = db.from(table).select(columns).order(order);
-    if (order !== 'id') query.order('id');
+    if (order !== tie) query.order(tie);
     const { data, error } = await query.returns<T[]>();
     if (error) throw error;
-    return data;
+    return data.filter((row) => (row as { published?: boolean }).published !== false);
   }
   const [
     articles,
@@ -76,6 +112,12 @@ export async function publishedContent(db: SupabaseClient) {
     reviews,
     semesters,
     tracks,
+    pageRows,
+    sectionRows,
+    linkRows,
+    entries,
+    programmeItems,
+    lessons,
   ] = await Promise.all([
     isolate('articles', readArticles(db)),
     isolate('promotions', readRosters(db)),
@@ -83,34 +125,106 @@ export async function publishedContent(db: SupabaseClient) {
     isolate('modules', rows<Module>('modules', '*', 'position')),
     isolate(
       'admission_faq',
-      rows<{ question: string; answer: string }>('admission_faq', '*', 'position'),
+      rows<{ question: string; answer: string; icon: string }>('admission_faq', '*', 'position'),
     ),
     isolate(
       'admission_items',
       rows<{ section: string; label: string; icon: string }>('admission_items', '*', 'position'),
     ),
     isolate('contact', rows<Contact>('contact')),
-    isolate('employers', rows<Employer>('employers', 'id,name,logo:assets(id,path,name)', 'name')),
+    isolate(
+      'employers',
+      rows<Employer>('employers', '*,logo:assets(id,path,name,alt_text)', 'name'),
+    ),
     isolate(
       'testimonials',
       rows<Review>(
         'testimonials',
-        'id,job_title,review,homepage,student:students(name,promotion:promotions(start_year)),company:employers(name)',
+        '*,student:students(name,promotion:promotions(start_year)),company:employers(name)',
       ),
     ),
     isolate('semesters', readSemesters(db)),
     isolate('tracks', readTracks(db)),
+    isolate('site_pages', rows<Page>('site_pages', '*', 'key', 'key')),
+    isolate(
+      'site_sections',
+      rows<Section>('site_sections', '*,image:assets(id,path,name,alt_text)', 'key', 'key'),
+    ),
+    isolate('site_links', rows<SiteLink>('site_links', '*', 'key', 'key')),
+    isolate(
+      'notebook_entries',
+      rows<NotebookEntry>(
+        'notebook_entries',
+        '*,portrait:assets(id,path,name,alt_text)',
+        'position',
+      ),
+    ),
+    isolate('programme_items', rows<ProgrammeItem>('programme_items', '*', 'position')),
+    isolate('module_lessons', rows<ModuleLesson>('module_lessons', '*', 'module_id', 'module_id')),
   ]);
-  const logo = await signMedia(
-    db,
-    companies.map((c) => c.logo),
-  ).catch(() => {
-    failures.add('employers');
-    return () => '';
-  });
+  async function media(source: string, files: (Asset | null)[]) {
+    try {
+      return await signMedia(db, files);
+    } catch {
+      failures.add(source);
+      return () => '';
+    }
+  }
+  const [logo, image, portrait] = await Promise.all([
+    media(
+      'employers',
+      companies.map((c) => c.logo),
+    ),
+    media(
+      'site_sections',
+      sectionRows.map((r) => r.image),
+    ),
+    media(
+      'notebook_entries',
+      entries.map((r) => r.portrait),
+    ),
+  ]);
+  const { pages, navigation, path } = sitePages(pageRows);
+  const links = keyed(linkRows.filter((link) => /^https:\/\//.test(link.url)));
+  const sections = keyed(
+    sectionRows
+      .filter((r) => {
+        if (!imageRequired.includes(r.key) || image(r.image)) return true;
+        failures.add('site_sections');
+        return false;
+      })
+      .filter(
+        (r) =>
+          r.key !== 'home.faculty' || people.some((t) => t.coordinator && t.id === r.speaker_id),
+      )
+      .map((r) => ({
+        ...r,
+        details: r.details ?? {},
+        image: image(r.image),
+        alt: r.image?.alt_text ?? '',
+        primary: path(r.primary_page_key),
+        secondary: path(r.secondary_page_key),
+      })),
+  );
+  const notebook = sections['home.notebook']
+    ? entries
+        .filter((r) => !!portrait(r.portrait))
+        .sort(position)
+        .map((r) => ({
+          ...r,
+          portrait: portrait(r.portrait),
+          diagram: r.diagram_key,
+          lines: r.quote_lines,
+          source: r.source_url,
+        }))
+    : [];
+  if (sections['home.notebook'] && entries.length !== notebook.length)
+    failures.add('notebook_entries');
+  const lessonByModule = new Map(lessons.map((l) => [l.module_id, l]));
   const teachers = people.map((t) => ({
     id: t.id,
     name: t.name,
+    shortName: t.short_name,
     title: t.academic_title || t.role,
     speciality: t.speciality ?? '',
     coordinator: t.coordinator,
@@ -123,22 +237,27 @@ export async function publishedContent(db: SupabaseClient) {
         const teacher = m.teacher_id ? byId.get(m.teacher_id) : undefined;
         return {
           name: m.name,
+          id: m.id,
+          anchor: m.anchor,
+          legacy_anchors: m.legacy_anchors,
+          lesson: lessonByModule.get(m.id),
           icon: m.icon,
           teacherId: teacher?.id,
-          prof: teacher?.name ?? m.external_instructor ?? '',
+          prof: teacher?.shortName ?? teacher?.name ?? m.external_instructor ?? '',
         };
       });
   }
-  const semester = (id: number) => ({
-    name: semesters.find((s) => s.id === id)?.name ?? '',
-    modules: courses(id),
-  });
+  const semester = (id: number) => {
+    const record = semesters.find((s) => s.id === id);
+    return { ...record, name: record?.name ?? '', modules: courses(id) };
+  };
+  const third = semester(3);
   const semesterModules = {
     s1: semester(1),
     s2: semester(2),
     s3: {
-      name: semesters.find((s) => s.id === 3)?.name ?? '',
-      commonModules: courses(3),
+      ...third,
+      commonModules: third.modules,
       options: tracks.map((t) => ({
         key: t.code,
         shortName: t.name,
@@ -149,20 +268,93 @@ export async function publishedContent(db: SupabaseClient) {
     s4: semester(4),
   };
   const albums = rosters
+    .filter((r) => r.published !== false)
+    .map((r) => ({ ...r, students: r.students.filter((s) => s.published !== false) }))
     .filter((r) => r.students.length)
     .reverse()
     .map(createAlbum);
+  const partners = companies.map((r) => ({
+    id: r.id,
+    name: r.name,
+    logo: logo(r.logo),
+    alt: r.logo?.alt_text || r.name,
+    home_position: r.home_position,
+  }));
+  const alumni = reviews.sort(position).flatMap((r) => {
+    const independent = r.student_id === null;
+    const name = independent ? r.byline_name : r.student?.name;
+    const promo = independent ? r.byline_year : r.student?.promotion?.start_year;
+    if (!name || !promo) return [];
+    return [
+      {
+        id: r.id,
+        name,
+        company: r.company?.name ?? '',
+        promo,
+        role: r.job_title ?? '',
+        review: r.review,
+        homepage: r.homepage,
+        home_position: r.home_position,
+        featured: r.featured,
+      },
+    ];
+  });
+  const now = Date.now();
+  const news = articles
+    .filter(
+      (a) =>
+        a.state === 'published' &&
+        Date.parse(a.publish_at) <= now &&
+        (!a.archive_at || Date.parse(a.archive_at) > now),
+    )
+    .sort(position)
+    .map((a) => {
+      const date = new Date(a.display_date ? a.display_date + 'T12:00:00Z' : a.publish_at);
+      const monthLabel = date.toLocaleDateString('fr-FR', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+      return {
+        ...a,
+        headline: a.headline || a.title,
+        icon: a.icon || 'newspaper',
+        alt: a.cover?.alt_text ?? '',
+        month: (a.display_date || a.publish_at).slice(0, 7),
+        monthLabel,
+        date:
+          a.date_precision === 'month'
+            ? monthLabel
+            : date.toLocaleDateString('fr-FR', { timeZone: 'UTC' }),
+      };
+    });
   const c = contacts[0];
   return {
     failures,
+    pages,
+    navigation: navigation.length
+      ? navigation
+      : pageKeys.map((key) => ({
+          path: key === 'home' ? '' : key,
+          label: key === 'home' ? 'Accueil' : key,
+          icon: 'arrow-right',
+        })),
+    sections,
+    links,
+    notebook,
     albums,
     teachers,
-    programme: { semesterModules },
+    programme: {
+      semesterModules,
+      facts: programmeItems.filter((i) => i.kind === 'fact').sort(position),
+      careers: programmeItems.filter((i) => i.kind === 'career').sort(position),
+    },
     contact: {
       email: c?.email ?? '',
       phone: c?.phone ?? '',
       mobile: c?.mobile ?? '',
       address: c?.address ?? '',
+      footerAddress: c?.footer_address ?? c?.address ?? '',
       locationName: c?.location_name ?? '',
       googleMapsLink: c?.maps_url ?? '',
       googleMapsEmbed: c?.maps_embed ?? '',
@@ -170,40 +362,20 @@ export async function publishedContent(db: SupabaseClient) {
       openingHours: { week: '', friday: '', weekend: '', ...c?.opening_hours },
     },
     admission: {
-      faq: faq.map((f) => ({ q: f.question, a: f.answer })),
-      sections: admissionSections.map((section) => ({
-        heading: section.heading,
+      faq: faq.map((f) => ({ q: f.question, a: f.answer, icon: f.icon })),
+      sections: admissionKeys.map((key) => ({
+        key,
+        heading: sections['admission.' + key]?.heading,
         items: items
-          .filter((r) => r.section === section.key)
+          .filter((r) => r.section === key)
           .map((r) => ({ label: r.label, icon: r.icon })),
       })),
     },
-    partners: companies.map((r) => ({ id: r.id, name: r.name, logo: logo(r.logo) })),
-    alumni: reviews.flatMap((r) =>
-      r.student
-        ? [
-            {
-              id: r.id,
-              name: r.student.name,
-              company: r.company?.name ?? '',
-              promo: r.student.promotion?.start_year,
-              role: r.job_title ?? '',
-              review: r.review,
-              homepage: r.homepage,
-            },
-          ]
-        : [],
-    ),
-    news: articles.map((a) => ({
-      ...a,
-      headline: a.title,
-      icon: 'newspaper',
-      month: a.publish_at.slice(0, 7),
-      monthLabel: new Date(a.publish_at).toLocaleDateString('fr-FR', {
-        month: 'long',
-        year: 'numeric',
-      }),
-      date: new Date(a.publish_at).toLocaleDateString('fr-FR'),
-    })),
+    partners,
+    homePartners: partners.filter((r) => r.home_position != null).sort(homePosition),
+    alumni,
+    homeReviews: alumni.filter((r) => r.homepage).sort(homePosition),
+    news,
+    homeNews: news.filter((a) => a.homepage).sort(homePosition),
   };
 }

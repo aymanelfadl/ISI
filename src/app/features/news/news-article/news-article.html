@@ -2,7 +2,7 @@
 <a [routerLink]="['/actualites', story.slug]">
   @if (story.image) {
     <div class="photo">
-      <img [ngSrc]="story.image" alt="" fill />
+      <img [ngSrc]="story.image" [alt]="story.alt" fill />
     </div>
   }
   <div class="metadata">

@@ -1,4 +1,5 @@
-import { Component, computed, signal } from '@angular/core';
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { inject, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '@shared/ui/icon/icon';
 import { SiteMenu } from './site-menu/site-menu';
@@ -13,8 +14,10 @@ import { SiteMenu } from './site-menu/site-menu';
   },
 })
 export class SiteHeader {
-  readonly faculty = 'Faculté des Sciences Aïn Chock';
-  readonly university = 'Université Hassan II';
+  readonly site = inject(PUBLIC_CONTENT);
+  readonly identity = this.site.sections['site.identity'];
+  readonly portal = this.site.links['student_portal'];
+
   private readonly openedBy = signal<'hover' | 'press' | null>(null);
   readonly menuOpen = computed(() => this.openedBy() !== null);
 

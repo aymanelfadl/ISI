@@ -1,3 +1,4 @@
+import { siteFixture } from '../navigation.fixture';
 import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -9,7 +10,7 @@ async function setupHeader() {
     providers: [
       {
         provide: PUBLIC_CONTENT,
-        useValue: { failures: new Set(), contact: { phone: '', itineraryLink: '' } },
+        useValue: siteFixture,
       },
       provideRouter([
         { path: '', children: [] },

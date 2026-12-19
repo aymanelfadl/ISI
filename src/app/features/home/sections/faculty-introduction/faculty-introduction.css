@@ -34,7 +34,7 @@ figure {
   margin: 29px 0 25px;
 }
 
-figure p {
+blockquote {
   @apply m-0 font-semibold;
   font-size: 1.4375rem;
   line-height: 34px;
@@ -80,7 +80,7 @@ strong {
     @apply mt-5;
   }
 
-  figure p {
+  blockquote {
     font-size: 1.125rem;
     line-height: 27px;
   }

@@ -20,7 +20,9 @@
         />
       }
     }
-    <text x="400" y="192" class="title">MASTER ISI</text>
+    <text x="400" y="192" class="title">
+      {{ site.sections['site.identity']?.heading?.toUpperCase() }}
+    </text>
     <g transform="translate(400 444)">
       <circle r="197" stroke-dasharray="1 12" stroke-linecap="round" />
       <circle r="180" />
@@ -42,9 +44,11 @@
         d="M-288 0H-215 M215 0H288 M-245 -12L-257 0L-245 12L-233 0Z M245 -12L257 0L245 12L233 0Z"
       />
     </g>
-    <text x="400" y="746" class="album">Album de promotion</text>
+    <text x="400" y="746" class="album">{{ site.sections['promotions.cover']?.heading }}</text>
     <text x="400" y="819" class="year">{{ album().year }}</text>
     <path d="M170 881H272 M528 881H630" stroke-width="2" />
-    <text x="400" y="894" class="volume">TOME {{ album().volume }}</text>
+    <text x="400" y="894" class="volume">
+      {{ site.sections['promotions.cover']?.details?.['volume_prefix'] }} {{ album().volume }}
+    </text>
   </g>
 </svg>

@@ -84,7 +84,8 @@ export function createPortraitPage(plate: Pen, author: Scientist, redraw: () => 
     plate.restore();
     refresh();
   };
-  photo.src = 'assets/images/notebook/' + author.portrait;
+  photo.crossOrigin = 'anonymous';
+  photo.src = author.portrait;
 
   return {
     map,

@@ -1,35 +1,37 @@
 @for (row of rows(); track row) {
   @if (row === 'board') {
     @if (selected(); as person) {
-      @let lesson = person.lesson;
-      <figure [id]="person.anchor + '-board'" class="lesson" [attr.aria-label]="person.name">
-        <div class="board">
-          @defer (on immediate) {
-            <isi-living-board [lesson]="lesson" />
-          } @placeholder {
-            <div class="placeholder"></div>
-          }
-        </div>
-        <figcaption>
-          <span class="eyebrow">Module associé</span>
-          <h3>{{ lesson.moduleTitle }}</h3>
-          <p>{{ lesson.definition }}</p>
-        </figcaption>
-      </figure>
+      @if (person.lesson; as lesson) {
+        <figure [id]="person.anchor + '-board'" class="lesson" [attr.aria-label]="person.name">
+          <div class="board">
+            @defer (on immediate) {
+              <isi-living-board [lesson]="lesson" />
+            } @placeholder {
+              <div class="placeholder"></div>
+            }
+          </div>
+          <figcaption>
+            <span class="eyebrow">Module associé</span>
+            <h3>{{ lesson.moduleTitle }}</h3>
+            <p>{{ lesson.definition }}</p>
+          </figcaption>
+        </figure>
+      }
     }
   } @else {
     <button
       type="button"
       #button
       class="teacher"
-      [id]="row.anchor"
+      [id]="row.matches(fragment()) ? fragment() : row.anchor"
+      [disabled]="!row.lesson"
       [attr.aria-expanded]="selected() === row"
       [attr.aria-controls]="selected() === row ? row.anchor + '-board' : null"
       (click)="toggle(row, button)"
     >
       <isi-icon [name]="row.icon" />
       <span class="name">{{ row.name }}</span>
-      <span>{{ row.lesson.moduleTitle }}</span>
+      <span>{{ row.moduleTitle }}</span>
       <small>{{ row.title }}</small>
     </button>
   }

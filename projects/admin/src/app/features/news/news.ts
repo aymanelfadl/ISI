@@ -8,6 +8,12 @@ export interface Article {
   body: string;
   image: string;
   slug?: string;
+  headline?: string | null;
+  icon?: string | null;
+  display_date?: string | null;
+  date_precision?: string | null;
+  position?: number | null;
+  home_position?: number | null;
   homepage?: boolean;
   coverId?: string;
   attachments: (File | import('@shared/supabase/media').Attachment)[];

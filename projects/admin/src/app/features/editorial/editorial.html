@@ -1,0 +1,312 @@
+<div class="heading">
+  <div>
+    @if (area === 'programme/contenu') {
+      <a routerLink="/programme"><isi-icon name="arrow-left" /> Retour aux modules</a>
+    }
+    <h1>{{ route['label'] }}</h1>
+  </div>
+  <button class="outline" [disabled]="busy()" (click)="load(tab, selected()?.[primary])">
+    Actualiser
+  </button>
+</div>
+<section class="panel">
+  <nav class="section-tabs" aria-label="Contenu éditorial">
+    @for (group of groups; track group[0]) {
+      <button [disabled]="busy()" [attr.aria-pressed]="tab === group[0]" (click)="load(group[0])">
+        {{ group[1] }}
+      </button>
+    }
+  </nav>
+  @if (!loaded) {
+    @if (busy()) {
+      <p class="notice" role="status">Chargement…</p>
+    }
+    @if (error()) {
+      <p class="notice" role="alert">{{ error() }}</p>
+    }
+  } @else {
+    <div class="workspace">
+      <nav class="records" aria-label="Éléments">
+        @if (canAdd) {
+          <button class="add" [disabled]="busy()" (click)="add()">
+            <isi-icon name="plus" /> Ajouter
+          </button>
+        }
+        @for (item of rows(); track item[primary]) {
+          <button
+            [disabled]="busy()"
+            [attr.aria-pressed]="selected() === item"
+            (click)="select(item)"
+          >
+            <strong>{{ title(item) }}</strong>
+            <small [class.live]="status(item) === 'Publié'">{{ status(item) }}</small>
+          </button>
+        }
+      </nav>
+      @if (selected(); as row) {
+        <form ngNativeValidate (ngSubmit)="save()">
+          <div class="between row">
+            <h2>{{ title(row) }}</h2>
+            @if (owners[row['key']]; as owner) {
+              <a
+                [routerLink]="['/', owner[0]]"
+                [queryParams]="row['key'] === 'home.partners' ? { onglet: 'employers' } : null"
+                >{{ owner[1] }} ↗</a
+              >
+            }
+          </div>
+          @if (selection?.[row['key']]; as items) {
+            <div class="speaker">
+              <strong>Sélection pour l’accueil · {{ items.length }}</strong>
+              @if (items.length) {
+                <ol>
+                  @for (item of items; track $index) {
+                    <li>{{ item }}</li>
+                  }
+                </ol>
+              } @else {
+                <p>Aucun élément public sélectionné. La rubrique sera masquée.</p>
+              }
+            </div>
+          }
+          @if (!parentVisible) {
+            <p>La rubrique parente est en brouillon. Cet élément restera masqué.</p>
+          }
+          @if (row['blocked']) {
+            <p>
+              Cette leçon restera masquée tant que le module et son enseignant ne sont pas publiés.
+            </p>
+          }
+          @if (tab === 'categories') {
+            <p>Modifier ce nom change la catégorie de toutes les actualités associées.</p>
+          }
+          <fieldset [disabled]="busy()">
+            @if (faculty) {
+              <div class="speaker">
+                @if (coordinator; as teacher) {
+                  <strong>{{ teacher['name'] }}</strong>
+                  <p>{{ teacher['academic_title'] || teacher['role'] }}</p>
+                  <label class="check"
+                    ><input
+                      type="checkbox"
+                      name="speaker"
+                      [(ngModel)]="approved"
+                      (ngModelChange)="change()"
+                    />Je confirme que ce message est celui de cette personne.</label
+                  >
+                } @else {
+                  <p>
+                    Aucun coordonnateur publié. Choisissez un enseignant avant de publier ce
+                    message.
+                  </p>
+                }
+              </div>
+            }
+            @for (f of fields; track f.name) {
+              <label [class.full]="f.kind === 'long' || f.kind === 'lines' || f.kind === 'image'">
+                <span>{{ f.label }}{{ f.required ? ' *' : '' }}</span>
+                @if (f.kind === 'long' || f.kind === 'lines') {
+                  <textarea
+                    [name]="f.name"
+                    [required]="f.required"
+                    dir="auto"
+                    rows="4"
+                    [(ngModel)]="values[f.name]"
+                    (ngModelChange)="change()"
+                  ></textarea>
+                  @if (f.name === 'labels') {
+                    <small
+                      >{{ diagrams[values['diagram_key']]?.[1] ?? '—' }} lignes attendues dans
+                      l’ordre du dessin</small
+                    >
+                  }
+                } @else if (f.kind === 'text' || f.kind === 'url' || f.kind === 'number') {
+                  @if (f.kind === 'number') {
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      [name]="f.name"
+                      [required]="f.required"
+                      [(ngModel)]="values[f.name]"
+                      (ngModelChange)="change()"
+                    />
+                  } @else {
+                    <input
+                      [type]="f.kind"
+                      [name]="f.name"
+                      dir="auto"
+                      [required]="f.required"
+                      [(ngModel)]="values[f.name]"
+                      (ngModelChange)="change()"
+                    />
+                  }
+                } @else {
+                  <select
+                    [name]="f.name"
+                    [required]="f.required"
+                    [(ngModel)]="values[f.name]"
+                    (ngModelChange)="change()"
+                  >
+                    <option [ngValue]="null">—</option>
+                    @switch (f.kind) {
+                      @case ('icon') {
+                        @for (i of icons; track i) {
+                          <option [value]="i">{{ i }}</option>
+                        }
+                      }
+                      @case ('page') {
+                        @for (p of pages; track p['key']) {
+                          @if (
+                            (!faculty || p['key'] === 'enseignants') &&
+                            (tab !== 'pages' || p['key'] !== row['key'])
+                          ) {
+                            <option [value]="p['key']">{{ p['nav_label'] }}</option>
+                          }
+                        }
+                      }
+                      @case ('image') {
+                        @for (a of images; track a['id']) {
+                          <option [value]="a['id']">
+                            {{ a['name'] }} {{ a['url'] ? '' : '· indisponible' }}
+                          </option>
+                        }
+                      }
+                      @case ('diagram') {
+                        @for (d of entries(diagrams); track d[0]) {
+                          <option [value]="d[0]">{{ d[1][0] }}</option>
+                        }
+                      }
+                      @case ('illustration') {
+                        @for (d of entries(illustrations); track d[0]) {
+                          <option [value]="d[0]">{{ d[1] }}</option>
+                        }
+                      }
+                      @case ('language') {
+                        @for (d of entries(languages); track d[0]) {
+                          <option [value]="d[0]">{{ d[1] }}</option>
+                        }
+                      }
+                    }
+                  </select>
+                }
+              </label>
+              @if (f.kind === 'image') {
+                <p class="full">
+                  {{ photo?.['alt_text'] || 'Texte alternatif à compléter' }} ·
+                  <a routerLink="/medias">Ouvrir la médiathèque ↗</a>
+                </p>
+              }
+            }
+            @if (hasPublication) {
+              <label class="check full"
+                ><input
+                  type="checkbox"
+                  name="published"
+                  [(ngModel)]="published"
+                  (ngModelChange)="change()"
+                />Publier cet élément</label
+              >
+            }
+          </fieldset>
+          @if (error()) {
+            <p role="alert">{{ error() }}</p>
+          }
+          @if (feedback()) {
+            <p class="live" role="status">{{ feedback() }}</p>
+          }
+          <div class="row actions">
+            <button class="primary" [disabled]="busy() || (!dirty && !row['newRecord'])">
+              {{
+                busy()
+                  ? 'Enregistrement…'
+                  : row['published'] && !published
+                    ? 'Retirer de la publication'
+                    : published && !row['published']
+                      ? 'Publier'
+                      : 'Enregistrer'
+              }}
+            </button>
+            <button
+              type="button"
+              class="outline"
+              [disabled]="busy() || !dirty"
+              (click)="select(row, true)"
+            >
+              Annuler
+            </button>
+          </div>
+          <div class="preview-head row between">
+            <h3>Aperçu du contenu</h3>
+            <button
+              class="outline"
+              type="button"
+              [attr.aria-pressed]="compact()"
+              (click)="compact.set(!compact())"
+            >
+              <isi-icon [name]="compact() ? 'browser' : 'device-mobile'" />{{
+                compact() ? 'Large' : 'Mobile'
+              }}
+            </button>
+          </div>
+          <section class="preview" [class.narrow]="compact()" [class.faculty]="faculty">
+            @if (photo?.['url']) {
+              <img [src]="photo?.['url']" [alt]="photo?.['alt_text'] || ''" />
+            }
+            <div>
+              @if (values['eyebrow']) {
+                <small>{{ values['eyebrow'] }}</small>
+              }
+              @if (values['icon'] || values['nav_icon']) {
+                <isi-icon [name]="values['icon'] || values['nav_icon']" />
+              }
+              <h2 dir="auto">
+                {{
+                  values['heading'] ||
+                    values['name'] ||
+                    values['label'] ||
+                    values['details.faculty']
+                }}
+              </h2>
+              @if (faculty) {
+                <blockquote>« {{ values['body'] }} »</blockquote>
+                @if (approvedSpeaker; as sp) {
+                  <b>{{ sp['name'] }}</b>
+                  <p>{{ sp['academic_title'] || sp['role'] }}</p>
+                } @else {
+                  <p>Attribution à confirmer</p>
+                }
+              } @else {
+                <p dir="auto">
+                  {{ values['details.degree'] || values['subtitle'] || values['caption'] }}
+                </p>
+                <p dir="auto">
+                  {{
+                    values['body'] ||
+                      values['value'] ||
+                      values['description'] ||
+                      values['intro'] ||
+                      values['definition'] ||
+                      values['quote_lines'] ||
+                      values['url']
+                  }}
+                </p>
+                @if (values['labels']) {
+                  <p>{{ values['labels'] }}</p>
+                }
+              }
+              @if (values['primary_label']) {
+                <strong>{{ values['primary_label'] }} →</strong>
+              }
+              @if (values['secondary_label']) {
+                <strong>{{ values['secondary_label'] }} →</strong>
+              }
+            </div>
+          </section>
+        </form>
+      } @else {
+        <p class="notice">Aucun élément disponible.</p>
+      }
+    </div>
+  }
+</section>

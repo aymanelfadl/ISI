@@ -1,4 +1,8 @@
 export interface Course {
+  id: string;
+  anchor?: string | null;
+  legacy_anchors?: string[];
+  lesson?: import('./supabase/editorial').ModuleLesson;
   name: string;
   prof: string;
   icon: string;
@@ -7,11 +11,5 @@ export interface Course {
 
 // One professor can teach several courses, even within the same programme.
 export function teacherAnchor(course: Course) {
-  const module = course.name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .match(/[a-z0-9]+/g)
-    ?.join('-');
-  return `enseignant-${course.teacherId}-${module}`;
+  return course.anchor || 'module-' + course.id;
 }

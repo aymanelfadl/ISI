@@ -4,6 +4,7 @@ export const blue = '#88d9ff';
 
 export interface Lesson {
   heading: string;
+  labels: string[];
   moduleTitle: string;
   definition: string;
   draw: (chalk: Chalk) => void;
@@ -21,7 +22,12 @@ export class Chalk {
   private flows: SVGPathElement[] = [];
   private length = 0;
 
-  constructor(lesson: Lesson) {
+  private labelIndex = 0;
+  label(x: number, y: number, size: number, color = white) {
+    const label = this.lesson.labels[this.labelIndex++];
+    if (label) this.text(label, x, y, size, color);
+  }
+  constructor(private readonly lesson: Lesson) {
     this.text(lesson.heading, 450, 61, 46);
     this.line('M 312 81 Q 441 72 588 80', orange, 4);
     lesson.draw(this);
@@ -59,7 +65,7 @@ export class Chalk {
         ctx.rect(x - w / 2, y - size, w * progress, size * 1.4);
         ctx.clip();
         ctx.fillStyle = color;
-        ctx.fillText(label, x, y);
+        ctx.fillText(label, x, y, y === 61 ? 850 : 2 * Math.min(x, 900 - x) - 12);
         ctx.restore();
         return { x: x + w * (progress - 0.5), y: y - size * 0.25 };
       },

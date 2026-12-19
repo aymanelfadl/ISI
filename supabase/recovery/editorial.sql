@@ -18,7 +18,7 @@ with added as (
       'programme','Le programme','Explorer les enseignements par semestre'),
     ('promotions','Promotions | Master ISI','Promotions','users-three','Promotions',null,
       'alumni','Alumni','Les parcours de nos diplômés'),
-    ('actualites','Actualités | Master ISI','Actualités','newspaper','Actualités','À la une du Master ISI',null,null,null),
+    ('actualites','Actualités | Master ISI','Actualités','newspaper','Actualités','À la une du Master ISI','admission','Admission','Consulter les conditions d’accès'),
     ('alumni','Alumni | Master ISI','Alumni','graduation-cap','Alumni','Découvrez leurs parcours',
       'promotions','Les promotions','Retrouver une promotion du Master ISI'),
     ('contact','Contact | Master ISI','Contact','envelope','Contact','Écrivez-nous ou appelez-nous',null,null,null)
@@ -96,7 +96,7 @@ with slots(key,heading,eyebrow,body,image,cta,destination,secondary,second_page,
   ('promotions.shelf','Promotions',null,'بغيتي تكون معانا فكتاب ديال',null,null,null,null,null,
     '{"emphasis":"الپرومو الجاية؟","future_start_year":"2026"}'),
   ('promotions.cover','Album de promotion',null,null,null,null,null,null,null,'{"volume_prefix":"TOME"}'),
-  ('contact.campus',null,null,null,'faculty.jpg',null,null,null,null,
+  ('contact.campus','Secrétariat',null,null,'faculty.jpg',null,null,null,null,
     '{"email":"E-mail","phone":"Téléphone","address":"Adresse","directions":"Itinéraire","map":"Voir sur la carte"}'),
   ('contact.hours','Horaires d’ouverture',null,null,null,null,null,null,null,
     '{"week":"Lundi au jeudi","friday":"Vendredi","weekend":"Samedi et dimanche"}')
@@ -130,6 +130,15 @@ with entries(key,name,caption,contribution,language,signature,lines,source_url,c
   on conflict (key) do nothing returning key
 )
 insert into recovery_log select 'notebook',count(*) from added;
+
+-- Only correct the original seed during initial programme setup.
+with updated as (
+  update public.tracks set icon='chart-scatter'
+  where code='sd' and name='Data Science' and icon='chart-bar'
+    and not exists (select 1 from public.programme_items)
+  returning code
+)
+insert into recovery_log select 'track icon',count(*) from updated;
 
 with added as (
   insert into public.programme_items(key,kind,label,value,icon,position) values
@@ -180,6 +189,44 @@ insert into recovery_stories values
   ('formation-ia-agentique', 'Formation Intensive : L''Ère des Agents Autonomes (IA Agentique)', 'Atelier sur l’intelligence artificielle agentique', 'robot', '2025-03-10', 'day', 2, 1),
   ('oracle-office-tour', 'Oracle Office Tour : Immersion et Networking Professionnel', 'Les étudiants du Master ISI chez Oracle Maroc', 'building-office', '2025-03-01', 'month', 3, 2),
   ('admission-2025-2026', 'Admissions 2025–2026', 'Admissions 2025–2026', 'calendar-dots', '2025-03-15', 'day', 4, null);
+
+-- The first seed kept the text of each list item but lost its pictogram.
+-- Only annotate byte-identical, uncurated bodies. Never rewrite edited markup.
+create temporary table recovery_icons(slug text primary key, digest text, icons text[]) on commit drop;
+insert into recovery_icons values
+  ('irict-2025','cb90f0d732ed906372f7a7e99d8e0db40d2ffcea305a0b1a52655bf3a553b44d',
+    array['shield-check','cube','clipboard-text','globe']),
+  ('formation-ia-agentique','233b1e02f102bda9401bb874924e12261dd4163bdc2fd023fcb8177f25604b1f',
+    array['users-three','brain','robot','wrench']),
+  ('oracle-office-tour','83e3f41a3c7afa50736308ad933b5316c6b022c0e1898fd07790743d0419b1b5',
+    array['cloud','megaphone','briefcase']);
+
+with recursive annotated as (
+  select a.id,a.body_html, i.icons,0 as n
+  from public.articles a join recovery_icons i using(slug)
+  join recovery_stories v on v.slug=a.slug and v.title=a.title
+  where encode(sha256(convert_to(a.body_html,'UTF8')),'hex')=i.digest
+    and (a.headline,a.icon,a.display_date,a.date_precision,a.position,a.home_position) is null
+  union all
+  select id,regexp_replace(body_html,'<li>','<li data-icon="'||icons[n+1]||'">'),icons,n+1
+  from annotated where n<cardinality(icons)
+), updated as (
+  update public.articles a set body_html=v.body_html from annotated v
+  where a.id=v.id and v.n=cardinality(v.icons) returning v.n
+)
+insert into recovery_log select 'list icons',coalesce(sum(n),0) from updated;
+
+-- Restore the original lead card only for the original seed, before curation.
+with updated as (
+  update public.articles a set excerpt =
+    'Des étudiants et chercheurs du Master ISI présentent leurs travaux sur la sécurité et les systèmes intelligents.'
+  from recovery_stories v
+  where a.slug = 'irict-2025' and a.slug = v.slug and a.title = v.title and a.lead
+    and a.excerpt = 'Contribution majeure du Master ISI à la 8th International Conference on Reliable Information and Communication Technology.'
+    and (a.headline,a.icon,a.display_date,a.date_precision,a.position,a.home_position) is null
+  returning a.id
+)
+insert into recovery_log select 'lead excerpt',count(*) from updated;
 
 with updated as (
   update public.articles a set headline = v.headline, icon = v.icon, display_date = v.display_date,

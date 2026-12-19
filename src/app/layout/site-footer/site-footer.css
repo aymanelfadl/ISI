@@ -101,3 +101,7 @@ abbr {
 .legal small a {
   @apply font-semibold text-white underline underline-offset-2 hover:text-orange-300;
 }
+
+.address {
+  white-space: pre-line;
+}

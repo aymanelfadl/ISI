@@ -9,6 +9,9 @@ import { NextPage } from '@shared/ui/next-page/next-page';
   styleUrl: './admission.css',
 })
 export class Admission {
-  readonly questions = inject(PUBLIC_CONTENT).admission.faq;
-  readonly sections = inject(PUBLIC_CONTENT).admission.sections;
+  readonly site = inject(PUBLIC_CONTENT);
+  readonly page = this.site.pages['admission'];
+
+  readonly questions = this.site.admission.faq;
+  readonly sections = this.site.admission.sections.filter((s) => s.heading && s.items.length);
 }

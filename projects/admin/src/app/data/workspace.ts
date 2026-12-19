@@ -3,6 +3,7 @@ import { Injectable, signal } from '@angular/core';
 export interface Teacher {
   teacherId: string;
   academic: string;
+  shortName?: string;
   coordinator: boolean;
   title: string;
   detail: string;

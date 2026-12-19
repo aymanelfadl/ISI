@@ -13,6 +13,9 @@ const normalize = (s: string) => s.trim().toLowerCase().normalize('NFD').replace
 export class Students {
   readonly store = inject(PromotionStore);
 
+  constructor() {
+    if (this.store.ready() && !this.store.busy()) void this.store.load();
+  }
   private readonly year = inject(ActivatedRoute).snapshot.paramMap.get('year')?.replace('-', '–');
   readonly current = computed(() => this.store.groups().find((g) => g.year === this.year));
   readonly query = signal('');

@@ -1,3 +1,4 @@
+import { siteFixture } from './layout/navigation.fixture';
 import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -10,7 +11,7 @@ it('affiche les rubriques publiques', async () => {
     providers: [
       {
         provide: PUBLIC_CONTENT,
-        useValue: { failures: new Set(), contact: { phone: '', itineraryLink: '' } },
+        useValue: siteFixture,
       },
       provideRouter(routes),
     ],

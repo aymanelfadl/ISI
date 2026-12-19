@@ -1,8 +1,12 @@
 <section aria-labelledby="promotions-title">
   <div class="wrap">
     <header>
-      <h1 id="promotions-title">Promotions</h1>
-      <p lang="ar-MA" dir="rtl">بغيتي تكون معانا فكتاب ديال <span>الپرومو الجاية؟</span></p>
+      <h1 id="promotions-title">{{ shelf?.heading || page?.heading }}</h1>
+      @if (shelf) {
+        <p lang="ar-MA" dir="rtl">
+          {{ shelf.body }} <span>{{ shelf.details['emphasis'] }}</span>
+        </p>
+      }
     </header>
 
     @if (albums.length) {
@@ -19,6 +23,11 @@
             <isi-book-spine [year]="album.year" />
           </button>
         }
+        @if (future) {
+          <span class="volume" role="img" [attr.aria-label]="'Prochaine promotion ' + future"
+            ><isi-book-spine [year]="future"
+          /></span>
+        }
       </isi-bookcase>
     } @else {
       <p>Aucun album publié.</p>
@@ -26,4 +35,6 @@
   </div>
 </section>
 
-<isi-next-page path="/alumni" heading="Alumni">Les parcours de nos diplômés</isi-next-page>
+@if (page?.next; as next) {
+  <isi-next-page [path]="next.path" [heading]="next.heading">{{ next.detail }}</isi-next-page>
+}

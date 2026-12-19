@@ -11,12 +11,14 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Editor } from '@tiptap/core';
+import { listIcons } from './list-icons';
 import StarterKit from '@tiptap/starter-kit';
 import { get, set, del } from 'idb-keyval';
 import { Icon } from '@shared/ui/icon/icon';
 import { Session } from '../../../auth/session';
 import { NewsStore } from '../news-store';
 import { Article, blank } from '../news';
+import { editorialIcons } from '../../editorial/icons';
 import { Preview } from '../preview/preview';
 
 @Component({
@@ -29,6 +31,7 @@ export class NewsEditor {
   readonly router = inject(Router);
   readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
   readonly original = this.store.articles().find((a) => a.id === this.id) ?? blank();
+  readonly icons = editorialIcons;
   readonly categories = this.store.categories();
   readonly message = signal('Prêt');
   readonly error = signal('');
@@ -36,9 +39,16 @@ export class NewsEditor {
   readonly saving = signal(false);
   readonly scheduled = signal(false);
   readonly field = viewChild.required<ElementRef>('writing');
-  readonly form = inject(FormBuilder).nonNullable.group({
+  private readonly builder = inject(FormBuilder);
+  readonly form = this.builder.nonNullable.group({
     title: ['', [Validators.required, Validators.pattern(/\S/)]],
     category: ['', Validators.required],
+    headline: this.builder.control<string | null>(null),
+    icon: this.builder.control<string | null>(null),
+    display_date: this.builder.control<string | null>(null),
+    date_precision: this.builder.control<string | null>(null),
+    position: this.builder.control<number | null>(null),
+    home_position: this.builder.control<number | null>(null),
     excerpt: '',
     author: ['', Validators.required],
     start: '',
@@ -53,6 +63,20 @@ export class NewsEditor {
   private timer?: ReturnType<typeof setTimeout>;
   private dirty = false;
   editor?: Editor;
+  readonly listIcon = signal<string | null>(null);
+  private updateListIcon(editor: Editor) {
+    this.listIcon.set(
+      editor.isActive('listItem') ? (editor.getAttributes('listItem')['icon'] ?? '') : null,
+    );
+  }
+  setListIcon(icon: string) {
+    if (icon && !this.icons.includes(icon)) return;
+    this.editor
+      ?.chain()
+      .focus()
+      .updateAttributes('listItem', { icon: icon || null })
+      .run();
+  }
   constructor() {
     const destroy = inject(DestroyRef);
     if (this.id && this.id !== this.original.id) {
@@ -80,13 +104,18 @@ export class NewsEditor {
     this.editor = new Editor({
       element: this.field().nativeElement,
       extensions: [
+        listIcons,
         StarterKit.configure({ heading: { levels: [2] }, link: { openOnClick: false } }),
       ],
       content: article.body,
       editorProps: {
         attributes: { dir: 'auto', 'aria-label': 'Contenu de l’article', role: 'textbox' },
       },
-      onUpdate: () => this.changed(),
+      onSelectionUpdate: ({ editor }) => this.updateListIcon(editor),
+      onUpdate: ({ editor }) => {
+        this.updateListIcon(editor);
+        this.changed();
+      },
     });
     this.ready.set(true);
   }
@@ -125,6 +154,10 @@ export class NewsEditor {
     if (this.saving() || !this.ready()) return;
     const a = this.article();
     const now = Date.now();
+    if ([a.position, a.home_position].some((p) => p != null && (!Number.isInteger(p) || p < 0))) {
+      this.error.set('Les positions doivent être des entiers positifs ou nuls.');
+      return;
+    }
     if (this.form.invalid) {
       this.error.set('Saisissez un titre, une catégorie et un auteur.');
       return;

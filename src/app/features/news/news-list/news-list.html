@@ -1,22 +1,31 @@
+@let home = site.sections['home.news'];
+@let list = site.sections['news.list'];
 @if (!homepage()) {
-  <isi-page-intro heading="Actualités">À la une du Master ISI</isi-page-intro>
+  @if (page) {
+    <isi-page-intro [heading]="page.heading">{{ page.intro }}</isi-page-intro>
+  }
   @if (lead) {
     <a class="lead wrap" [routerLink]="['/actualites', lead.slug]">
       @if (lead.image) {
-        <div class="photo"><img [ngSrc]="lead.image" fill priority alt="" /></div>
+        <div class="photo"><img [ngSrc]="lead.image" fill priority [alt]="lead.alt" /></div>
       }
       <div class="intro">
         <div class="eyebrow"><isi-icon [name]="lead.icon" />{{ lead.category }}</div>
         <h2>{{ lead.headline }}</h2>
         <p>{{ lead.excerpt }}</p>
-        <span>Lire l’article <isi-icon name="arrow-right" /></span>
+        @if (list?.details?.['read']; as label) {
+          <span>{{ label }} <isi-icon name="arrow-right" /></span>
+        }
       </div>
     </a>
   }
 }
 @if (articles.length) {
-  <section aria-labelledby="news-heading">
-    <h2 id="news-heading" isiReveal>{{ homepage() ? 'Actualités' : 'À lire aussi' }}</h2>
+  @let heading = homepage() ? home?.heading : list?.heading;
+  <section [attr.aria-labelledby]="heading ? 'news-heading' : null">
+    @if (heading) {
+      <h2 id="news-heading" isiReveal>{{ heading }}</h2>
+    }
     <div class="articles">
       @for (article of articles; track article.slug) {
         <isi-news-article
@@ -26,9 +35,9 @@
         />
       }
     </div>
-    @if (homepage()) {
-      <a class="action" routerLink="/actualites"
-        >Toutes les actualités <isi-icon name="arrow-right"
+    @if (homepage() && home?.primary && home?.primary_label) {
+      <a class="action" [routerLink]="home!.primary"
+        >{{ home!.primary_label }} <isi-icon name="arrow-right"
       /></a>
     }
   </section>

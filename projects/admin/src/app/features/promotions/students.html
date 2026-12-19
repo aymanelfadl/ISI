@@ -43,7 +43,16 @@
                       student.name.charAt(0).toUpperCase()
                     }}</span>
                   }
-                  <span dir="auto">{{ student.name }}</span>
+                  <span dir="auto"
+                    >{{ student.name
+                    }}<small class="visibility">{{
+                      !student.published
+                        ? 'Brouillon'
+                        : group.published
+                          ? 'Publié'
+                          : 'Masqué · promotion privée'
+                    }}</small></span
+                  >
                 </button>
               </td>
               <td dir="auto">
@@ -102,7 +111,7 @@
           #file
           (change)="upload(file)"
         />
-        <button type="button" [disabled]="loading()" (click)="file.click()">
+        <button type="button" [disabled]="loading() || store.busy()" (click)="file.click()">
           {{
             loading() ? 'Chargement…' : person.photo ? 'Remplacer la photo' : 'Ajouter une photo'
           }}
@@ -139,9 +148,15 @@
     }
     <label>LinkedIn<input type="url" name="linkedin" [(ngModel)]="person.linkedin" /></label
     ><label><input type="checkbox" name="published" [(ngModel)]="person.published" /> Publié</label>
+    @if (person.published && !current()?.published) {
+      <p>La promotion est privée. Cette fiche restera masquée.</p>
+    }
+    @if (person.id && store.countReviews([person])) {
+      <p>{{ store.countReviews([person]) }} témoignage(s) publié(s) dépendent de cette fiche.</p>
+    }
     <footer>
       <button type="button" (click)="studentDialog.close()">Annuler</button
-      ><button class="primary" [disabled]="loading()">
+      ><button class="primary" [disabled]="loading() || store.busy()">
         {{ person.id ? 'Enregistrer' : 'Ajouter' }}
       </button>
     </footer>

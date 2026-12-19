@@ -28,7 +28,9 @@ export class NewsList {
       : this.articles().filter(
           (a) =>
             (!this.category() || a.category === this.category()) &&
-            normalize([a.title, a.author, a.excerpt].join(' ')).includes(normalize(this.query())),
+            normalize([a.title, a.headline, a.author, a.excerpt].join(' ')).includes(
+              normalize(this.query()),
+            ),
         ),
   );
   readonly tabs = computed(() =>

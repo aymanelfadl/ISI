@@ -193,3 +193,10 @@ img,
 .cohorts a {
   min-height: 40px;
 }
+
+.visibility {
+  display: block;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 4px;
+}

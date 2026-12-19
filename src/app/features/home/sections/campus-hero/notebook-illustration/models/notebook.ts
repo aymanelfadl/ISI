@@ -1,13 +1,14 @@
+import type { NotebookContent } from '../content/scientists';
 import { Group } from 'three';
 import { createSpreads } from '../art/paper';
 import { cover, ribbon, spine, width } from './cover';
 import { createPage } from './page';
 
-export function createNotebook(redraw: () => void) {
+export function createNotebook(redraw: () => void, content: NotebookContent) {
   const book = new Group();
   const hinge = new Group();
-  const left = cover(true);
-  const right = cover(false);
+  const left = cover(true, content);
+  const right = cover(false, content);
   const binding = spine();
   const bookmark = ribbon();
   const first = createPage();
@@ -17,7 +18,7 @@ export function createNotebook(redraw: () => void) {
   hinge.add(left, right, binding, bookmark);
   book.add(hinge);
 
-  const spreads = createSpreads(redraw);
+  const spreads = createSpreads(redraw, content.entries);
   const leaves = Array.from({ length: spreads.length - 1 }, () => {
     const page = createPage();
     page.group.visible = false;

@@ -1,9 +1,14 @@
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { siteFixture } from '../../../layout/navigation.fixture';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createAlbum, findStudents } from '../data/album';
 import { AlbumReader } from './album-reader';
 
 beforeEach(() => {
+  TestBed.configureTestingModule({
+    providers: [{ provide: PUBLIC_CONTENT, useValue: siteFixture }],
+  });
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
 });
 

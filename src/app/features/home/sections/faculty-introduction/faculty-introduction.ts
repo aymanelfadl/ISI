@@ -12,5 +12,9 @@ import { ScrollReveal } from '@shared/directives/scroll-reveal';
   styleUrl: './faculty-introduction.css',
 })
 export class FacultyIntroduction {
-  readonly coordinator = inject(PUBLIC_CONTENT).teachers.find((t) => t.coordinator);
+  readonly site = inject(PUBLIC_CONTENT);
+
+  readonly coordinator = this.site.teachers.find(
+    (t) => t.coordinator && t.id === this.site.sections['home.faculty']?.speaker_id,
+  );
 }

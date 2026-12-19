@@ -21,6 +21,7 @@ export interface Block {
 }
 @Injectable({ providedIn: 'root' })
 export class ProgrammeStore extends RemoteStore {
+  readonly extended = signal(false);
   readonly teachers = signal<Teacher[]>([]);
   readonly semesters = signal<Semester[]>([]);
   readonly blocks = signal<Block[]>([]);
@@ -37,6 +38,11 @@ export class ProgrammeStore extends RemoteStore {
       readTracks(db),
     ]);
     if (teachers.error || modules.error) throw teachers.error ?? modules.error;
+    this.extended.set(
+      teachers.data.length
+        ? 'short_name' in teachers.data[0]
+        : !(await db.from('teachers').select('short_name', { head: true })).error,
+    );
     this.semesters.set(semesters);
     this.teachers.set(
       teachers.data.map((t) => ({
@@ -44,6 +50,7 @@ export class ProgrammeStore extends RemoteStore {
         title: t.name,
         group: t.role,
         detail: t.speciality ?? '',
+        shortName: t.short_name ?? '',
         academic: t.academic_title ?? '',
         coordinator: t.coordinator,
         draft: !t.published,

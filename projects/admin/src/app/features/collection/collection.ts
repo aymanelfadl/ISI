@@ -2,8 +2,19 @@ import { Component, inject, signal, computed, ElementRef, viewChild } from '@ang
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { signMedia, uploadMedia } from '@shared/supabase/media';
+import { mediaUsage } from './usage';
 import { contentClient } from '../news/news-store';
-import { packHours, labels, fields, required, checks, relations, panels } from './schema';
+import {
+  additionalFields,
+  reviewStatus,
+  packHours,
+  labels,
+  fields,
+  required,
+  checks,
+  relations,
+  panels,
+} from './schema';
 
 type Row = Record<string, any>;
 @Component({
@@ -16,7 +27,11 @@ export class Collection {
   readonly route = inject(ActivatedRoute).snapshot;
   readonly section = this.route.data['section'];
   readonly tabs = panels[this.section.path];
-  readonly table = signal(this.tabs[0]);
+  readonly table = signal(
+    this.route.queryParamMap?.get('onglet') === 'employers' && this.tabs.includes('employers')
+      ? 'employers'
+      : this.tabs[0],
+  );
   readonly labels = labels;
   readonly required = required;
   readonly checks = checks;
@@ -25,9 +40,39 @@ export class Collection {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-  readonly columns = computed(() =>
-    this.table() === 'assets' ? fields['assets'] : [...fields[this.table()], 'published'],
-  );
+  readonly extended = signal(false);
+  independent = false;
+  original?: Row;
+  readonly columns = computed(() => {
+    const t = this.table();
+    return t === 'assets'
+      ? fields[t]
+      : [...fields[t], ...(this.extended() ? (additionalFields[t] ?? []) : []), 'published'];
+  });
+  visible(k: string) {
+    if (k === 'student_id') return !this.independent;
+    if (k === 'byline_name' || k === 'byline_year') return this.independent;
+    return true;
+  }
+  status(r: Row) {
+    if (this.table() === 'testimonials')
+      return reviewStatus(
+        r === this.draft && this.independent ? { ...r, student_id: null } : r,
+        this.options['student_id'] ?? [],
+      );
+    if (this.table() === 'employers' && r['published'] && r['home_position'] != null)
+      return 'Publié · accueil ' + (r['home_position'] + 1);
+    return r['published'] ? 'Publié' : 'Brouillon';
+  }
+  get changedAttribution() {
+    return (
+      this.table() === 'testimonials' &&
+      this.original?.['id'] &&
+      ['student_id', 'byline_name', 'byline_year'].some(
+        (k) => (this.original?.[k] ?? null) !== (this.visible(k) ? (this.draft[k] ?? null) : null),
+      )
+    );
+  }
   readonly filtered = computed(() =>
     this.rows().filter((row) =>
       this.title(row).toLowerCase().includes(this.query().trim().toLowerCase()),
@@ -43,7 +88,9 @@ export class Collection {
     return String(
       row['name'] ||
         row['email'] ||
-        (this.options['student_id']?.find((s) => s['id'] === row['student_id'])?.['name'] ?? '') +
+        (row['byline_name'] ??
+          this.options['student_id']?.find((s) => s['id'] === row['student_id'])?.['name'] ??
+          '') +
           ' · ' +
           row['review'],
     );
@@ -52,6 +99,7 @@ export class Collection {
     this.busy.set(true);
     this.error.set('');
     this.table.set(table);
+    this.extended.set(false);
     this.rows.set([]);
     this.query.set('');
     try {
@@ -64,11 +112,19 @@ export class Collection {
             const target = relations[k];
             const result = await db
               .from(target)
-              .select(target === 'assets' ? 'id,name,mime_type' : 'id,name')
+              .select(
+                target === 'assets'
+                  ? 'id,name,mime_type,students(id)'
+                  : target === 'students'
+                    ? 'id,name,published,promotion:promotions(start_year,published)'
+                    : 'id,name',
+              )
               .order('name');
             if (result.error) throw result.error;
             this.options[k] = (result.data as unknown as Row[]).filter(
-              (r) => target !== 'assets' || r['mime_type'].startsWith('image/'),
+              (r) =>
+                target !== 'assets' ||
+                (r['mime_type'].startsWith('image/') && !r['students']?.length),
             );
           }),
       );
@@ -81,9 +137,23 @@ export class Collection {
             : request.like('mime_type', 'image/%');
       const { data, error } = await request;
       if (error) throw error;
+      if (additionalFields[table]) {
+        this.extended.set(
+          data.length
+            ? additionalFields[table].every((k) => k in data[0])
+            : !(await db.from(table).select(additionalFields[table].join(','), { head: true }))
+                .error,
+        );
+      }
       if (table === 'assets') {
-        const url = await signMedia(db, data);
-        this.rows.set(data.map((r) => ({ ...r, url: url(r) })));
+        const [url, usage] = await Promise.all([
+          signMedia(db, data),
+          mediaUsage(db).catch(() => () => ({
+            visibility: 'Visibilité inconnue',
+            usage: 'Usages indisponibles',
+          })),
+        ]);
+        this.rows.set(data.map((r) => ({ ...r, url: url(r), ...usage(r.id) })));
       } else this.rows.set(data);
     } catch {
       this.error.set('Lecture impossible. Vérifiez la connexion et actualisez la rubrique.');
@@ -93,6 +163,9 @@ export class Collection {
   }
   open(row: Row = {}) {
     this.error.set('');
+    this.original = row;
+    this.independent =
+      this.table() === 'testimonials' && !!row['byline_name'] && !row['student_id'];
     this.draft = { ...row };
     if (this.table() === 'contact')
       for (const key of ['week', 'friday', 'weekend'])
@@ -102,10 +175,24 @@ export class Collection {
   }
   async save() {
     const table = this.table();
+    if (this.busy()) return;
+    if (this.changedAttribution && this.draft['published']) {
+      this.error.set('Enregistrez la nouvelle attribution en brouillon avant de publier.');
+      return;
+    }
     const values: Row = {};
     for (const k of this.columns()) {
-      const v = this.draft[k];
+      const v = this.visible(k) ? this.draft[k] : null;
       values[k] = typeof v === 'string' ? v.trim() || null : (v ?? null);
+    }
+    if (
+      table === 'testimonials' &&
+      values['featured'] &&
+      values['published'] &&
+      this.rows().some((r) => r['featured'] && r['published'] && r['id'] !== this.draft['id'])
+    ) {
+      this.error.set('Retirez d’abord la mise à la une de l’autre témoignage.');
+      return;
     }
     if (table === 'contact') packHours(values, this.draft['opening_hours']);
     this.busy.set(true);

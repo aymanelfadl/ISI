@@ -5,11 +5,22 @@
   </div>
   <form [formGroup]="form" (ngSubmit)="save()">
     <label>Nom et prénom<input autofocus required formControlName="title" /></label>
+    @if (store.extended()) {
+      <label>Nom court dans le programme<input formControlName="shortName" /></label>
+    }
     <label>Fonction<input formControlName="group" /></label>
     <label>Titre universitaire<input formControlName="academic" /></label>
     <label>Spécialité<input formControlName="detail" /></label>
     <label><input type="checkbox" formControlName="coordinator" /> Coordination</label>
     <label><input type="checkbox" formControlName="published" /> Publié</label>
+    @if (store.extended() && replacing) {
+      <p>
+        @if (current) {
+          Coordination actuelle · {{ current.title }}.
+        }
+        Le message d’accueil devra être validé à nouveau.
+      </p>
+    }
     @if (store.warning()) {
       <p role="alert">{{ store.warning() }}</p>
     }

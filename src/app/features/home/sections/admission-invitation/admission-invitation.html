@@ -1,19 +1,25 @@
-<section>
-  <div class="copy" isiReveal>
-    <h2>Admission</h2>
-    <p>Vérifiez les prérequis du Master ISI et les pièces à préparer pour votre candidature.</p>
-    <div class="links">
-      <a class="action primary" routerLink="/admission"
-        >Conditions d’accès<isi-icon name="arrow-right"
-      /></a>
-      <a class="action contact" routerLink="/contact">Contact<isi-icon name="envelope" /></a>
+@if (site.sections['home.admission']; as section) {
+  <section>
+    <div class="copy" isiReveal>
+      <h2>{{ section.heading }}</h2>
+      <p>{{ section.body }}</p>
+      <div class="links">
+        @if (section.primary && section.primary_label) {
+          <a class="action primary" [routerLink]="section.primary"
+            >{{ section.primary_label }}<isi-icon name="arrow-right"
+          /></a>
+        }
+        @if (section.secondary && section.secondary_label) {
+          <a class="action contact" [routerLink]="section.secondary"
+            >{{ section.secondary_label }}<isi-icon name="envelope"
+          /></a>
+        }
+      </div>
     </div>
-  </div>
-  <div class="photo" isiReveal="left">
-    <img
-      ngSrc="assets/images/faculty-entrance.png"
-      alt="Entrée de la Faculté des Sciences Aïn Chock"
-      fill
-    />
-  </div>
-</section>
+    <div class="photo" isiReveal="left">
+      @if (section.image) {
+        <img [ngSrc]="section.image" [alt]="section.alt" fill />
+      }
+    </div>
+  </section>
+}

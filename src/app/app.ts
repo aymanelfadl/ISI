@@ -5,6 +5,12 @@ import { SiteHeader } from './layout/site-header/site-header';
 import { SiteFooter } from './layout/site-footer/site-footer';
 
 const notices: Record<string, { label: string; pages: string[] }> = {
+  site_pages: { label: 'les pages', pages: ['*'] },
+  site_sections: { label: 'les rubriques', pages: ['*'] },
+  site_links: { label: 'les liens', pages: ['*'] },
+  programme_items: { label: 'les informations du programme', pages: ['programme'] },
+  notebook_entries: { label: 'le carnet', pages: [''] },
+  module_lessons: { label: 'les leçons', pages: ['enseignants'] },
   articles: { label: 'Actualités', pages: ['', 'actualites'] },
   promotions: { label: 'Promotions', pages: ['promotions'] },
   teachers: { label: 'Enseignants', pages: ['', 'programme', 'enseignants'] },
@@ -58,7 +64,10 @@ export class App {
       this.router.lastSuccessfulNavigation()?.finalUrl?.root.children['primary']?.segments[0]
         ?.path ?? '';
     return Object.entries(notices)
-      .filter(([source, notice]) => this.failures.has(source) && notice.pages.includes(path))
+      .filter(
+        ([source, notice]) =>
+          this.failures.has(source) && (notice.pages.includes('*') || notice.pages.includes(path)),
+      )
       .map(([, notice]) => notice.label)
       .join(', ');
   });

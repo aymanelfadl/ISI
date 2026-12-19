@@ -4,6 +4,12 @@ import { signMedia, type Asset } from './media';
 interface Row {
   id: string;
   title: string;
+  headline?: string | null;
+  icon?: string | null;
+  display_date?: string | null;
+  date_precision?: 'day' | 'month' | null;
+  position?: number | null;
+  home_position?: number | null;
   slug: string;
   author: string;
   excerpt: string | null;
@@ -29,8 +35,8 @@ export async function readArticles(db: SupabaseClient) {
       .from('articles')
       .select(
         `
-    id,title,slug,author,excerpt,body_html,state,lead,homepage,publish_at,archive_at,
-    category:news_categories(name),cover:assets!articles_cover_id_fkey(id,path,name),
+    *,
+    category:news_categories(name),cover:assets!articles_cover_id_fkey(id,path,name,alt_text),
     article_attachments(position,asset:assets(id,path,name))
    `,
         { count: 'exact' },

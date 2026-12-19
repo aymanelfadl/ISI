@@ -4,7 +4,7 @@ import { RemoteStore } from '../../data/remote';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { Icon } from '@shared/ui/icon/icon';
-import { admissionSections } from '@shared/supabase/curriculum';
+import { admissionKeys } from '@shared/supabase/curriculum';
 
 const questionIcons = ['calendar-check', 'certificate', 'globe', 'chalkboard-teacher', 'bank'];
 const choices = {
@@ -41,14 +41,13 @@ interface Group {
   items: Item[];
 }
 
-const sections = ['faq', ...admissionSections.map((s) => s.key)];
+const sections = ['faq', ...admissionKeys];
 @Injectable({ providedIn: 'root' })
 export class AdmissionStore extends RemoteStore {
   readonly groups = signal<Group[]>(
-    [
-      'Questions et réponses',
-      ...admissionSections.map((s) => (s.heading === 'Dossier' ? 'Pièces à fournir' : s.heading)),
-    ].map((heading) => ({ heading, items: [] })),
+    ['Questions et réponses', 'Conditions d’accès', 'Pièces à fournir', 'Sélection'].map(
+      (heading) => ({ heading, items: [] }),
+    ),
   );
   constructor() {
     super();

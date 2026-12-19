@@ -155,3 +155,47 @@ do $$ begin
     then raise exception 'withdrawn media still visible'; end if;
 end $$;
 rollback;
+
+-- Coordinator handover must revoke the previous attribution without deleting its text.
+begin;
+insert into auth.users(id) values ('00000000-0000-4000-8000-000000000011');
+insert into isi_private.admins(user_id) values ('00000000-0000-4000-8000-000000000011');
+update public.teachers set coordinator=false where coordinator;
+insert into public.site_pages(key,browser_title,nav_label,nav_icon,heading)
+  values ('home','Home','Home','house','Home'), ('enseignants','Team','Team','users','Team')
+  on conflict (key) do nothing;
+insert into public.teachers(name,role,coordinator,published) values ('Initial speaker','Teacher',true,true);
+insert into public.assets(path,name,mime_type) values ('editorial-test/quote','Quote','image/webp');
+insert into public.site_sections(key,page_key,heading,body,speaker_id,image_id,primary_label,primary_page_key,published)
+select 'home.faculty','home','Team','Retain me',t.id,a.id,'More','enseignants',true
+  from public.teachers t cross join public.assets a where t.coordinator and t.published and a.path='editorial-test/quote'
+  on conflict(key) do update set speaker_id=excluded.speaker_id, image_id=excluded.image_id,
+  heading=excluded.heading,body=excluded.body,primary_label=excluded.primary_label,primary_page_key=excluded.primary_page_key,published=true;
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000012';
+do $$ begin
+  begin
+    perform public.save_coordinator('{}',null);
+    raise exception 'non-admin promoted a teacher';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000011';
+do $$
+declare prior uuid; replacement uuid;
+begin
+  select id into prior from public.teachers where coordinator and published;
+  begin
+    perform public.save_coordinator('{"name":"","role":"Teacher"}',prior);
+    raise exception 'bad input accepted';
+  exception when check_violation then null; end;
+  replacement := public.save_coordinator('{"name":"Replacement","role":"Teacher"}',prior);
+  if not exists(select from public.teachers where id=replacement and coordinator and published)
+    or exists(select from public.teachers where id=prior and coordinator)
+    or not exists(select from public.site_sections where key='home.faculty' and body='Retain me'
+      and not published and speaker_id is null) then raise exception 'handover failed'; end if;
+  begin
+    perform public.save_coordinator('{"name":"Stale","role":"Teacher"}',prior);
+    raise exception 'stale update accepted';
+  exception when serialization_failure then null; end;
+end $$;
+rollback;

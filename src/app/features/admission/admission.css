@@ -19,7 +19,8 @@ li {
   @apply flex gap-5 py-5;
   font-size: 1.125rem;
 }
-li .icon {
+li .icon,
+summary .icon {
   --size: 26px;
   @apply text-fsac;
 }

@@ -15,6 +15,12 @@ export const labels: Record<string, string> = {
   phone: 'Téléphone',
   mobile: 'Portable',
   address: 'Adresse',
+  footer_address: 'Adresse courte du pied de page',
+  position: 'Ordre sur la page Alumni',
+  home_position: 'Ordre à l’accueil (0 = premier)',
+  featured: 'Témoignage à la une sur Alumni',
+  byline_name: 'Nom autorisé pour publication',
+  byline_year: 'Année de promotion',
   location_name: 'Établissement',
   maps_url: 'Lien Google Maps',
   maps_embed: 'Carte intégrée',
@@ -53,8 +59,21 @@ export const relations: Record<string, string> = {
   employer_id: 'employers',
   logo_id: 'assets',
 };
-export const required = ['name', 'email', 'review', 'student_id'];
-export const checks = ['published', 'homepage'];
+export const required = ['name', 'email', 'review', 'student_id', 'byline_name', 'byline_year'];
+export const checks = ['published', 'homepage', 'featured'];
+export const additionalFields: Record<string, string[]> = {
+  contact: ['footer_address'],
+  employers: ['home_position'],
+  testimonials: ['byline_name', 'byline_year', 'position', 'home_position', 'featured'],
+};
+export function reviewStatus(row: Record<string, any>, students: Record<string, any>[]) {
+  if (!row['published']) return 'Brouillon';
+  if (!row['student_id']) return 'Publié · indépendant';
+  const student = students.find((s) => s['id'] === row['student_id']);
+  if (!student?.['published']) return 'Publié · masqué, étudiant privé';
+  if (!student['promotion']?.published) return 'Publié · masqué, promotion privée';
+  return 'Publié';
+}
 
 export function packHours(values: Record<string, unknown>, previous: Record<string, string> = {}) {
   const hours = { ...previous };

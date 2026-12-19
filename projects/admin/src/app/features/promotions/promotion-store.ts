@@ -23,13 +23,24 @@ export interface Promotion {
 
 @Injectable({ providedIn: 'root' })
 export class PromotionStore extends RemoteStore {
+  readonly publishedReviews = signal<string[]>([]);
+  countReviews(students: Person[]) {
+    const ids = new Set(students.map((s) => s.id));
+    return this.publishedReviews().filter((id) => ids.has(id)).length;
+  }
   readonly groups = signal<Promotion[]>([]);
   constructor() {
     super();
     void this.load();
   }
   async read(db: SupabaseClient) {
-    this.groups.set(await readRosters(db));
+    const [groups, reviews] = await Promise.all([
+      readRosters(db),
+      db.from('testimonials').select('student_id').eq('published', true),
+    ]);
+    if (reviews.error) throw reviews.error;
+    this.publishedReviews.set(reviews.data.map((r) => r.student_id).filter(Boolean));
+    this.groups.set(groups);
   }
   toggle(group: Promotion) {
     return this.write(async (db) => {

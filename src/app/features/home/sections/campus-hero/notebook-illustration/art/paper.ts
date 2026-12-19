@@ -1,4 +1,4 @@
-import { scientists, type Scientist } from '../content/scientists';
+import type { Scientist } from '../content/scientists';
 import { createPortraitPage } from './portrait';
 import { ink, orange, star, stroke, surface, texture } from './drawing';
 
@@ -47,8 +47,10 @@ function createSpread(
   const right = texture(pen);
   const arabic = author.language === 'ar';
   const direction = arabic ? -1 : 1;
-  const size = author.lines.length === 5 ? 76 : 82;
-  const font = arabic ? '70px "Aref Ruqaa", serif' : `600 ${size}px "Caveat Variable", cursive`;
+  const size = Math.min(82, 380 / author.lines.length);
+  const font = arabic
+    ? `${Math.min(70, size)}px "Aref Ruqaa", serif`
+    : `600 ${size}px "Caveat Variable", cursive`;
   pen.font = font;
   const step = size * 1.3;
   const first = 522 - ((author.lines.length - 1) * step) / 2;
@@ -100,7 +102,7 @@ function createSpread(
     }
     if (progress === 1) {
       pen.font = arabic ? '54px "Aref Ruqaa", serif' : '600 52px "Caveat Variable", cursive';
-      pen.fillText(arabic ? author.signature : '— ' + author.name, 414, 844, 610);
+      pen.fillText(arabic ? author.signature : '— ' + author.signature, 414, 844, 610);
     }
     right.needsUpdate = true;
   }
@@ -117,7 +119,7 @@ function createSpread(
   };
 }
 
-export function createSpreads(redraw: () => void) {
+export function createSpreads(redraw: () => void, scientists: Scientist[]) {
   // Reuse one sheet of blank graph paper for all handwriting frames.
   const background = quotePaper();
   return scientists.map((author, i) => createSpread(author, i, background, redraw));

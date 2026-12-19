@@ -4,18 +4,32 @@
     <a
       class="brand"
       routerLink="/"
-      aria-label="{{ faculty }}, {{ university }} – Master ISI, accueil"
+      [attr.aria-label]="
+        identity
+          ? identity.details['faculty'] +
+            ', ' +
+            identity.details['university'] +
+            ' – ' +
+            identity.heading +
+            ', accueil'
+          : 'Accueil'
+      "
       (click)="closeMenu()"
     >
-      <img
-        src="assets/images/logo-fsac.png"
-        width="109"
-        height="42"
-        alt="Université Hassan II, FSAC"
-      />
-      <span class="master">
-        <img src="assets/images/logo-isi.png" width="121" height="54" alt="Master ISI" />
-      </span>
+      @if (site.sections['site.faculty_logo']; as logo) {
+        @if (logo.image) {
+          <img [src]="logo.image" width="109" height="42" [alt]="logo.alt" />
+        }
+      }
+      @if (site.sections['site.master_logo']; as logo) {
+        @if (logo.image) {
+          <span class="master"
+            ><img [src]="logo.image" width="121" height="54" [alt]="logo.alt"
+          /></span>
+        }
+      } @else {
+        {{ identity?.heading || site.pages['home']?.heading || 'Accueil' }}
+      }
     </a>
     <button
       #toggle

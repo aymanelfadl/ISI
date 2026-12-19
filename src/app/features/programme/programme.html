@@ -1,26 +1,58 @@
-<isi-page-intro heading="Le programme">Choisissez un semestre</isi-page-intro>
+@if (page) {
+  <isi-page-intro [heading]="page.heading">{{ page.intro }}</isi-page-intro>
+}
 <div class="wrap curriculum">
-  @for (section of sections; track section.heading) {
+  @if (site.sections['programme.facts']?.heading && programme.facts.length) {
+    <details>
+      <summary>{{ site.sections['programme.facts']?.heading }}</summary>
+      <ul class="facts">
+        @for (fact of programme.facts; track fact.key) {
+          <li>
+            <isi-icon [name]="fact.icon" /><span class="sr-only">{{ fact.label }} </span
+            >{{ fact.value }}
+          </li>
+        }
+      </ul>
+    </details>
+  }
+  @for (section of sections; track section.semester) {
     <details>
       <summary>
         <span>{{ section.semester.name }}</span>{{ section.heading }}
       </summary>
       <div class="courses">
-        @if ('modules' in section.semester) {
+        @if (section.semester !== semesters.s3) {
           <isi-module-list [modules]="section.semester.modules" />
         } @else {
-          <h3>Modules communs</h3>
+          @if (site.sections['programme.common']; as common) {
+            <h3>{{ common.heading }}</h3>
+          }
           <isi-module-list [modules]="semesters.s3.commonModules" />
-          <p>Choisissez un parcours en complément des modules communs.</p>
+          @if (site.sections['programme.common']; as common) {
+            <p>{{ common.body }}</p>
+          }
           @for (track of semesters.s3.options; track track.key) {
             <h3>{{ track.shortName }}</h3>
             <isi-module-list [modules]="track.modules" />
           }
         }
+        @if (section.semester.description) {
+          <p>{{ section.semester.description }}</p>
+        }
       </div>
     </details>
   }
+  @if (site.sections['programme.careers']?.heading && programme.careers.length) {
+    <details>
+      <summary>{{ site.sections['programme.careers']?.heading }}</summary>
+      <ul class="careers">
+        @for (job of programme.careers; track job.key) {
+          <li><isi-icon [name]="job.icon" />{{ job.label }}</li>
+        }
+      </ul>
+    </details>
+  }
 </div>
-<isi-next-page path="/admission" heading="Admission"
-  >Conditions d’accès et pièces à préparer</isi-next-page
->
+@if (page?.next; as next) {
+  <isi-next-page [path]="next.path" [heading]="next.heading">{{ next.detail }}</isi-next-page>
+}

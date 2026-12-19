@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { inject, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '@shared/ui/icon/icon';
 import { NotebookIllustration } from './notebook-illustration/notebook-illustration';
@@ -9,4 +10,6 @@ import { NotebookIllustration } from './notebook-illustration/notebook-illustrat
   templateUrl: './campus-hero.html',
   styleUrl: './campus-hero.css',
 })
-export class CampusHero {}
+export class CampusHero {
+  readonly site = inject(PUBLIC_CONTENT);
+}

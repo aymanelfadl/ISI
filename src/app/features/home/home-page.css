@@ -11,3 +11,15 @@
 .alumni-placeholder {
   min-height: 344px;
 }
+
+.empty {
+  padding-block: 4rem;
+}
+.empty nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2rem;
+  text-transform: capitalize;
+  text-decoration: underline;
+}

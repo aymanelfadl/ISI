@@ -5,8 +5,13 @@
   </div>
   @if (article(); as a) {
     <header>
-      <small>{{ a.category }}</small>
-      <h1 dir="auto">{{ a.title || 'Sans titre' }}</h1>
+      <small>
+        @if (a.icon) {
+          <isi-icon [name]="a.icon" />
+        }
+        {{ a.category }}</small
+      >
+      <h1 dir="auto">{{ a.headline || a.title || 'Sans titre' }}</h1>
     </header>
     <article>
       <p>{{ a.author }} · {{ date(a) || 'Brouillon' }}</p>
@@ -16,7 +21,7 @@
       <p dir="auto">
         <strong>{{ a.excerpt }}</strong>
       </p>
-      <div class="prose" dir="auto" [innerHTML]="a.body"></div>
+      <isi-article-body dir="auto" [html]="a.body" />
       @for (file of a.attachments; track $index) {
         <button (click)="download(file)"><isi-icon name="file-text" /> {{ file.name }}</button>
       }

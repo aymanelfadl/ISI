@@ -1,49 +1,62 @@
-<section id="parcours" aria-labelledby="programme-heading">
-  <div class="visual">
-    <h2 id="programme-heading" isiReveal>Le programme</h2>
-    @if (selectedTrack()) {
-      <div class="scene" isiReveal aria-hidden="true">
-        @defer (on viewport) {
-          <isi-programme-scene [track]="selectedTrack()" />
-        } @placeholder {
-          <img
-            class="poster"
-            [src]="'assets/images/programme/' + selectedTrack() + '.webp'"
-            alt=""
-            loading="lazy"
-          />
-        }
-      </div>
-    }
-  </div>
-  <div class="content">
-    <div class="intro" isiReveal>
-      <h3>Que souhaitez-vous approfondir ?</h3>
-      <p>
-        Le <strong>Master ISI</strong> vous propose une formation qui associe connaissances
-        théoriques, pratique et recherche. À travers des projets collaboratifs et des enseignements
-        spécialisés, développez vos compétences dans les domaines du cloud, des réseaux, de la
-        sécurité et de la science des données.
-      </p>
-    </div>
-    <div class="tracks">
-      @for (track of tracks; track track.key) {
-        <details
-          #panel
-          name="specialisation"
-          isiReveal
-          [style.--reveal-delay]="($index + 1) * 140 + 'ms'"
-          (toggle)="panel.open && selectedTrack.set(track.key)"
-        >
-          <summary><isi-icon [name]="track.icon" />{{ track.shortName }}</summary>
-          <ul>
-            @for (subject of track.modules; track subject.name) {
-              <li><isi-icon [name]="subject.icon" />{{ subject.name }}</li>
-            }
-          </ul>
-        </details>
+@if (site.sections['home.programme']; as section) {
+  <section id="parcours" aria-labelledby="programme-heading">
+    <div class="visual">
+      <h2 id="programme-heading" isiReveal>{{ section.heading }}</h2>
+      @if (selectedTrack() === 'crs' || selectedTrack() === 'sd') {
+        <div class="scene" isiReveal aria-hidden="true">
+          @defer (on viewport) {
+            <isi-programme-scene [track]="selectedTrack()" />
+          } @placeholder {
+            <img
+              class="poster"
+              [src]="'assets/images/programme/' + selectedTrack() + '.webp'"
+              alt=""
+              loading="lazy"
+            />
+          }
+        </div>
       }
     </div>
-    <a class="action" routerLink="/programme">Voir le programme <isi-icon name="arrow-right" /></a>
-  </div>
-</section>
+    <div class="content">
+      <div class="intro" isiReveal>
+        <h3>{{ section.eyebrow }}</h3>
+        <p>
+          @if (site.sections['site.identity']?.heading; as degree) {
+            @let parts = (section.body || '').split(degree);
+            @for (part of parts; track $index) {
+              @if (!$first) {
+                <strong>{{ degree }}</strong>
+              }
+              {{ part }}
+            }
+          } @else {
+            {{ section.body }}
+          }
+        </p>
+      </div>
+      <div class="tracks">
+        @for (track of tracks; track track.key) {
+          <details
+            #panel
+            name="specialisation"
+            isiReveal
+            [style.--reveal-delay]="($index + 1) * 140 + 'ms'"
+            (toggle)="panel.open && selectedTrack.set(track.key)"
+          >
+            <summary><isi-icon [name]="track.icon" />{{ track.shortName }}</summary>
+            <ul>
+              @for (subject of track.modules; track subject.id) {
+                <li><isi-icon [name]="subject.icon" />{{ subject.name }}</li>
+              }
+            </ul>
+          </details>
+        }
+      </div>
+      @if (section.primary && section.primary_label) {
+        <a class="action" [routerLink]="section.primary"
+          >{{ section.primary_label }} <isi-icon name="arrow-right"
+        /></a>
+      }
+    </div>
+  </section>
+}

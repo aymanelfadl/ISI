@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Icon } from '@shared/ui/icon/icon';
-import { scientists } from './content/scientists';
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import type { createScene } from './scene';
 
 @Component({
@@ -19,6 +19,17 @@ import type { createScene } from './scene';
   styleUrl: './notebook-illustration.css',
 })
 export class NotebookIllustration {
+  private readonly site = inject(PUBLIC_CONTENT);
+  readonly section = this.site.sections['home.notebook'];
+  readonly entries = this.site.notebook;
+  private readonly identity = this.site.sections['site.identity'];
+  readonly content = {
+    entries: this.entries,
+    name: this.identity?.heading ?? '',
+    title: this.section?.heading ?? '',
+    subtitle: this.section?.body ?? '',
+    faculty: this.identity?.details['faculty_short'] ?? '',
+  };
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly coverButton = viewChild<ElementRef<HTMLButtonElement>>('coverButton');
   private readonly destroyRef = inject(DestroyRef);
@@ -26,8 +37,8 @@ export class NotebookIllustration {
   private startX = 0;
   readonly mode = signal<'loading' | 'animating' | 'open' | 'closed' | 'still'>('loading');
   readonly index = signal(0);
-  readonly author = computed(() => scientists[this.index()]);
-  readonly lastPage = computed(() => this.index() === scientists.length - 1);
+  readonly author = computed(() => this.entries[this.index()]);
+  readonly lastPage = computed(() => this.index() === this.entries.length - 1);
   readonly nextLabel = computed(() => (this.lastPage() ? 'Terminer le carnet' : 'Page suivante'));
   readonly previousLabel = computed(() =>
     this.index() === 0 ? 'Retour à la couverture' : 'Page précédente',
@@ -40,7 +51,7 @@ export class NotebookIllustration {
 
   private async load() {
     const canvas = this.canvas().nativeElement;
-    if (!window.WebGL2RenderingContext) {
+    if (!this.entries.length || !window.WebGL2RenderingContext) {
       this.mode.set('still');
       return;
     }
@@ -57,7 +68,7 @@ export class NotebookIllustration {
         document.fonts.load('600 38px "Plus Jakarta Sans Variable"'),
       ]);
       if (this.destroyRef.destroyed || context.isContextLost()) return;
-      this.scene = createScene(canvas, context);
+      this.scene = createScene(canvas, context, this.content);
       this.mode.set('animating');
       this.scene.start(() => this.mode.set('closed'));
     } catch {
@@ -101,7 +112,7 @@ export class NotebookIllustration {
     if (this.mode() !== 'open') return;
     const current = this.index();
     const next = current + step;
-    if (next < 0 || next === scientists.length) return this.toggle();
+    if (next < 0 || next === this.entries.length) return this.toggle();
     this.scene?.turn(current, next, step > 0);
     this.index.set(next);
   }

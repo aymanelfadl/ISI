@@ -61,6 +61,9 @@
               <b class="lead">À la une</b>
             }
             {{ compact() ? a.category : a.author }}
+            @if (!compact() && a.homepage) {
+              · Accueil {{ a.home_position != null ? a.home_position + 1 : '' }}
+            }
             @if (compact() && date(a)) {
               · {{ date(a) }}
             }

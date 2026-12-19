@@ -1,3 +1,4 @@
+import { ArticleBody } from '@shared/ui/article-body/article-body';
 import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { Component, inject, computed } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
@@ -8,13 +9,17 @@ import { Icon } from '@shared/ui/icon/icon';
 import { NextPage } from '@shared/ui/next-page/next-page';
 
 @Component({
-  imports: [PageIntro, NgOptimizedImage, RouterLink, Icon, NextPage],
+  imports: [ArticleBody, PageIntro, NgOptimizedImage, RouterLink, Icon, NextPage],
   templateUrl: './news-detail.html',
   styleUrl: './news-detail.css',
 })
 export class NewsDetail {
+  readonly site = inject(PUBLIC_CONTENT);
+  readonly labels = this.site.sections['news.list']?.details;
+  readonly page = this.site.pages['actualites'];
+
   private readonly params = toSignal(inject(ActivatedRoute).paramMap);
-  readonly stories = inject(PUBLIC_CONTENT).news;
+  readonly stories = this.site.news;
   private readonly index = computed(() =>
     this.stories.findIndex((article) => article.slug === this.params()?.get('slug')),
   );

@@ -1,24 +1,21 @@
 @if (article(); as story) {
   <isi-page-intro [heading]="story.headline">{{ story.category }}</isi-page-intro>
 } @else {
-  <isi-page-intro heading="Article introuvable">Toutes les actualités</isi-page-intro>
+  <isi-page-intro heading="Article introuvable">{{
+    labels?.['back'] || page?.nav_label
+  }}</isi-page-intro>
 }
 <article>
-  <a routerLink="/actualites"><isi-icon name="arrow-left" />Toutes les actualités</a>
+  @if (labels?.['back'] || page?.nav_label; as label) {
+    <a routerLink="/actualites"><isi-icon name="arrow-left" />{{ label }}</a>
+  }
   @if (article(); as story) {
     <p>{{ story.author }} / {{ story.date }}</p>
     @if (story.image) {
-      <div class="cover"><img [ngSrc]="story.image" fill priority alt="" /></div>
+      <div class="cover"><img [ngSrc]="story.image" fill priority [alt]="story.alt" /></div>
     }
     <div class="body">
-      @if (story.category === 'Archives') {
-        <aside>
-          Cette campagne est terminée.<br /><a routerLink="/admission"
-            >Consulter la page Admission <isi-icon name="arrow-right"
-          /></a>
-        </aside>
-      }
-      <div [innerHTML]="story.body_html"></div>
+      <isi-article-body [html]="story.body_html" />
       @for (file of story.attachments; track file.id) {
         @if (file.url) {
           <a [href]="file.url">{{ file.name }}</a>
@@ -27,14 +24,14 @@
     </div>
   }
 </article>
-@if (article()) {
-  @if (next(); as following) {
-    <isi-next-page [path]="'/actualites/' + following.slug" heading="Article suivant">{{
+@if (next(); as following) {
+  @if (labels?.['next']; as label) {
+    <isi-next-page [path]="'/actualites/' + following.slug" [heading]="label">{{
       following.headline
     }}</isi-next-page>
-  } @else {
-    <isi-next-page path="/admission" heading="Admission"
-      >Consulter les conditions d’accès</isi-next-page
-    >
   }
+} @else if (page?.next; as nextPage) {
+  <isi-next-page [path]="nextPage.path" [heading]="nextPage.heading">{{
+    nextPage.detail
+  }}</isi-next-page>
 }

@@ -10,6 +10,10 @@ import { FeatureBand } from '@shared/ui/feature-band/feature-band';
   styleUrl: './alumni.css',
 })
 export class Alumni {
-  readonly featured = inject(PUBLIC_CONTENT).alumni[0];
-  readonly graduates = inject(PUBLIC_CONTENT).alumni.slice(1);
+  readonly site = inject(PUBLIC_CONTENT);
+  readonly page = this.site.pages['alumni'];
+
+  readonly feature = this.site.sections['alumni.feature'];
+  readonly featured = this.feature?.image ? this.site.alumni.find((r) => r.featured) : undefined;
+  readonly graduates = this.site.alumni.filter((r) => r !== this.featured);
 }

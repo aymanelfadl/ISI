@@ -51,9 +51,11 @@ export const routes: Routes = [
     { path: 'accueil', label: 'Accueil' },
     { path: 'site', label: 'Site' },
     { path: 'programme/contenu', label: 'Contenu du programme' },
-  ].map(({path,label}) => ({
-    path, title: label + ' · Master ISI', data: { path, label },
-    loadComponent: () => import('./features/editorial/editorial').then(m => m.Editorial),
+  ].map(({ path, label }) => ({
+    path,
+    title: label + ' · Master ISI',
+    data: { path, label },
+    loadComponent: () => import('./features/editorial/editorial').then((m) => m.Editorial),
     canDeactivate: [(page: import('./features/editorial/editorial').Editorial) => page.canLeave()],
   })),
   ...sections

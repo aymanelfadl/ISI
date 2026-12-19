@@ -6,7 +6,7 @@ import { Icon } from '@shared/ui/icon/icon';
   selector: 'isi-module-list',
   imports: [Icon, RouterLink],
   styleUrl: './module-list.css',
-  template: `@for (course of modules(); track course.name) {
+  template: `@for (course of modules(); track course.id) {
     <div>
       <isi-icon [name]="course.icon" />
       <span>{{ course.name }}</span>

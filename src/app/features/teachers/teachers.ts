@@ -13,24 +13,30 @@ import { TeacherList } from './teacher-list/teacher-list';
   templateUrl: './teachers.html',
 })
 export class Teachers {
-  readonly teachers = inject(PUBLIC_CONTENT).teachers;
-  readonly semesters = inject(PUBLIC_CONTENT).programme.semesterModules;
+  readonly site = inject(PUBLIC_CONTENT);
+  readonly page = this.site.pages['enseignants'];
+
+  readonly teachers = this.site.teachers;
+  readonly semesters = this.site.programme.semesterModules;
   readonly sections = [
     {
       semester: this.semesters.s1,
-      heading: 'Fondamentaux',
+      heading: this.semesters.s1.subtitle,
       groups: [{ title: '', modules: this.semesters.s1.modules }],
     },
     {
       semester: this.semesters.s2,
-      heading: 'Approfondissement',
+      heading: this.semesters.s2.subtitle,
       groups: [{ title: '', modules: this.semesters.s2.modules }],
     },
     {
       semester: this.semesters.s3,
-      heading: 'Spécialisation',
+      heading: this.semesters.s3.subtitle,
       groups: [
-        { title: 'Modules communs', modules: this.semesters.s3.commonModules },
+        {
+          title: this.site.sections['programme.common']?.heading ?? '',
+          modules: this.semesters.s3.commonModules,
+        },
         ...this.semesters.s3.options.map((track) => ({
           title: track.shortName,
           modules: track.modules,
@@ -39,7 +45,7 @@ export class Teachers {
     },
     {
       semester: this.semesters.s4,
-      heading: 'Projet de fin d’études',
+      heading: this.semesters.s4.subtitle,
       groups: [{ title: '', modules: this.semesters.s4.modules }],
     },
   ]
@@ -56,7 +62,7 @@ export class Teachers {
   readonly target = computed(() => {
     const anchor = this.fragment();
     for (const section of this.sections) {
-      const group = section.groups.find((g) => g.team.some((row) => row.anchor === anchor));
+      const group = section.groups.find((g) => g.team.some((row) => row.matches(anchor)));
       if (group) return { section, group };
     }
     return null;

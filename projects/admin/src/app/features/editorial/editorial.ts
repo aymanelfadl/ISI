@@ -1,0 +1,349 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Icon } from '@shared/ui/icon/icon';
+import { signMedia, type Asset } from '@shared/supabase/media';
+import { contentClient, NewsStore } from '../news/news-store';
+import {
+  type Area,
+  type Tab,
+  type Row,
+  type Field,
+  tabs,
+  sections,
+  sectionGroups,
+  tables,
+  ids,
+  diagrams,
+  fieldsFor,
+  formValues,
+  payload,
+  needsImage,
+} from './fields';
+import { readHomeSelection } from './home-selection';
+import { editorialIcons } from './icons';
+
+const additions = new Set<Tab>(['notebook', 'fact', 'career', 'categories']);
+const owners: Record<string, [string, string]> = {
+  'home.faculty': ['enseignants', 'Gérer les enseignants'],
+  'home.programme': ['programme', 'Gérer les modules'],
+  'home.news': ['actualites', 'Choisir les actualités'],
+  'home.reviews': ['alumni', 'Choisir les témoignages'],
+  'home.partners': ['alumni', 'Choisir les partenaires'],
+  'home.admission': ['admission', 'Gérer les admissions'],
+};
+const tabParents: Partial<Record<Tab, string>> = {
+  fact: 'programme.facts',
+  career: 'programme.careers',
+  notebook: 'home.notebook',
+};
+const linkNames: Record<string, string> = {
+  student_portal: 'Espace étudiant',
+  university: 'Université',
+  linkedin: 'LinkedIn',
+  credit: 'Crédit du site',
+};
+
+@Component({
+  imports: [FormsModule, RouterLink, Icon],
+  templateUrl: './editorial.html',
+  styleUrl: './editorial.css',
+})
+export class Editorial {
+  readonly route = inject(ActivatedRoute).snapshot.data;
+  readonly area = this.route['path'] as Area;
+  readonly groups = tabs[this.area];
+  readonly connect = inject(contentClient);
+  private readonly news = inject(NewsStore);
+  readonly error = signal('');
+  readonly feedback = signal('');
+  readonly busy = signal(false);
+  readonly rows = signal<Row[]>([]);
+  readonly selected = signal<Row | null>(null);
+  readonly compact = signal(false);
+  readonly icons = editorialIcons;
+  readonly owners = owners;
+  readonly diagrams = diagrams;
+  readonly illustrations = {
+    weave: 'Tressage',
+    cube: 'Cube',
+    surface: 'Surface',
+    network: 'Réseau',
+    circuit: 'Circuit',
+  };
+  readonly languages = { ar: 'Arabe', fr: 'Français', en: 'Anglais' };
+  readonly entries = Object.entries;
+  tab: Tab = this.groups[0][0];
+  pages: Row[] = [];
+  images: Row[] = [];
+  coordinator?: Row;
+  parentVisible = true;
+  selection: Record<string, string[]> | null = null;
+  fields: Field[] = [];
+  values: Row = {};
+  published = false;
+  approved = false;
+  dirty = false;
+  loaded = false;
+  private initial = '';
+  constructor() {
+    void this.load(this.tab);
+  }
+  get table() {
+    return tables[this.tab];
+  }
+  get primary() {
+    return ids[this.table] ?? 'id';
+  }
+  get canAdd() {
+    return additions.has(this.tab);
+  }
+  get hasPublication() {
+    return !['pages', 'semesters', 'tracks', 'categories'].includes(this.tab);
+  }
+  get faculty() {
+    return this.selected()?.['key'] === 'home.faculty';
+  }
+  get photo() {
+    return this.images.find(
+      (x) => x['id'] === (this.values['image_id'] ?? this.values['portrait_id']),
+    );
+  }
+  get approvedSpeaker() {
+    return this.approved ? this.coordinator : undefined;
+  }
+  title(r: Row) {
+    return (
+      r['moduleName'] ||
+      sections[r['key']] ||
+      linkNames[r['key']] ||
+      r['nav_label'] ||
+      r['name'] ||
+      r['label'] ||
+      r['key'] ||
+      'Nouvel élément'
+    );
+  }
+  status(r: Row) {
+    if (r['newRecord']) return 'À compléter';
+    if (!this.hasPublication) return 'Référence';
+    if (!r['published']) return 'Brouillon';
+    if (
+      r['key'] === 'home.faculty' &&
+      (!this.coordinator || r['speaker_id'] !== this.coordinator['id'])
+    )
+      return 'Masqué · attribution à revoir';
+    if (this.selection?.[r['key']]?.length === 0) return 'Masqué · sélection vide';
+    if (!this.parentVisible) return 'Masqué · rubrique en brouillon';
+    if (r['blocked']) return 'Masqué · module ou enseignant privé';
+    return 'Publié';
+  }
+  canLeave() {
+    return !this.dirty || confirm('Abandonner les modifications non enregistrées ?');
+  }
+  private snapshot() {
+    return JSON.stringify([this.values, this.published, this.approved]);
+  }
+  change() {
+    this.dirty = this.snapshot() !== this.initial;
+    this.feedback.set('');
+    this.error.set('');
+  }
+  select(r: Row, force = false) {
+    if (!force && !this.canLeave()) return;
+    this.selected.set(r);
+    this.fields = fieldsFor(this.tab, r['key'] ?? '');
+    this.values = formValues(this.fields, r);
+    this.published = !!r['published'];
+    this.approved = !!this.coordinator && r['speaker_id'] === this.coordinator['id'];
+    this.initial = this.snapshot();
+    this.dirty = false;
+    this.error.set('');
+    this.feedback.set('');
+  }
+  add() {
+    const position = Math.max(-1, ...this.rows().map((r) => r['position'] ?? -1)) + 1;
+    this.select({ newRecord: true, position });
+  }
+  async load(tab: Tab, focus?: string | number) {
+    if (this.busy() || !this.canLeave()) return;
+    this.busy.set(true);
+    this.loaded = false;
+    this.tab = tab;
+    this.selected.set(null);
+    this.rows.set([]);
+    this.error.set('');
+    this.feedback.set('');
+    try {
+      const db = await this.connect();
+      const read = async (table: string, columns = '*'): Promise<Row[]> => {
+        const { data, error } = await db.from(table).select(columns);
+        if (error) throw error;
+        return data as unknown as Row[];
+      };
+      const isSection = this.table === 'site_sections';
+      const [slots, records, pages, teachers, assets, modules, selection] = await Promise.all([
+        read('site_sections'),
+        isSection ? [] : read(this.table),
+        isSection ? read('site_pages', 'key,nav_label') : [],
+        tab === 'home' || tab === 'lessons'
+          ? read('teachers', 'id,name,role,academic_title,coordinator,published')
+          : [],
+        isSection || tab === 'notebook'
+          ? read('assets', 'id,name,path,mime_type,alt_text,students(id)')
+          : [],
+
+        tab === 'lessons'
+          ? read('modules', 'id,name,teacher_id,semester_id,position,published')
+          : [],
+        tab === 'home' ? readHomeSelection(db).catch(() => null) : null,
+      ]);
+      this.selection = selection;
+      this.coordinator = teachers.find((t) => t['published'] && t['coordinator']);
+      this.parentVisible =
+        !tabParents[tab] || slots.some((s) => s['key'] === tabParents[tab] && s['published']);
+      this.pages = tab === 'pages' ? records : pages;
+
+      this.images = assets
+        .filter((a) => a['mime_type'].startsWith('image/') && !a['students']?.length)
+        .sort((a, b) => a['name'].localeCompare(b['name'], 'fr'));
+      if (this.images.length) {
+        const url = await signMedia(db, this.images as Asset[]).catch(() => () => '');
+        for (const a of this.images) a['url'] = url(a as Asset);
+      }
+      let list: Row[];
+      if (isSection) {
+        list = Object.keys(sectionGroups[tab as keyof typeof sectionGroups]).map(
+          (key) => slots.find((s) => s['key'] === key) ?? { key, newRecord: true },
+        );
+      } else if (tab === 'lessons') {
+        list = modules
+          .filter((m) => m['teacher_id'] || records.some((r) => r['module_id'] === m['id']))
+          .sort((a, b) => a['semester_id'] - b['semester_id'] || a['position'] - b['position'])
+          .map((m) => {
+            const lesson = records.find((r) => r['module_id'] === m['id']);
+            return {
+              module_id: m['id'],
+              moduleName: 'S' + m['semester_id'] + ' · ' + m['name'],
+              blocked:
+                !m['published'] ||
+                !teachers.some((t) => t['id'] === m['teacher_id'] && t['published']),
+              newRecord: !lesson,
+              ...lesson,
+            };
+          });
+      } else if (tab === 'links') {
+        list = Object.keys(linkNames).map(
+          (key) => records.find((r) => r['key'] === key) ?? { key, newRecord: true },
+        );
+      } else if (tab === 'pages') {
+        list = [
+          'home',
+          'programme',
+          'admission',
+          'enseignants',
+          'promotions',
+          'actualites',
+          'alumni',
+          'contact',
+        ].map((key) => records.find((r) => r['key'] === key) ?? { key, newRecord: true });
+      } else {
+        list = records
+          .filter((r) => this.table !== 'programme_items' || r['kind'] === tab)
+          .sort((a, b) =>
+            tab === 'semesters'
+              ? a['id'] - b['id']
+              : (a['position'] ?? 0) - (b['position'] ?? 0) ||
+                this.title(a).localeCompare(this.title(b), 'fr'),
+          );
+      }
+      this.rows.set(list);
+      this.loaded = true;
+      if (list.length) this.select(list.find((r) => r[this.primary] === focus) ?? list[0], true);
+    } catch (e) {
+      this.error.set(
+        ['PGRST205', '42P01', '42703', 'PGRST204'].includes((e as Row)?.['code'])
+          ? 'Les tables éditoriales ne sont pas encore installées sur cette base. Les migrations de la phase 3 sont nécessaires.'
+          : 'Lecture impossible. Vérifiez votre connexion et vos droits, puis réessayez.',
+      );
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  prepare(row: Row) {
+    const out = payload(this.fields, this.values, row);
+    if (this.hasPublication) out['published'] = this.published;
+    if (this.published && this.photo && !this.photo['alt_text']?.trim()) {
+      throw Error(
+        'Ajoutez un texte alternatif à cette image dans la médiathèque avant publication.',
+      );
+    }
+    if (this.table === 'site_sections') {
+      const key = row['key'];
+      if (this.published) {
+        for (const f of this.fields) {
+          if (['heading', 'body', 'image_id'].includes(f.name) && !out[f.name])
+            throw Error('Publication impossible · ' + f.label + ' manquant.');
+        }
+        if (needsImage(key) && !this.photo?.['url'])
+          throw Error('Choisissez une image disponible dans la médiathèque.');
+      }
+      if (this.faculty) {
+        if (this.published && (!this.approvedSpeaker || !out['primary_label']))
+          throw Error('Confirmez l’attribution et renseignez le bouton vers Enseignants.');
+        out['speaker_id'] = this.approvedSpeaker?.['id'] ?? null;
+      }
+      if (row['newRecord']) {
+        const prefix = key.split('.')[0];
+        out['page_key'] = prefix === 'site' ? null : prefix === 'news' ? 'actualites' : prefix;
+      }
+    }
+    if (this.tab === 'notebook' && this.published && !this.photo?.['url'])
+      throw Error('Sélectionnez un portrait disponible.');
+    if (row['newRecord']) {
+      if (row[this.primary]) out[this.primary] = row[this.primary];
+      if (this.canAdd && this.tab !== 'categories') out['key'] = crypto.randomUUID();
+      if (this.table === 'programme_items') out['kind'] = this.tab;
+    }
+    return out;
+  }
+  async save() {
+    const row = this.selected();
+    if (!row || this.busy()) return;
+    this.error.set('');
+    this.feedback.set('');
+    let data: Row;
+    try {
+      data = this.prepare(row);
+    } catch (e) {
+      this.error.set((e as Error).message);
+      return;
+    }
+    this.busy.set(true);
+    let id: string | number;
+    try {
+      const table = (await this.connect()).from(this.table);
+      const write = row['newRecord']
+        ? table.insert(data)
+        : table.update(data).eq(this.primary, row[this.primary]);
+      const saved = await write.select('*').single();
+      if (saved.error || !saved.data) throw saved.error;
+      id = saved.data[this.primary];
+      this.dirty = false;
+    } catch (e) {
+      this.error.set(
+        (e as Row)?.['code'] === '23505'
+          ? 'Cet élément existe déjà. Actualisez la liste.'
+          : 'Enregistrement impossible. Vérifiez les champs et la connexion. Votre saisie est conservée.',
+      );
+      return;
+    } finally {
+      this.busy.set(false);
+    }
+    if (this.tab === 'categories') await this.news.load();
+    await this.load(this.tab, id);
+    if (this.loaded) this.feedback.set('Modifications enregistrées dans Supabase.');
+    else this.error.set('Enregistrement effectué. Actualisez pour relire les modifications.');
+  }
+}

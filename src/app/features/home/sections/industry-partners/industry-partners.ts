@@ -10,5 +10,7 @@ import { ScrollReveal } from '@shared/directives/scroll-reveal';
   styleUrl: './industry-partners.css',
 })
 export class IndustryPartners {
-  readonly partners = inject(PUBLIC_CONTENT).partners;
+  readonly site = inject(PUBLIC_CONTENT);
+
+  readonly partners = this.site.homePartners;
 }

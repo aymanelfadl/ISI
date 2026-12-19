@@ -9,5 +9,8 @@ import { PageIntro } from '@shared/ui/page-intro/page-intro';
   styleUrl: './contact.css',
 })
 export class Contact {
-  readonly contact = inject(PUBLIC_CONTENT).contact;
+  readonly site = inject(PUBLIC_CONTENT);
+  readonly page = this.site.pages['contact'];
+
+  readonly contact = this.site.contact;
 }
