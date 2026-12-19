@@ -34,13 +34,19 @@
   }
   @if (loaded) {
     @if (area === 'site') {
-      <div class="home-canvas site-canvas">
+      <div class="site-workspace">
+        <nav class="site-nav" aria-label="Contenu du site">
+          @for (group of groups; track group[0]) {
+            <button type="button" [disabled]="busy()" [attr.aria-pressed]="tab === group[0]" (click)="load(group[0])">{{ group[1] }}</button>
+          }
+        </nav>
+        <div class="home-canvas site-canvas">
         @for (group of siteCanvasGroups(); track group.title) {
           @if (group.rows.length) {
             <section class="site-canvas-group">
               <h2>{{ group.title }}</h2>
               @for (item of group.rows; track rowKey(item)) {
-                <article class="home-section site-content-item">
+                <article class="home-section site-content-item" [class.site-page-preview]="item['_source'] === 'site_pages'" [class.site-section-preview]="item['_source'] === 'site_sections'">
                   <div class="home-section-meta"><span>{{ title(item) }}</span></div>
                   <div class="home-section-copy">
                     @for (field of siteInlineFields(item); track field.name) {
@@ -62,7 +68,7 @@
                           @else { <span class="image-placeholder">Choisir {{ field.label }}</span> }
                         </button>
                       } @else {
-                        <button type="button" class="editable-text" [class.text-heading]="field.name === 'heading'" [class.text-body]="field.kind === 'long'" [disabled]="busy()" [attr.aria-label]="'Modifier : ' + field.label" (click)="startInlineEdit(item, field)">
+                        <button type="button" class="editable-text" [class.site-title]="siteFieldStyle(field) === 'site-title'" [class.site-subheading]="siteFieldStyle(field) === 'site-subheading'" [class.site-kicker]="siteFieldStyle(field) === 'site-kicker'" [class.site-action]="siteFieldStyle(field) === 'site-action'" [class.site-secondary-action]="siteFieldStyle(field) === 'site-secondary-action'" [class.site-meta-copy]="siteFieldStyle(field) === 'site-meta-copy'" [class.site-body-copy]="siteFieldStyle(field) === 'site-body-copy'" [class.site-inline-copy]="siteFieldStyle(field) === 'site-inline-copy'" [disabled]="busy()" [attr.aria-label]="'Modifier : ' + field.label" (click)="startInlineEdit(item, field)">
                           {{ textValue(item, field) || 'Cliquer pour ajouter : ' + field.label }}<span class="edit-hint">Modifier</span>
                         </button>
                         @if (inlineSaved() === rowKey(item) + '.' + field.name) { <small class="saved-inline" role="status">Enregistré</small> }
@@ -98,6 +104,7 @@
             </div>
           }
         }
+        </div>
       </div>
     } @else if (area === 'accueil' && tab === 'home') {
       <div class="home-canvas">

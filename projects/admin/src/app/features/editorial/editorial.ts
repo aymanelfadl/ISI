@@ -125,9 +125,19 @@ export class Editorial {
     else if (row['_source'] === 'news_categories') tab = 'categories';
     else tab = row['key']?.startsWith('site.') ? 'identity' : 'copy';
     return fieldsFor(tab, row['key'] ?? '').filter((field) =>
-      ['text', 'long', 'image'].includes(field.kind) &&
-        !['primary_label', 'secondary_label'].includes(field.name),
+      ['text', 'long', 'image'].includes(field.kind),
     );
+  }
+  siteFieldStyle(field: Field): string {
+    if (field.name === 'heading') return 'site-title';
+    if (field.name === 'next_heading') return 'site-subheading';
+    if (field.name === 'eyebrow') return 'site-kicker';
+    if (field.name === 'nav_label') return 'site-meta-copy';
+    if (field.name === 'primary_label') return 'site-action';
+    if (field.name === 'secondary_label') return 'site-secondary-action';
+    if (field.name === 'browser_title') return 'site-meta-copy';
+    if (field.kind === 'long' || ['intro', 'body', 'next_detail'].includes(field.name)) return 'site-body-copy';
+    return 'site-inline-copy';
   }
   homeTextFields(row: Row): Field[] {
     return fieldsFor('home', row['key']).filter(
@@ -414,19 +424,20 @@ export class Editorial {
         const source = (items: Row[], table: string) => items.map((row) => ({ ...row, _source: table }));
         const identityKeys = Object.keys(sectionGroups.identity);
         const copyKeys = Object.keys(sectionGroups.copy);
-        this.siteCanvasGroups.set([
-          { title: 'Pages et navigation', rows: source(records, 'site_pages') },
-          {
+        const byResponsibility: Record<string, { title: string; rows: Row[] }> = {
+          pages: { title: 'Pages et navigation', rows: source(records, 'site_pages') },
+          identity: {
             title: 'Identité du site',
             rows: source(slots.filter((row) => identityKeys.includes(row['key'])), 'site_sections'),
           },
-          {
+          copy: {
             title: 'Textes et images',
             rows: source(slots.filter((row) => copyKeys.includes(row['key'])), 'site_sections'),
           },
-          { title: 'Liens externes', rows: source(siteLinks, 'site_links') },
-          { title: 'Catégories', rows: source(siteCategories, 'news_categories') },
-        ]);
+          links: { title: 'Liens externes', rows: source(siteLinks, 'site_links') },
+          categories: { title: 'Catégories', rows: source(siteCategories, 'news_categories') },
+        };
+        this.siteCanvasGroups.set(byResponsibility[tab] ? [byResponsibility[tab]] : []);
       } else {
         this.siteCanvasGroups.set([]);
       }

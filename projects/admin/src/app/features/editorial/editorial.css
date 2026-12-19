@@ -65,21 +65,6 @@ small {
   padding: clamp(16px, 3vw, 30px);
   background: #f4f6f5;
 }
-.site-canvas-group {
-  display: grid;
-  gap: 14px;
-}
-.site-canvas-group > h2 {
-  margin: 8px 0 0;
-  padding: 0 4px;
-  font-size: 18px;
-}
-.site-content-item .home-section-meta {
-  justify-content: center;
-}
-.site-content-item .home-section-copy {
-  align-content: center;
-}
 .home-canvas-head,
 .home-section {
   border: 1px solid var(--line);
