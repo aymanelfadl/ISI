@@ -61,11 +61,14 @@ export class Editorial {
   readonly feedback = signal('');
   readonly busy = signal(false);
   readonly rows = signal<Row[]>([]);
+  readonly notebookRows = signal<Row[]>([]);
   readonly selected = signal<Row | null>(null);
   readonly inlineEdit = signal<{ key: string; field: Field } | null>(null);
+  readonly inlineRow = signal<Row | null>(null);
   readonly inlineDraft = signal('');
   readonly inlineSaved = signal('');
   readonly inlineError = signal('');
+  readonly imageDialogOpen = signal(false);
   readonly compact = signal(false);
   readonly icons = editorialIcons;
   readonly owners = owners;
@@ -110,14 +113,14 @@ export class Editorial {
   inlineTextFields(row: Row): Field[] {
     return row['_source'] === 'notebook_entries'
       ? fieldsFor('notebook', 'notebook').filter((field) =>
-          ['text', 'long', 'lines'].includes(field.kind),
+          ['text', 'long', 'lines', 'image'].includes(field.kind),
         )
       : this.homeTextFields(row);
   }
   homeTextFields(row: Row): Field[] {
     return fieldsFor('home', row['key']).filter(
       (field) =>
-        ['text', 'long'].includes(field.kind) &&
+        ['text', 'long', 'image'].includes(field.kind) &&
         !field.name.endsWith('_label') &&
         field.name !== 'details.discover',
     );
@@ -133,16 +136,27 @@ export class Editorial {
       : row[field.name];
     return value ?? '';
   }
+  imageFor(row: Row, field: Field): Row | undefined {
+    return this.images.find((image) => image['id'] === row[field.name]);
+  }
+  portraitField(row: Row): Field | undefined {
+    return this.inlineTextFields(row).find((field) => field.name === 'portrait_id');
+  }
   startInlineEdit(row: Row, field: Field) {
+    if (this.busy()) return;
     this.error.set('');
     this.inlineError.set('');
     this.inlineSaved.set('');
     this.inlineDraft.set(this.textValue(row, field));
+    this.inlineRow.set(row);
     this.inlineEdit.set({ key: this.rowKey(row), field });
+    this.imageDialogOpen.set(field.kind === 'image');
   }
   cancelInlineEdit() {
     this.inlineEdit.set(null);
+    this.inlineRow.set(null);
     this.inlineDraft.set('');
+    this.imageDialogOpen.set(false);
     this.error.set('');
     this.inlineError.set('');
   }
@@ -153,6 +167,11 @@ export class Editorial {
     const field = edit.field;
     if (field.required && !value) {
       this.inlineError.set(`${field.label} ne peut pas être vide.`);
+      return;
+    }
+    const selectedImage = field.kind === 'image' ? this.images.find((image) => image['id'] === value) : null;
+    if (field.kind === 'image' && row['published'] && !selectedImage?.['alt_text']?.trim()) {
+      this.inlineError.set('Choisissez une image avec un texte alternatif pour cette rubrique publiée.');
       return;
     }
     const patch: Row = field.kind === 'lines'
@@ -183,14 +202,25 @@ export class Editorial {
       };
       if (tableName === 'site_sections' && saved['key'] === 'home.notebook') this.notebookCover = saved;
       this.rows.update((items) => items.map((item) => (this.rowKey(item) === this.rowKey(saved) ? saved : item)));
+      this.notebookRows.update((items) =>
+        items.map((item) => (this.rowKey(item) === this.rowKey(saved) ? saved : item)),
+      );
       this.inlineSaved.set(`${this.rowKey(saved)}.${field.name}`);
       this.inlineEdit.set(null);
+      this.inlineRow.set(null);
       this.inlineDraft.set('');
+      this.imageDialogOpen.set(false);
     } catch {
       this.inlineError.set('Enregistrement impossible. Votre texte est conservé ; réessayez.');
     } finally {
       this.busy.set(false);
     }
+  }
+  chooseImage(row: Row, assetId: string) {
+    this.inlineDraft.set(assetId);
+  }
+  inlineChanged(row: Row, field: Field): boolean {
+    return this.inlineDraft() !== this.textValue(row, field);
   }
   get hasPublication() {
     return !['pages', 'semesters', 'tracks', 'categories'].includes(this.tab);
@@ -277,9 +307,10 @@ export class Editorial {
         return data as unknown as Row[];
       };
       const isSection = this.table === 'site_sections';
-      const [slots, records, pages, teachers, assets, modules, selection] = await Promise.all([
+      const [slots, records, notebookRecords, pages, teachers, assets, modules, selection] = await Promise.all([
         read('site_sections'),
         isSection ? [] : read(this.table),
+        tab === 'home' ? read('notebook_entries').catch(() => []) : [],
         isSection ? read('site_pages', 'key,nav_label') : [],
         tab === 'home' || tab === 'lessons'
           ? read('teachers', 'id,name,role,academic_title,coordinator,published')
@@ -356,6 +387,9 @@ export class Editorial {
       }
       if (tab === 'notebook') list = list.map((row) => ({ ...row, _source: 'notebook_entries' }));
       this.rows.set(list);
+      this.notebookRows.set(
+        tab === 'home' ? notebookRecords.map((row) => ({ ...row, _source: 'notebook_entries' })) : [],
+      );
       this.loaded = true;
       if (list.length) this.select(list.find((r) => r[this.primary] === focus) ?? list[0], true);
     } catch (e) {
