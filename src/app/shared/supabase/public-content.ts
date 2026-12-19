@@ -82,13 +82,34 @@ const imageRequired = [
   'contact.campus',
 ];
 
-export async function publishedContent(db: SupabaseClient) {
+// Keep successful public table reads for this page session so the background
+// completion pass can reuse the home bootstrap results.
+const publicRows = new Map<string, Promise<unknown[]>>();
+
+export async function publishedContent(db: SupabaseClient, homeOnly = false) {
   // Keep independent sections available when one query fails.
   const failures = new Set<string>();
-  async function isolate<T>(source: string, request: Promise<T[]>) {
+  const homeSources = new Set([
+    'teachers',
+    'modules',
+    'semesters',
+    'tracks',
+    'site_pages',
+    'site_sections',
+    'site_links',
+    'programme_items',
+  ]);
+  async function isolate<T>(source: string, request: () => Promise<T[]>) {
+    if (homeOnly && !homeSources.has(source)) return [];
     try {
-      return await request;
+      let pending = publicRows.get(source) as Promise<T[]> | undefined;
+      if (!pending) {
+        pending = request();
+        publicRows.set(source, pending);
+      }
+      return await pending;
     } catch {
+      publicRows.delete(source);
       failures.add(source);
       return [];
     }
@@ -119,48 +140,48 @@ export async function publishedContent(db: SupabaseClient) {
     programmeItems,
     lessons,
   ] = await Promise.all([
-    isolate('articles', readArticles(db)),
-    isolate('promotions', readRosters(db)),
-    isolate('teachers', rows<Teacher>('teachers')),
-    isolate('modules', rows<Module>('modules', '*', 'position')),
+    isolate('articles', () => readArticles(db)),
+    isolate('promotions', () => readRosters(db)),
+    isolate('teachers', () => rows<Teacher>('teachers')),
+    isolate('modules', () => rows<Module>('modules', '*', 'position')),
     isolate(
       'admission_faq',
-      rows<{ question: string; answer: string; icon: string }>('admission_faq', '*', 'position'),
+      () => rows<{ question: string; answer: string; icon: string }>('admission_faq', '*', 'position'),
     ),
     isolate(
       'admission_items',
-      rows<{ section: string; label: string; icon: string }>('admission_items', '*', 'position'),
+      () => rows<{ section: string; label: string; icon: string }>('admission_items', '*', 'position'),
     ),
-    isolate('contact', rows<Contact>('contact')),
+    isolate('contact', () => rows<Contact>('contact')),
     isolate(
       'employers',
-      rows<Employer>('employers', '*,logo:assets(id,path,name,alt_text)', 'name'),
+      () => rows<Employer>('employers', '*,logo:assets(id,path,name,alt_text)', 'name'),
     ),
     isolate(
       'testimonials',
-      rows<Review>(
+      () => rows<Review>(
         'testimonials',
         '*,student:students(name,promotion:promotions(start_year)),company:employers(name)',
       ),
     ),
-    isolate('semesters', readSemesters(db)),
-    isolate('tracks', readTracks(db)),
-    isolate('site_pages', rows<Page>('site_pages', '*', 'key', 'key')),
+    isolate('semesters', () => readSemesters(db)),
+    isolate('tracks', () => readTracks(db)),
+    isolate('site_pages', () => rows<Page>('site_pages', '*', 'key', 'key')),
     isolate(
       'site_sections',
-      rows<Section>('site_sections', '*,image:assets(id,path,name,alt_text)', 'key', 'key'),
+      () => rows<Section>('site_sections', '*,image:assets(id,path,name,alt_text)', 'key', 'key'),
     ),
-    isolate('site_links', rows<SiteLink>('site_links', '*', 'key', 'key')),
+    isolate('site_links', () => rows<SiteLink>('site_links', '*', 'key', 'key')),
     isolate(
       'notebook_entries',
-      rows<NotebookEntry>(
+      () => rows<NotebookEntry>(
         'notebook_entries',
         '*,portrait:assets(id,path,name,alt_text)',
         'position',
       ),
     ),
-    isolate('programme_items', rows<ProgrammeItem>('programme_items', '*', 'position')),
-    isolate('module_lessons', rows<ModuleLesson>('module_lessons', '*', 'module_id', 'module_id')),
+    isolate('programme_items', () => rows<ProgrammeItem>('programme_items', '*', 'position')),
+    isolate('module_lessons', () => rows<ModuleLesson>('module_lessons', '*', 'module_id', 'module_id')),
   ]);
   async function media(source: string, files: (Asset | null)[]) {
     try {

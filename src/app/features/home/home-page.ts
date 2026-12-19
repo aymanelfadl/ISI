@@ -70,11 +70,14 @@ import { NewsList } from '../news/news-list/news-list';
 })
 export class HomePage {
   readonly site = inject(PUBLIC_CONTENT);
-  readonly hasSections =
+  get hasSections() {
+    return (
     ['hero', 'programme', 'faculty', 'admission'].some(
       (key) => this.site.sections['home.' + key],
     ) ||
     (this.site.sections['home.news'] && this.site.homeNews.length) ||
     (this.site.sections['home.reviews'] && this.site.homeReviews.length) ||
-    (this.site.sections['home.partners'] && this.site.homePartners.length);
+    (this.site.sections['home.partners'] && this.site.homePartners.length)
+    );
+  }
 }
