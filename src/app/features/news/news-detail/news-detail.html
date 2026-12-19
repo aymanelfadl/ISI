@@ -11,9 +11,14 @@
   }
   @if (article(); as story) {
     <p>{{ story.author }} / {{ story.date }}</p>
-    @if (story.image) {
-      <div class="cover"><img [ngSrc]="story.image" fill priority [alt]="story.alt" /></div>
-    }
+    <div class="cover">
+      <img
+        [ngSrc]="story.image || fallbackImage"
+        fill
+        priority
+        [alt]="story.image ? story.alt : 'Master ISI'"
+      />
+    </div>
     <div class="body">
       <isi-article-body [html]="story.body_html" />
       @for (file of story.attachments; track file.id) {
