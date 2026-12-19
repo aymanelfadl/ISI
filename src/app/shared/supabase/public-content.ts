@@ -97,6 +97,7 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
     'site_pages',
     'site_sections',
     'site_links',
+    'notebook_entries',
     'programme_items',
   ]);
   async function isolate<T>(source: string, request: () => Promise<T[]>) {
@@ -328,7 +329,7 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
         Date.parse(a.publish_at) <= now &&
         (!a.archive_at || Date.parse(a.archive_at) > now),
     )
-    .sort(position)
+    .sort((a, b) => Date.parse(b.publish_at) - Date.parse(a.publish_at) || position(a, b))
     .map((a) => {
       const date = new Date(a.display_date ? a.display_date + 'T12:00:00Z' : a.publish_at);
       const monthLabel = date.toLocaleDateString('fr-FR', {
