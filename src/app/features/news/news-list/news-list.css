@@ -1,6 +1,6 @@
 @reference '../../../../theme.css';
 
-:host(.scrapbook-page) {
+:host {
   display: block;
   background-color: #f2f7fb;
   background-image:
@@ -10,31 +10,20 @@
 }
 
 section {
-  @apply mx-auto grid items-start text-fsac;
+  @apply mx-auto text-fsac;
   width: var(--page);
   padding: 60px 0 74px;
-  grid-template-columns: 1fr auto;
-  row-gap: 42px;
-}
-
-h2 {
-  font-size: 2.4375rem;
 }
 
 .articles {
-  @apply grid grid-cols-3 text-ink;
-  grid-column: 1 / -1;
-  gap: 40px 26px;
-}
-
-.articles.scrapbook {
+  @apply grid text-ink;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-auto-rows: clamp(68px, 7.5vw, 104px);
   gap: clamp(12px, 2vw, 24px);
   grid-auto-flow: dense;
 }
 
-.articles.scrapbook isi-news-article:nth-child(6n + 1) {
+.articles isi-news-article:nth-child(6n + 1) {
   grid-column: span 4;
   grid-row: span 3;
   rotate: -2deg;
@@ -42,7 +31,7 @@ h2 {
   --tape-angle: -7deg;
   --tape-position: 42%;
 }
-.articles.scrapbook isi-news-article:nth-child(6n + 2) {
+.articles isi-news-article:nth-child(6n + 2) {
   grid-column: span 3;
   grid-row: span 2;
   rotate: 2.5deg;
@@ -50,7 +39,7 @@ h2 {
   --tape-angle: 5deg;
   --tape-position: 64%;
 }
-.articles.scrapbook isi-news-article:nth-child(6n + 3) {
+.articles isi-news-article:nth-child(6n + 3) {
   grid-column: span 4;
   grid-row: span 2;
   rotate: -1.5deg;
@@ -58,7 +47,7 @@ h2 {
   --tape-angle: -4deg;
   --tape-position: 34%;
 }
-.articles.scrapbook isi-news-article:nth-child(6n + 4) {
+.articles isi-news-article:nth-child(6n + 4) {
   grid-column: span 5;
   grid-row: span 3;
   rotate: 1.8deg;
@@ -66,7 +55,7 @@ h2 {
   --tape-angle: 8deg;
   --tape-position: 58%;
 }
-.articles.scrapbook isi-news-article:nth-child(6n + 5) {
+.articles isi-news-article:nth-child(6n + 5) {
   grid-column: span 3;
   grid-row: span 2;
   rotate: 2deg;
@@ -74,7 +63,7 @@ h2 {
   --tape-angle: -6deg;
   --tape-position: 72%;
 }
-.articles.scrapbook isi-news-article:nth-child(6n) {
+.articles isi-news-article:nth-child(6n) {
   grid-column: span 4;
   grid-row: span 2;
   rotate: -2.4deg;
@@ -83,7 +72,7 @@ h2 {
   --tape-position: 39%;
 }
 
-.articles.scrapbook isi-news-article {
+.articles isi-news-article {
   z-index: 0;
   padding: 9px 9px 15px;
   background: #fff;
@@ -94,54 +83,29 @@ h2 {
     z-index 0s linear 220ms;
 }
 
-.articles.scrapbook isi-news-article:hover,
-.articles.scrapbook isi-news-article:focus-within {
+.articles isi-news-article:hover,
+.articles isi-news-article:focus-within {
   z-index: 2;
   rotate: 0deg;
   box-shadow: 0 16px 32px rgb(25 54 74 / 23%);
   transition-delay: 0s;
 }
 
-.action {
-  @apply bg-fsac/5;
-  grid-area: 1 / 2;
-}
-
 @media (max-width: 760px) {
   section {
-    @apply grid-cols-1 justify-items-start;
-    row-gap: 32px;
     padding: 42px 0;
   }
 
-  h2 {
-    font-size: 1.6875rem;
-  }
-
   .articles {
-    @apply grid-cols-1 w-full gap-10;
-  }
-
-  .articles.scrapbook {
-    @apply w-full;
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: auto;
     gap: 24px;
   }
 
-  .articles.scrapbook isi-news-article {
+  .articles isi-news-article {
     grid-column: span 1;
     grid-row: auto;
     rotate: 0deg;
     margin: 0;
-  }
-
-  .articles isi-news-article {
-    min-width: 0;
-  }
-
-  .action {
-    grid-area: auto;
-    margin-top: -4px;
   }
 }

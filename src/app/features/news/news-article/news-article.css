@@ -5,6 +5,10 @@ a {
   @apply block;
 }
 
+a:focus-visible {
+  outline-offset: -3px;
+}
+
 .photo {
   @apply relative overflow-hidden bg-mist;
   aspect-ratio: 396 / 218;

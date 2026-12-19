@@ -7,7 +7,7 @@ import { FacultyIntroduction } from './sections/faculty-introduction/faculty-int
 import { AlumniTestimonials } from './sections/alumni-testimonials/alumni-testimonials';
 import { IndustryPartners } from './sections/industry-partners/industry-partners';
 import { AdmissionInvitation } from './sections/admission-invitation/admission-invitation';
-import { NewsList } from '../news/news-list/news-list';
+import { NewsCarousel } from './sections/news-carousel/news-carousel';
 
 @Component({
   imports: [
@@ -15,7 +15,7 @@ import { NewsList } from '../news/news-list/news-list';
     CampusHero,
     ProgrammeOverview,
     FacultyIntroduction,
-    NewsList,
+    NewsCarousel,
     AlumniTestimonials,
     IndustryPartners,
     AdmissionInvitation,
@@ -48,7 +48,7 @@ import { NewsList } from '../news/news-list/news-list';
     }
     @if (site.sections['home.news'] && site.homeNews.length) {
       @defer (on viewport; prefetch on idle) {
-        <isi-news-list [homepage]="true" />
+        <isi-news-carousel />
       } @placeholder {
         <div class="news-placeholder" aria-hidden="true"></div>
       }
