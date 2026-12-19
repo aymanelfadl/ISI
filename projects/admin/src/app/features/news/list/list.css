@@ -5,8 +5,8 @@
   justify-self: start;
   border-radius: 18px;
   padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--meta);
+  font-weight: 600;
   background: #edf1f6;
   color: #485b70;
 }
@@ -35,7 +35,7 @@
 }
 .line {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15.5% 12.5% 12% 40px;
+  grid-template-columns: minmax(0, 1fr) 14% 130px 12% 102px;
   align-items: center;
   gap: 16px;
   margin-inline: 26px;
@@ -52,13 +52,13 @@
   color: var(--muted);
   padding: 0 26px;
   text-transform: uppercase;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1px;
+  font-size: var(--meta);
+  font-weight: 600;
+  letter-spacing: 0.055em;
   border-top: 1px solid var(--line);
 }
 .compact .line {
-  grid-template-columns: minmax(0, 1fr) auto 40px;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
   min-height: 100px;
   padding-block: 12px;
   border-top: 1px solid var(--line);
@@ -111,7 +111,7 @@ strong {
 }
 small {
   display: block;
-  font-size: 13px;
+  font-size: var(--meta);
   margin-top: 8px;
   color: var(--muted);
   font-weight: 500;
@@ -120,8 +120,8 @@ small {
   display: inline-block;
   background: #fff0df;
   color: #924509;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--meta);
+  font-weight: 600;
   border-radius: 6px;
   padding: 4px 9px;
   margin-right: 6px;
@@ -140,21 +140,26 @@ small {
   color: var(--muted);
 }
 .more {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 8px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 10px;
   color: var(--blue);
   background: #f2f6fa;
-  --size: 22px;
+  --size: 20px;
   justify-self: end;
 }
 .more:hover,
 .more:focus-visible {
   background: #e7eff8;
 }
-p {
+section p:not([role='alert']) {
   padding: 24px;
   text-align: center;
 }
@@ -165,25 +170,25 @@ p button {
 .inline-date {
   display: none;
 }
-@container (max-width:900px) {
+@container (max-width:960px) {
   .inline-date {
     display: inline;
   }
   .line {
-    grid-template-columns: minmax(0, 1fr) 17% auto 40px;
+    grid-template-columns: minmax(0, 1fr) 17% auto 44px;
   }
   .date,
   .labels span:last-child {
     display: none;
   }
 }
-@container (max-width:660px) {
+@container (max-width:560px) {
   .labels {
     display: none;
   }
   .line,
   .compact .line {
-    grid-template-columns: minmax(0, 1fr) auto 40px;
+    grid-template-columns: minmax(0, 1fr) auto 44px;
     gap: 10px;
     margin-inline: 14px;
     min-height: 0;
@@ -194,11 +199,11 @@ p button {
   }
   .thumbnail,
   .compact .thumbnail {
-    width: 62px;
+    width: 70px;
     height: 54px;
   }
   .thumbnail .lead {
-    font-size: 9px;
+    font-size: var(--meta);
     padding: 2px 4px;
     top: 4px;
     left: 4px;
@@ -210,23 +215,23 @@ p button {
   .badge {
     grid-column: 2/4;
     justify-self: end;
-    font-size: 11px;
+    font-size: var(--meta);
   }
   .compact .badge {
     grid-column: 1/4;
     justify-self: start;
-    margin-left: 74px;
+    margin-left: 82px;
   }
   .category {
-    font-size: 12px;
+    font-size: var(--meta);
     color: var(--muted);
   }
   strong {
-    font-size: 14px;
+    font-size: 15px;
     -webkit-line-clamp: 3;
   }
   small {
-    font-size: 12px;
+    font-size: var(--meta);
   }
 }
 .compact .section-tabs {
@@ -238,5 +243,41 @@ p button {
 .compact .section-tabs button {
   height: 44px;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--label);
+}
+
+section p a {
+  display: inline-flex;
+  min-height: var(--target);
+  align-items: center;
+  color: var(--blue);
+  text-decoration: underline;
+}
+.compact .more span {
+  display: none;
+}
+@container (max-width:960px) {
+  .more span {
+    display: none;
+  }
+}
+@container (max-width:680px) {
+  .compact .thumbnail {
+    width: 70px;
+    height: 56px;
+  }
+  .compact .line {
+    gap: 10px;
+    margin-inline: 14px;
+  }
+  .section-tabs {
+    flex-wrap: wrap;
+    gap: 0 14px;
+    padding-inline: 14px;
+  }
+  .section-tabs button {
+    height: 46px;
+    font-size: var(--label);
+    gap: 6px;
+  }
 }

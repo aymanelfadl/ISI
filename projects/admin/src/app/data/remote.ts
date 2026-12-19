@@ -1,8 +1,10 @@
+import { Feedback } from '../shared/feedback';
 import { inject, signal } from '@angular/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { contentClient } from '../features/news/news-store';
 
 export abstract class RemoteStore {
+  private readonly feedback = inject(Feedback);
   readonly connect = inject(contentClient);
   readonly ready = signal(false);
   readonly warning = signal('');
@@ -20,14 +22,17 @@ export abstract class RemoteStore {
       this.busy.set(false);
     }
   }
-  async write(change: (db: SupabaseClient) => Promise<void>) {
+  async write(
+    change: (db: SupabaseClient) => Promise<void>,
+    message = 'Modifications enregistrées.',
+  ) {
     if (this.busy()) return false;
     this.busy.set(true);
     try {
       await change(await this.connect());
     } catch {
       this.warning.set(
-        'Échec de l’enregistrement. Vérifiez les champs, les doublons et la connexion.',
+        'Opération impossible. Vérifiez la connexion et les champs, puis réessayez. Votre saisie est conservée.',
       );
       this.busy.set(false);
       return false;
@@ -35,6 +40,7 @@ export abstract class RemoteStore {
     await this.load();
     if (this.warning())
       this.warning.set('Enregistrement réussi. Actualisez pour voir les modifications.');
+    else this.feedback.success(message);
     return true;
   }
 }

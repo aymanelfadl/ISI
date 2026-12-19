@@ -24,16 +24,17 @@ header div {
 }
 header button {
   padding: 6px;
-  border-radius: 50%;
+  border-radius: 9px;
   color: var(--muted);
 }
 h2 {
-  font-size: 15px;
+  font-size: 20px;
   line-height: 1.5;
   margin-top: 7px;
 }
 .badge {
   width: fit-content;
+  justify-self: start;
 }
 .quick {
   display: grid;
@@ -41,31 +42,19 @@ h2 {
   gap: 12px;
   margin: 24px 0 16px;
 }
-.quick button,
-.quick a,
 .actions > button {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 13px;
-  border-radius: 8px;
-}
-.quick button,
-.quick a {
-  justify-content: center;
-}
-.quick button {
-  color: var(--blue);
-  border: 1px solid var(--line);
-}
-.actions > button {
+  gap: 8px;
+  font-size: 15px;
+  padding-inline: 16px;
+  border-radius: 9px;
   width: 100%;
-  padding-block: 15px;
+  padding-block: 12px;
+  justify-content: flex-start;
   font-weight: 600;
 }
-.actions > button:hover,
+.actions > button:not(.danger):hover,
 header button:hover,
 .quick button:hover {
   background: #ecf4fb;
@@ -75,16 +64,6 @@ hr {
   border-top: 1px solid var(--line);
   margin: 12px 0;
 }
-.red {
-  color: #ae2525;
-}
-.actions > .red:hover {
-  background: #fff1f1;
-}
-.delete {
-  background: #ae2525;
-}
-
 @media (max-width: 420px) {
   header {
     gap: 10px;

@@ -1,13 +1,24 @@
-@if (store.warning()) {
-  <p role="alert">{{ store.warning() }} <button (click)="store.load()">Actualiser</button></p>
+@if (store.busy()) {
+  <p role="status">{{ store.ready() ? 'Mise à jour en cours…' : 'Chargement…' }}</p>
 }
+@if (store.warning()) {
+  <p role="alert">
+    {{ store.warning() }}
+    <button [disabled]="store.busy()" (click)="store.load()">Actualiser</button>
+  </p>
+}
+<div class="heading">
+  <h1>Promotions</h1>
+  <button
+    class="primary"
+    [disabled]="!store.ready() || store.busy()"
+    (click)="newGroup(groupDialog)"
+  >
+    <isi-icon name="plus" />Nouvelle promotion
+  </button>
+</div>
 @if (store.ready()) {
   <section class="panel">
-    <div class="panel-head">
-      <button class="primary" (click)="newGroup(groupDialog)">
-        <isi-icon name="plus" />Nouvelle promotion
-      </button>
-    </div>
     <table class="cohorts" aria-label="Promotions">
       <thead>
         <tr>
@@ -23,10 +34,11 @@
             <td>
               <a [routerLink]="['/promotions', row.slug]">{{ row.year }}</a>
             </td>
-            <td>{{ row.count }}</td>
-            <td>{{ row.quotes }}</td>
+            <td data-label="Étudiants">{{ row.count }}</td>
+            <td data-label="Citations">{{ row.quotes }}</td>
             <td>
               <button
+                [class]="row.group.published ? 'danger' : 'outline'"
                 type="button"
                 [attr.aria-label]="(row.group.published ? 'Dépublier ' : 'Publier ') + row.year"
                 [disabled]="store.busy()"
@@ -45,8 +57,8 @@
     </table>
   </section>
 }
-<dialog #groupDialog aria-labelledby="new-group">
-  <form ngNativeValidate (ngSubmit)="create(groupDialog)">
+<dialog #groupDialog [adminDraft]="store.busy()" aria-labelledby="new-group">
+  <form [attr.inert]="store.busy() ? '' : null" ngNativeValidate (ngSubmit)="create(groupDialog)">
     @if (store.warning()) {
       <p role="alert">{{ store.warning() }}</p>
     }
@@ -68,8 +80,10 @@
       <p role="alert">{{ error }}</p>
     }
     <footer>
-      <button type="button" (click)="groupDialog.close()">Annuler</button
-      ><button class="primary">Créer la promotion</button>
+      <button type="button" (click)="groupDialog.requestClose()">Annuler</button
+      ><button class="primary" [disabled]="store.busy()">
+        {{ store.busy() ? 'Création…' : 'Créer la promotion' }}
+      </button>
     </footer>
   </form>
 </dialog>

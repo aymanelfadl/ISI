@@ -15,9 +15,10 @@ import { listIcons } from './list-icons';
 import StarterKit from '@tiptap/starter-kit';
 import { get, set, del } from 'idb-keyval';
 import { Icon } from '@shared/ui/icon/icon';
+import { Changes } from '../../../shared/changes';
 import { Session } from '../../../auth/session';
 import { NewsStore } from '../news-store';
-import { Article, blank } from '../news';
+import { Article, blank, status } from '../news';
 import { editorialIcons } from '../../editorial/icons';
 import { Preview } from '../preview/preview';
 
@@ -27,10 +28,12 @@ import { Preview } from '../preview/preview';
   styleUrl: './editor.css',
 })
 export class NewsEditor {
+  private readonly changes = inject(Changes);
   readonly store = inject(NewsStore);
   readonly router = inject(Router);
   readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
   readonly original = this.store.articles().find((a) => a.id === this.id) ?? blank();
+  readonly originalStatus = status(this.original, Date.now());
   readonly icons = editorialIcons;
   readonly categories = this.store.categories();
   readonly message = signal('Prêt');
@@ -78,6 +81,7 @@ export class NewsEditor {
       .run();
   }
   constructor() {
+    this.changes.track(() => this.dirty);
     const destroy = inject(DestroyRef);
     if (this.id && this.id !== this.original.id) {
       this.router.navigateByUrl('/actualites');
@@ -90,7 +94,10 @@ export class NewsEditor {
       this.init(recovered ?? this.original);
       if (recovered && !recovered.coverId && !recovered.image)
         this.form.controls.image.markAsDirty();
-      if (recovered) this.message.set('Modifications récupérées sur cet appareil');
+      if (recovered) {
+        this.dirty = true;
+        this.message.set('Modifications récupérées sur cet appareil');
+      }
     });
     destroy.onDestroy(() => {
       clearTimeout(this.timer);
@@ -121,6 +128,7 @@ export class NewsEditor {
   }
   changed() {
     this.dirty = true;
+    this.error.set('');
     this.message.set('Copie locale…');
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.recover(), 600);
@@ -141,10 +149,18 @@ export class NewsEditor {
       await set(this.recovery, this.article());
       this.message.set('Copie enregistrée sur cet appareil');
     } catch {
-      this.message.set('Enregistrement automatique indisponible');
+      this.message.set(
+        'Copie locale indisponible. Enregistrez vos modifications avant de quitter la page',
+      );
     }
   }
   async discard() {
+    if (
+      this.saving() ||
+      !this.ready() ||
+      !this.changes.canLeave('Abandonner les modifications et supprimer la copie locale ?')
+    )
+      return;
     clearTimeout(this.timer);
     this.dirty = false;
     await del(this.recovery).catch(() => {});
@@ -152,6 +168,10 @@ export class NewsEditor {
   }
   async save(draft: boolean) {
     if (this.saving() || !this.ready()) return;
+    if (this.store.busy()) {
+      this.error.set('Actualisation en cours. Patientez un instant puis réessayez.');
+      return;
+    }
     const a = this.article();
     const now = Date.now();
     if ([a.position, a.home_position].some((p) => p != null && (!Number.isInteger(p) || p < 0))) {
@@ -183,6 +203,19 @@ export class NewsEditor {
           year: 'numeric',
         });
     }
+    if (
+      draft &&
+      this.originalStatus === 'Publiée' &&
+      !confirm('Dépublier cette actualité et enregistrer les modifications en brouillon ?')
+    )
+      return;
+    if (
+      draft &&
+      this.originalStatus === 'Programmée' &&
+      !confirm('Annuler la publication programmée et enregistrer en brouillon ?')
+    )
+      return;
+    this.error.set('');
     this.saving.set(true);
     clearTimeout(this.timer);
     await this.recover();
@@ -193,7 +226,7 @@ export class NewsEditor {
       draft ? 'Brouillon' : this.scheduled() ? 'Programmation' : 'Publication',
     );
     if (!saved) {
-      this.error.set(this.store.warning());
+      this.error.set(this.store.warning() + ' Votre saisie est conservée.');
       this.saving.set(false);
       return;
     }
@@ -214,6 +247,7 @@ export class NewsEditor {
       this.error.set('');
       this.form.controls.image.setValue(String(reader.result));
     };
+    reader.onerror = () => this.error.set('Image illisible. Choisissez un autre fichier.');
     reader.readAsDataURL(file);
   }
   attach(input: HTMLInputElement) {

@@ -1,3 +1,5 @@
+import { DraftDialog } from '../changes';
+import { SaveAction } from '../save-action';
 import { Component, inject, viewChild, ElementRef, afterNextRender } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Icon } from '@shared/ui/icon/icon';
@@ -6,7 +8,7 @@ import { ProgrammeStore } from '../../features/programme/programme-store';
 
 @Component({
   selector: 'admin-editor',
-  imports: [ReactiveFormsModule, Icon],
+  imports: [DraftDialog, SaveAction, ReactiveFormsModule, Icon],
   templateUrl: './editor.html',
   styleUrl: './editor.css',
 })

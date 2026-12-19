@@ -5,9 +5,30 @@
     }
     <h1>{{ route['label'] }}</h1>
   </div>
-  <button class="outline" [disabled]="busy()" (click)="load(tab, selected()?.[primary])">
-    Actualiser
-  </button>
+  <div class="row actions">
+    <button class="outline" [disabled]="busy()" (click)="load(tab, selected()?.[primary])">
+      Actualiser
+    </button>
+    @if (selected(); as row) {
+      <button
+        type="button"
+        class="quiet"
+        [disabled]="busy() || !dirty"
+        (click)="canLeave() && select(row, true)"
+      >
+        Annuler
+      </button>
+      <button
+        form="editorial-form"
+        type="submit"
+        adminSave
+        [saving]="busy()"
+        [published]="hasPublication && published"
+        [wasPublished]="hasPublication && !!row['published']"
+        [disabled]="busy() || (!dirty && !row['newRecord'])"
+      ></button>
+    }
+  </div>
 </div>
 <section class="panel">
   <nav class="section-tabs" aria-label="Contenu éditorial">
@@ -17,14 +38,16 @@
       </button>
     }
   </nav>
-  @if (!loaded) {
-    @if (busy()) {
-      <p class="notice" role="status">Chargement…</p>
-    }
-    @if (error()) {
-      <p class="notice" role="alert">{{ error() }}</p>
-    }
-  } @else {
+  @if (!loaded && busy()) {
+    <p class="notice" role="status">Chargement…</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (feedback()) {
+    <p class="live notice" role="status">{{ feedback() }}</p>
+  }
+  @if (loaded) {
     <div class="workspace">
       <nav class="records" aria-label="Éléments">
         @if (canAdd) {
@@ -44,7 +67,7 @@
         }
       </nav>
       @if (selected(); as row) {
-        <form ngNativeValidate (ngSubmit)="save()">
+        <form id="editorial-form" ngNativeValidate (ngSubmit)="save()">
           <div class="between row">
             <h2>{{ title(row) }}</h2>
             @if (owners[row['key']]; as owner) {
@@ -209,33 +232,6 @@
               >
             }
           </fieldset>
-          @if (error()) {
-            <p role="alert">{{ error() }}</p>
-          }
-          @if (feedback()) {
-            <p class="live" role="status">{{ feedback() }}</p>
-          }
-          <div class="row actions">
-            <button class="primary" [disabled]="busy() || (!dirty && !row['newRecord'])">
-              {{
-                busy()
-                  ? 'Enregistrement…'
-                  : row['published'] && !published
-                    ? 'Retirer de la publication'
-                    : published && !row['published']
-                      ? 'Publier'
-                      : 'Enregistrer'
-              }}
-            </button>
-            <button
-              type="button"
-              class="outline"
-              [disabled]="busy() || !dirty"
-              (click)="select(row, true)"
-            >
-              Annuler
-            </button>
-          </div>
           <div class="preview-head row between">
             <h3>Aperçu du contenu</h3>
             <button

@@ -1,3 +1,5 @@
+import { DraftDialog } from '../../shared/changes';
+import { SaveAction } from '../../shared/save-action';
 import { Component, Injectable, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RemoteStore } from '../../data/remote';
@@ -73,33 +75,37 @@ export class AdmissionStore extends RemoteStore {
     const section = sections[this.groups().indexOf(group)];
     const faq = section === 'faq';
     const id = group.items[index]?.id;
-    return this.write(async (db) => {
-      const table = db.from(faq ? 'admission_faq' : 'admission_items');
-      const values = item
-        ? {
-            icon: item.icon,
-            published: !!item.published,
-            position: item.position ?? Math.max(-1, ...group.items.map((x) => x.position ?? 0)) + 1,
-            ...(faq
-              ? { question: item.label, answer: item.answer }
-              : { label: item.label, section }),
-          }
-        : {};
-      const { error } = await (
-        !item
-          ? table.delete().eq('id', id)
-          : id
-            ? table.update(values).eq('id', id)
-            : table.insert(values)
-      )
-        .select('id')
-        .single();
-      if (error) throw error;
-    });
+    return this.write(
+      async (db) => {
+        const table = db.from(faq ? 'admission_faq' : 'admission_items');
+        const values = item
+          ? {
+              icon: item.icon,
+              published: !!item.published,
+              position:
+                item.position ?? Math.max(-1, ...group.items.map((x) => x.position ?? 0)) + 1,
+              ...(faq
+                ? { question: item.label, answer: item.answer }
+                : { label: item.label, section }),
+            }
+          : {};
+        const { error } = await (
+          !item
+            ? table.delete().eq('id', id)
+            : id
+              ? table.update(values).eq('id', id)
+              : table.insert(values)
+        )
+          .select('id')
+          .single();
+        if (error) throw error;
+      },
+      item ? 'Modifications enregistrées.' : 'Élément supprimé.',
+    );
   }
 }
 @Component({
-  imports: [FormsModule, Icon],
+  imports: [DraftDialog, SaveAction, FormsModule, Icon],
   templateUrl: './admission.html',
   styleUrl: './admission.css',
 })

@@ -1,3 +1,5 @@
+import { DraftDialog } from '../../shared/changes';
+import { SaveAction } from '../../shared/save-action';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -6,7 +8,7 @@ import { Icon } from '@shared/ui/icon/icon';
 import { Block, Course, ProgrammeStore } from './programme-store';
 
 @Component({
-  imports: [FormsModule, Icon, RouterLink],
+  imports: [DraftDialog, SaveAction, FormsModule, Icon, RouterLink],
   templateUrl: './programme.html',
   styleUrl: './programme.css',
 })
@@ -22,6 +24,33 @@ export class Programme {
   );
 
   readonly teachers = this.store.teachers;
+  readonly iconNames: Record<string, string> = {
+    books: 'Livres',
+    function: 'Fonction',
+    'tree-structure': 'Arborescence',
+    browser: 'Navigateur',
+    brain: 'Cerveau',
+    database: 'Base de données',
+    'terminal-window': 'Terminal',
+    translate: 'Traduction',
+    'shield-check': 'Sécurité',
+    'hard-drives': 'Disques durs',
+    microscope: 'Microscope',
+    'chart-bar': 'Histogramme',
+    cpu: 'Processeur',
+    globe: 'Globe',
+    'lightbulb-filament': 'Ampoule',
+    network: 'Réseau',
+    cube: 'Cube',
+    robot: 'Robot',
+    'share-network': 'Partage',
+    detective: 'Détective',
+    cloud: 'Nuage',
+    'film-strip': 'Film',
+    graph: 'Graphe',
+    briefcase: 'Mallette',
+    'book-open-text': 'Livre ouvert',
+  };
   get icons() {
     return [
       ...new Set(['books', ...this.store.blocks().flatMap((b) => b.modules.map((m) => m.icon))]),

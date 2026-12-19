@@ -1,3 +1,5 @@
+import { DraftDialog } from '../../shared/changes';
+import { SaveAction } from '../../shared/save-action';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Icon } from '@shared/ui/icon/icon';
@@ -6,7 +8,7 @@ import { PromotionStore, Person } from './promotion-store';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 const normalize = (s: string) => s.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 @Component({
-  imports: [FormsModule, Icon, RouterLink],
+  imports: [DraftDialog, SaveAction, FormsModule, Icon, RouterLink],
   templateUrl: './students.html',
   styleUrl: './promotions.css',
 })
@@ -29,6 +31,7 @@ export class Students {
     );
   });
 
+  wasPublished = false;
   person: Person = { id: '', name: '', quote: '' };
   readonly loading = signal(false);
   readonly photoError = signal('');
@@ -51,14 +54,15 @@ export class Students {
         await image.decode();
         person.photo = { src: image.src };
       } catch {
-        if (this.person === person) this.photoError.set('Image illisible.');
+        if (this.person === person)
+          this.photoError.set('Image illisible. Choisissez une autre photo.');
       } finally {
         if (this.person === person) this.loading.set(false);
       }
     };
     reader.onerror = () => {
       if (this.person === person) {
-        this.photoError.set('Lecture impossible.');
+        this.photoError.set('Lecture impossible. Sélectionnez de nouveau la photo.');
         this.loading.set(false);
       }
     };
@@ -68,6 +72,7 @@ export class Students {
   open(dialog: HTMLDialogElement, student?: Person) {
     this.loading.set(false);
     this.photoError.set('');
+    this.wasPublished = !!student?.published;
     this.person = student ? { ...student } : { id: '', name: '', quote: '' };
     this.error = '';
     dialog.showModal();

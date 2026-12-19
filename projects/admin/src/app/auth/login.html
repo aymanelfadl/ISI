@@ -7,10 +7,7 @@
 <main>
   <form
     (submit)="
-      $event.preventDefault();
-      session.login(email.value.trim(), password.value);
-      visible.set(false);
-      password.value = ''
+      $event.preventDefault(); session.login(email.value.trim(), password.value); visible.set(false)
     "
   >
     <div class="campus">

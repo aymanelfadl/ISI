@@ -1,0 +1,44 @@
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(274px, 30%);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.filters label {
+  position: relative;
+  min-width: 0;
+}
+.filters label isi-icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.filters input,
+.filters select {
+  height: 48px;
+  padding-left: 48px;
+  border-color: var(--field);
+  border-radius: 10px;
+}
+.filters select {
+  appearance: none;
+  padding-right: 36px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+.filters label:last-child isi-icon {
+  color: var(--blue);
+}
+.filters label:last-child isi-icon:last-child {
+  left: auto;
+  right: 14px;
+  --size: 18px;
+}
+@container (max-width: 590px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

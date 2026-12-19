@@ -13,13 +13,17 @@
       (change)="upload(file)"
     />
     <button class="primary" [disabled]="busy()" (click)="file.click()">Importer un fichier</button>
+  } @else if (table() === 'contact' && rows().length === 1) {
+    <button class="primary" [disabled]="busy()" (click)="open(rows()[0])">
+      Modifier le contact
+    </button>
   } @else if (table() !== 'contact' || !rows().length) {
     <button class="primary" [disabled]="busy()" (click)="open()">Ajouter</button>
   }
 </div>
 <section class="panel">
   @if (tabs.length > 1) {
-    <div class="section-tabs">
+    <div class="section-tabs" role="group" aria-label="Rubriques">
       @for (t of tabs; track t) {
         <button [disabled]="busy()" [attr.aria-pressed]="t === table()" (click)="load(t)">
           {{ labels[t] }}
@@ -74,17 +78,34 @@
       @if (table() !== 'assets') {
         <span [class.live]="r['published'] && !status(r).includes('masqué')">{{ status(r) }}</span>
       }
-      <button class="outline" [disabled]="busy()" (click)="open(r)">Modifier</button>
+      @if (table() !== 'contact' || rows().length !== 1) {
+        <button
+          class="outline"
+          [attr.aria-label]="'Modifier · ' + title(r)"
+          [disabled]="busy()"
+          (click)="open(r)"
+        >
+          Modifier
+        </button>
+      }
     </div>
   } @empty {
     @if (!busy() && !error()) {
-      <p>Aucun résultat.</p>
+      <p>
+        {{
+          query()
+            ? 'Aucun résultat. Modifiez votre recherche.'
+            : table() === 'assets'
+              ? 'Aucun fichier. Utilisez « Importer un fichier » pour commencer.'
+              : 'Aucun résultat.'
+        }}
+      </p>
     }
   }
 </section>
-<dialog #dialog (cancel)="busy() && $event.preventDefault()">
-  <form ngNativeValidate (ngSubmit)="save()">
-    <h2>{{ labels[table()] }}</h2>
+<dialog #dialog [adminDraft]="busy()" aria-labelledby="collection-title">
+  <form [attr.inert]="busy() ? '' : null" ngNativeValidate (ngSubmit)="save()">
+    <h2 id="collection-title">{{ labels[table()] }}</h2>
     @if (table() === 'testimonials' && extended()) {
       <label class="check"
         ><input name="independent" type="checkbox" [(ngModel)]="independent" />Témoignage
@@ -147,10 +168,16 @@
       <p role="alert">{{ error() }}</p>
     }
     <div class="row">
-      <button type="button" class="outline" [disabled]="busy()" (click)="dialog.close()">
+      <button type="button" class="outline" [disabled]="busy()" (click)="dialog.requestClose()">
         Annuler
       </button>
-      <button class="primary" [disabled]="busy()">Enregistrer</button>
+      <button
+        adminSave
+        [saving]="busy()"
+        [published]="!!draft['published']"
+        [wasPublished]="!!original?.['published']"
+        [disabled]="busy()"
+      ></button>
     </div>
   </form>
 </dialog>

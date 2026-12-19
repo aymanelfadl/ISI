@@ -1,29 +1,52 @@
-<form [attr.inert]="saving() ? '' : null" [formGroup]="form" (ngSubmit)="save(false)">
+@if (saving() || !ready()) {
+  <p role="status">{{ saving() ? 'Enregistrement en cours…' : 'Chargement de l’éditeur…' }}</p>
+}
+<form [attr.inert]="saving() || !ready() ? '' : null" [formGroup]="form" (ngSubmit)="save(false)">
   <div class="heading">
-    <a routerLink="/actualites"><isi-icon name="arrow-left" /> Actualités</a>
+    <div>
+      <a routerLink="/actualites"><isi-icon name="arrow-left" /> Actualités</a>
+      <h1>{{ id ? 'Modifier une actualité' : 'Nouvelle actualité' }}</h1>
+    </div>
     <div class="row controls">
-      <button type="button" (click)="preview.open(article())"><isi-icon name="eye" />Aperçu</button>
-      <button type="button" class="outline" [disabled]="!ready() || saving()" (click)="save(true)">
-        <isi-icon name="floppy-disk" /> Brouillon
+      <button type="button" class="quiet" (click)="preview.open(article())">
+        <isi-icon name="eye" />Aperçu
       </button>
-      <button class="primary" [disabled]="!ready() || saving()">
-        <isi-icon
-          [name]="
-            scheduled()
-              ? 'calendar-check'
-              : original.state === 'published'
-                ? 'check-square-offset'
-                : 'paper-plane-tilt'
-          "
-        />
+      <button type="button" class="quiet" [disabled]="!ready() || saving()" (click)="discard()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        [class]="
+          originalStatus === 'Publiée' || originalStatus === 'Programmée' ? 'danger' : 'outline'
+        "
+        [disabled]="!ready() || saving()"
+        (click)="save(true)"
+      >
+        <isi-icon name="floppy-disk" />
         {{
-          scheduled() ? 'Programmer' : original.state === 'published' ? 'Mettre à jour' : 'Publier'
+          originalStatus === 'Publiée'
+            ? 'Dépublier et enregistrer en brouillon'
+            : originalStatus === 'Programmée'
+              ? 'Annuler la programmation et enregistrer en brouillon'
+              : 'Enregistrer en brouillon'
+        }}
+      </button>
+      <button class="primary publish" [disabled]="!ready() || saving()">
+        <isi-icon [name]="scheduled() ? 'calendar-check' : 'paper-plane-tilt'" />
+        {{
+          scheduled()
+            ? 'Programmer'
+            : originalStatus === 'Publiée'
+              ? 'Mettre à jour en ligne'
+              : 'Publier'
         }}
       </button>
     </div>
   </div>
+  <p role="status">{{ message() }}. La publication met à jour le site public.</p>
+  <p class="hint">* Champs obligatoires</p>
   @if (error()) {
-    <p class="error" role="alert">{{ error() }}</p>
+    <p role="alert">{{ error() }}</p>
   }
   <div class="columns">
     <section class="panel">
@@ -52,31 +75,27 @@
           Retirer l’image
         </button>
       }
-      <input
-        aria-label="Titre de l’actualité"
-        class="title"
-        dir="auto"
-        formControlName="title"
-        placeholder="Titre de l’actualité"
-      />
-      <textarea
-        aria-label="Résumé"
-        formControlName="excerpt"
-        dir="auto"
-        rows="3"
-        placeholder="Résumé de l’actualité…"
-      ></textarea>
+      <label for="news-title" class="field-label">Titre de l’actualité *</label>
+      <input required id="news-title" dir="auto" formControlName="title" />
+      <label for="news-summary" class="field-label">Résumé</label>
+      <textarea id="news-summary" formControlName="excerpt" dir="auto" rows="3"></textarea>
       <div
         class="toolbar"
-        role="toolbar"
+        role="group"
         aria-label="Mise en forme"
         (mousedown)="$event.preventDefault()"
       >
-        <button type="button" title="Gras" (click)="editor?.chain().focus().toggleBold().run()">
+        <button
+          type="button"
+          aria-label="Gras"
+          title="Gras"
+          (click)="editor?.chain().focus().toggleBold().run()"
+        >
           <b>B</b>
         </button>
         <button
           type="button"
+          aria-label="Italique"
           title="Italique"
           (click)="editor?.chain().focus().toggleItalic().run()"
         >
@@ -84,6 +103,7 @@
         </button>
         <button
           type="button"
+          aria-label="Souligner"
           title="Souligner"
           (click)="editor?.chain().focus().toggleUnderline().run()"
         >
@@ -91,6 +111,7 @@
         </button>
         <button
           type="button"
+          aria-label="Sous-titre"
           title="Sous-titre"
           (click)="editor?.chain().focus().toggleHeading({ level: 2 }).run()"
         >
@@ -98,6 +119,7 @@
         </button>
         <button
           type="button"
+          aria-label="Liste à puces"
           title="Liste à puces"
           (click)="editor?.chain().focus().toggleBulletList().run()"
         >
@@ -105,12 +127,13 @@
         </button>
         <button
           type="button"
+          aria-label="Liste numérotée"
           title="Liste numérotée"
           (click)="editor?.chain().focus().toggleOrderedList().run()"
         >
           1.
         </button>
-        <button type="button" title="Lien" (click)="link()">Lien</button>
+        <button type="button" aria-label="Lien" title="Lien" (click)="link()">Lien</button>
       </div>
       @if (listIcon() !== null) {
         <label class="list-icon"
@@ -126,20 +149,21 @@
           </select>
         </label>
       }
+      <span class="field-label">Contenu de l’article</span>
       <div class="writing" #writing></div>
     </section>
     <aside>
       <div class="panel">
         <h2>Publication</h2>
         <label
-          >Catégorie<select formControlName="category">
+          >Catégorie *<select required formControlName="category">
             <option value="" disabled>Choisir une catégorie</option>
             @for (c of categories; track c) {
               <option>{{ c }}</option>
             }
           </select></label
         >
-        <label>Auteur<input formControlName="author" dir="auto" /></label>
+        <label>Auteur *<input required formControlName="author" dir="auto" /></label>
         <label class="check"
           ><input
             type="checkbox"
@@ -213,8 +237,6 @@
         <input hidden type="file" #pdf multiple accept="application/pdf" (change)="attach(pdf)" />
         <button type="button" class="outline" (click)="pdf.click()">+ Ajouter un PDF</button>
       </div>
-      <p role="status">{{ message() }}. La publication met à jour le site public.</p>
-      <button class="clear" type="button" (click)="discard()">Abandonner les modifications</button>
     </aside>
   </div>
 </form>

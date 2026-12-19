@@ -1,11 +1,24 @@
+@if (store.busy()) {
+  <p role="status">{{ store.ready() ? 'Mise à jour en cours…' : 'Chargement…' }}</p>
+}
 <div class="heading">
-  <a routerLink="/promotions"><isi-icon name="arrow-left" /> Promotions</a>
-  @if (current(); as group) {
-    <h2>Promotion {{ group.year }}</h2>
+  <div>
+    <a routerLink="/promotions"><isi-icon name="arrow-left" /> Promotions</a>
+    @if (current(); as group) {
+      <h1>Promotion {{ group.year }}</h1>
+    }
+  </div>
+  @if (current()) {
+    <button class="primary" [disabled]="store.busy()" (click)="open(studentDialog)">
+      <isi-icon name="plus" />Ajouter un étudiant
+    </button>
   }
 </div>
 @if (store.warning()) {
-  <p role="alert">{{ store.warning() }} <button (click)="store.load()">Actualiser</button></p>
+  <p role="alert">
+    {{ store.warning() }}
+    <button [disabled]="store.busy()" (click)="store.load()">Actualiser</button>
+  </p>
 }
 @if (store.ready()) {
   @if (current(); as group) {
@@ -14,13 +27,10 @@
         <input
           type="search"
           aria-label="Rechercher un étudiant ou une citation"
-          placeholder="Rechercher un étudiant ou une citation…"
+          placeholder="Étudiant ou citation…"
           [(ngModel)]="query"
         />
         <label><input type="checkbox" [(ngModel)]="missing" />Sans citation</label>
-        <button class="primary" (click)="open(studentDialog)">
-          <isi-icon name="plus" />Ajouter un étudiant
-        </button>
       </div>
 
       <table aria-label="Étudiants">
@@ -84,8 +94,8 @@
     <p>Promotion introuvable.</p>
   }
 }
-<dialog #studentDialog aria-labelledby="student-title">
-  <form ngNativeValidate (ngSubmit)="save(studentDialog)">
+<dialog #studentDialog [adminDraft]="store.busy()" aria-labelledby="student-title">
+  <form [attr.inert]="store.busy() ? '' : null" ngNativeValidate (ngSubmit)="save(studentDialog)">
     @if (store.warning()) {
       <p role="alert">{{ store.warning() }}</p>
     }
@@ -119,6 +129,7 @@
         @if (person.photo) {
           <button
             class="remove"
+            data-edit
             type="button"
             [disabled]="loading()"
             (click)="person.photo = null; photoError.set('')"
@@ -155,10 +166,14 @@
       <p>{{ store.countReviews([person]) }} témoignage(s) publié(s) dépendent de cette fiche.</p>
     }
     <footer>
-      <button type="button" (click)="studentDialog.close()">Annuler</button
-      ><button class="primary" [disabled]="loading() || store.busy()">
-        {{ person.id ? 'Enregistrer' : 'Ajouter' }}
-      </button>
+      <button type="button" (click)="studentDialog.requestClose()">Annuler</button
+      ><button
+        adminSave
+        [saving]="store.busy()"
+        [published]="!!person.published"
+        [wasPublished]="wasPublished"
+        [disabled]="store.busy() || loading()"
+      ></button>
     </footer>
   </form>
 </dialog>

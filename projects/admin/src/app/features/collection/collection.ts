@@ -1,3 +1,6 @@
+import { DraftDialog } from '../../shared/changes';
+import { SaveAction } from '../../shared/save-action';
+import { Feedback } from '../../shared/feedback';
 import { Component, inject, signal, computed, ElementRef, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -18,11 +21,12 @@ import {
 
 type Row = Record<string, any>;
 @Component({
-  imports: [FormsModule],
+  imports: [DraftDialog, SaveAction, FormsModule],
   templateUrl: './collection.html',
   styleUrl: './collection.css',
 })
 export class Collection {
+  private readonly feedback = inject(Feedback);
   readonly connect = inject(contentClient);
   readonly route = inject(ActivatedRoute).snapshot;
   readonly section = this.route.data['section'];
@@ -203,11 +207,11 @@ export class Collection {
       const { error } = await query.select('id').single();
       if (error) throw error;
       this.dialog().nativeElement.close();
+      this.feedback.success();
       await this.load();
-    } catch (e) {
+    } catch {
       this.error.set(
-        'Échec de l’enregistrement. Vérifiez les champs et les doublons. ' +
-          (e instanceof Error ? e.message : ''),
+        'Enregistrement impossible. Vérifiez les champs, les doublons et la connexion, puis réessayez. Votre saisie est conservée.',
       );
     } finally {
       this.busy.set(false);
@@ -221,6 +225,7 @@ export class Collection {
     try {
       if ((file.type === 'application/pdf') !== (this.section.path === 'documents')) throw Error();
       await uploadMedia('library', file);
+      this.feedback.success('Fichier importé.');
       await this.load();
     } catch {
       this.error.set(
