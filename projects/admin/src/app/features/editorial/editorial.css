@@ -49,7 +49,6 @@ a,
 .records [aria-pressed='true'] {
   background: #e6f0f9;
   color: var(--blue);
-  box-shadow: inset 3px 0 #c45d06;
 }
 small {
   display: block;
@@ -65,6 +64,21 @@ small {
   gap: 18px;
   padding: clamp(16px, 3vw, 30px);
   background: #f4f6f5;
+}
+.site-canvas-group {
+  display: grid;
+  gap: 14px;
+}
+.site-canvas-group > h2 {
+  margin: 8px 0 0;
+  padding: 0 4px;
+  font-size: 18px;
+}
+.site-content-item .home-section-meta {
+  justify-content: center;
+}
+.site-content-item .home-section-copy {
+  align-content: center;
 }
 .home-canvas-head,
 .home-section {
@@ -520,7 +534,7 @@ blockquote {
     margin: 0;
   }
   .records [aria-pressed='true'] {
-    box-shadow: inset 0 -3px #c45d06;
+    border-color: var(--blue);
   }
   fieldset {
     grid-template-columns: minmax(0, 1fr);

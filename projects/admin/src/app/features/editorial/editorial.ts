@@ -62,6 +62,7 @@ export class Editorial {
   readonly busy = signal(false);
   readonly rows = signal<Row[]>([]);
   readonly notebookRows = signal<Row[]>([]);
+  readonly siteCanvasGroups = signal<{ title: string; rows: Row[] }[]>([]);
   readonly selected = signal<Row | null>(null);
   readonly inlineEdit = signal<{ key: string; field: Field } | null>(null);
   readonly inlineRow = signal<Row | null>(null);
@@ -117,6 +118,17 @@ export class Editorial {
         )
       : this.homeTextFields(row);
   }
+  siteInlineFields(row: Row): Field[] {
+    let tab: Tab;
+    if (row['_source'] === 'site_pages') tab = 'pages';
+    else if (row['_source'] === 'site_links') tab = 'links';
+    else if (row['_source'] === 'news_categories') tab = 'categories';
+    else tab = row['key']?.startsWith('site.') ? 'identity' : 'copy';
+    return fieldsFor(tab, row['key'] ?? '').filter((field) =>
+      ['text', 'long', 'image'].includes(field.kind) &&
+        !['primary_label', 'secondary_label'].includes(field.name),
+    );
+  }
   homeTextFields(row: Row): Field[] {
     return fieldsFor('home', row['key']).filter(
       (field) =>
@@ -126,7 +138,11 @@ export class Editorial {
     );
   }
   rowKey(row: Row): string {
-    return String(row['_source'] === 'notebook_entries' ? row['id'] : row['key'] ?? row['id']);
+    return String(
+      ['notebook_entries', 'news_categories'].includes(row['_source'])
+        ? row['id']
+        : row['key'] ?? row['id'],
+    );
   }
   textValue(row: Row, field: Field): string {
     const value = field.kind === 'lines'
@@ -179,8 +195,8 @@ export class Editorial {
       : field.name.startsWith('details.')
         ? { details: { ...row['details'], [field.name.slice(8)]: value } }
         : { [field.name]: value || null };
-    const tableName = row['_source'] === 'notebook_entries' ? 'notebook_entries' : 'site_sections';
-    const primaryKey = tableName === 'site_sections' ? 'key' : 'id';
+    const tableName = row['_source'] ?? (row['key'] ? 'site_sections' : 'notebook_entries');
+    const primaryKey = ['notebook_entries', 'news_categories'].includes(tableName) ? 'id' : 'key';
     if (row['newRecord']) {
       const prefix = row['key'].split('.')[0];
       patch['key'] = row['key'];
@@ -198,12 +214,18 @@ export class Editorial {
       if (result.error || !result.data) throw result.error;
       const saved: Row = {
         ...(result.data as unknown as Row),
-        _source: tableName === 'site_sections' ? 'site_sections' : 'notebook_entries',
+        _source: tableName,
       };
       if (tableName === 'site_sections' && saved['key'] === 'home.notebook') this.notebookCover = saved;
       this.rows.update((items) => items.map((item) => (this.rowKey(item) === this.rowKey(saved) ? saved : item)));
       this.notebookRows.update((items) =>
         items.map((item) => (this.rowKey(item) === this.rowKey(saved) ? saved : item)),
+      );
+      this.siteCanvasGroups.update((groups) =>
+        groups.map((group) => ({
+          ...group,
+          rows: group.rows.map((item) => (this.rowKey(item) === this.rowKey(saved) ? saved : item)),
+        })),
       );
       this.inlineSaved.set(`${this.rowKey(saved)}.${field.name}`);
       this.inlineEdit.set(null);
@@ -211,7 +233,7 @@ export class Editorial {
       this.inlineDraft.set('');
       this.imageDialogOpen.set(false);
     } catch {
-      this.inlineError.set('Enregistrement impossible. Votre texte est conservé ; réessayez.');
+      this.inlineError.set('Enregistrement impossible. Votre modification est conservée ; réessayez.');
     } finally {
       this.busy.set(false);
     }
@@ -307,7 +329,7 @@ export class Editorial {
         return data as unknown as Row[];
       };
       const isSection = this.table === 'site_sections';
-      const [slots, records, notebookRecords, pages, teachers, assets, modules, selection] = await Promise.all([
+      const [slots, records, notebookRecords, pages, teachers, assets, modules, selection, siteLinks, siteCategories] = await Promise.all([
         read('site_sections'),
         isSection ? [] : read(this.table),
         tab === 'home' ? read('notebook_entries').catch(() => []) : [],
@@ -315,7 +337,7 @@ export class Editorial {
         tab === 'home' || tab === 'lessons'
           ? read('teachers', 'id,name,role,academic_title,coordinator,published')
           : [],
-        isSection || tab === 'notebook'
+        isSection || tab === 'notebook' || this.area === 'site'
           ? read('assets', 'id,name,path,mime_type,alt_text,students(id)')
           : [],
 
@@ -323,6 +345,8 @@ export class Editorial {
           ? read('modules', 'id,name,teacher_id,semester_id,position,published')
           : [],
         tab === 'home' ? readHomeSelection(db).catch(() => null) : null,
+        this.area === 'site' ? read('site_links') : [],
+        this.area === 'site' ? read('news_categories') : [],
       ]);
       const cover = slots.find((s) => s['key'] === 'home.notebook');
       this.notebookCover = tab === 'notebook' && cover ? { ...cover, _source: 'site_sections' } : null;
@@ -386,6 +410,26 @@ export class Editorial {
           );
       }
       if (tab === 'notebook') list = list.map((row) => ({ ...row, _source: 'notebook_entries' }));
+      if (this.area === 'site') {
+        const source = (items: Row[], table: string) => items.map((row) => ({ ...row, _source: table }));
+        const identityKeys = Object.keys(sectionGroups.identity);
+        const copyKeys = Object.keys(sectionGroups.copy);
+        this.siteCanvasGroups.set([
+          { title: 'Pages et navigation', rows: source(records, 'site_pages') },
+          {
+            title: 'Identité du site',
+            rows: source(slots.filter((row) => identityKeys.includes(row['key'])), 'site_sections'),
+          },
+          {
+            title: 'Textes et images',
+            rows: source(slots.filter((row) => copyKeys.includes(row['key'])), 'site_sections'),
+          },
+          { title: 'Liens externes', rows: source(siteLinks, 'site_links') },
+          { title: 'Catégories', rows: source(siteCategories, 'news_categories') },
+        ]);
+      } else {
+        this.siteCanvasGroups.set([]);
+      }
       this.rows.set(list);
       this.notebookRows.set(
         tab === 'home' ? notebookRecords.map((row) => ({ ...row, _source: 'notebook_entries' })) : [],

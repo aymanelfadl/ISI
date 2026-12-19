@@ -1,4 +1,4 @@
-@if (area !== 'accueil') {
+@if (area !== 'accueil' && area !== 'site') {
   <div class="heading">
     <div>
       @if (area === 'programme/contenu') {
@@ -16,7 +16,7 @@
   </div>
 }
 <section class="panel">
-  @if (area !== 'accueil') {
+  @if (area !== 'accueil' && area !== 'site') {
     <nav class="section-tabs" aria-label="Contenu éditorial">
       @for (group of groups; track group[0]) {
         <button [disabled]="busy()" [attr.aria-pressed]="tab === group[0]" (click)="load(group[0])">{{ group[1] }}</button>
@@ -33,7 +33,73 @@
     <p class="live notice" role="status">{{ feedback() }}</p>
   }
   @if (loaded) {
-    @if (area === 'accueil' && tab === 'home') {
+    @if (area === 'site') {
+      <div class="home-canvas site-canvas">
+        @for (group of siteCanvasGroups(); track group.title) {
+          @if (group.rows.length) {
+            <section class="site-canvas-group">
+              <h2>{{ group.title }}</h2>
+              @for (item of group.rows; track rowKey(item)) {
+                <article class="home-section site-content-item">
+                  <div class="home-section-meta"><span>{{ title(item) }}</span></div>
+                  <div class="home-section-copy">
+                    @for (field of siteInlineFields(item); track field.name) {
+                      @if (inlineEdit()?.key === rowKey(item) && inlineEdit()?.field?.name === field.name && field.kind !== 'image') {
+                        <div class="inline-editor">
+                          @if (field.kind === 'long') {
+                            <textarea [attr.aria-label]="field.label" [value]="inlineDraft()" (input)="inlineDraft.set($any($event.target).value)" (keydown.control.enter)="saveInline(item)" (keydown.escape)="cancelInlineEdit()" rows="4" autofocus></textarea>
+                          } @else {
+                            <input [attr.aria-label]="field.label" [value]="inlineDraft()" (input)="inlineDraft.set($any($event.target).value)" (keydown.enter)="saveInline(item)" (keydown.escape)="cancelInlineEdit()" autofocus />
+                          }
+                          @if (inlineChanged(item, field)) {
+                            <div class="inline-actions"><button type="button" class="primary" [disabled]="busy()" (click)="saveInline(item)">Enregistrer</button></div>
+                          }
+                          @if (inlineError()) { <p class="inline-error" role="alert">{{ inlineError() }}</p> }
+                        </div>
+                      } @else if (field.kind === 'image') {
+                        <button type="button" class="editable-image" [disabled]="busy()" [attr.aria-label]="'Modifier : ' + field.label" (click)="startInlineEdit(item, field)">
+                          @if (imageFor(item, field); as asset) { <img class="canvas-image" [src]="asset['url']" [alt]="asset['alt_text'] || ''" /> }
+                          @else { <span class="image-placeholder">Choisir {{ field.label }}</span> }
+                        </button>
+                      } @else {
+                        <button type="button" class="editable-text" [class.text-heading]="field.name === 'heading'" [class.text-body]="field.kind === 'long'" [disabled]="busy()" [attr.aria-label]="'Modifier : ' + field.label" (click)="startInlineEdit(item, field)">
+                          {{ textValue(item, field) || 'Cliquer pour ajouter : ' + field.label }}<span class="edit-hint">Modifier</span>
+                        </button>
+                        @if (inlineSaved() === rowKey(item) + '.' + field.name) { <small class="saved-inline" role="status">Enregistré</small> }
+                      }
+                    }
+                  </div>
+                </article>
+              }
+            </section>
+          }
+        }
+        @if (imageDialogOpen() && inlineRow(); as imageRow) {
+          @if (inlineEdit(); as edit) {
+            <div class="image-modal-backdrop" role="presentation" (click)="cancelInlineEdit()" (keydown.escape)="cancelInlineEdit()">
+              <section class="image-modal" role="dialog" aria-modal="true" aria-labelledby="site-image-modal-title" (click)="$event.stopPropagation()">
+                <header class="image-modal-head">
+                  <div><span>{{ edit.field.label }}</span><h2 id="site-image-modal-title">Choisir une image</h2></div>
+                  <button type="button" class="quiet" aria-label="Fermer" (click)="cancelInlineEdit()">×</button>
+                </header>
+                @if (images.length) {
+                  <div class="image-picker" role="group" [attr.aria-label]="edit.field.label">
+                    @for (asset of images; track asset['id']) {
+                      <button type="button" class="image-choice" [class.chosen]="inlineDraft() === asset['id']" [attr.aria-pressed]="inlineDraft() === asset['id']" (click)="chooseImage(imageRow, asset['id'])">
+                        @if (asset['url']) { <img [src]="asset['url']" [alt]="asset['alt_text'] || ''" /> }
+                        <span>{{ asset['name'] }}</span>
+                      </button>
+                    }
+                  </div>
+                } @else { <p class="notice">Aucune image disponible dans la médiathèque.</p> }
+                @if (inlineError()) { <p class="inline-error" role="alert">{{ inlineError() }}</p> }
+                <footer class="image-modal-actions"><button type="button" class="primary" [disabled]="busy() || !inlineChanged(imageRow, edit.field)" (click)="saveInline(imageRow)">{{ busy() ? 'Enregistrement…' : 'Enregistrer l’image' }}</button></footer>
+              </section>
+            </div>
+          }
+        }
+      </div>
+    } @else if (area === 'accueil' && tab === 'home') {
       <div class="home-canvas">
         @for (item of rows(); track item['key']) {
           <section class="home-section" [class.hero-section]="item['key'] === 'home.hero'">
