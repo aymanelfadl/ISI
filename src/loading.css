@@ -1,0 +1,81 @@
+.content-loader {
+  --grid-line: rgb(218 237 255 / 7%);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  overflow: auto;
+  text-align: center;
+  color: white;
+  background-color: var(--color-fsac);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    radial-gradient(ellipse at center, transparent 25%, rgb(4 33 62 / 42%) 100%);
+  background-position: center var(--header-height, 96px), center var(--header-height, 96px), center;
+  background-size: 28px 28px, 28px 28px, cover;
+}
+
+.loader-book {
+  width: clamp(136px, 22vw, 176px);
+  max-width: 60vw;
+  height: auto;
+  filter: drop-shadow(0 6px 5px rgb(0 24 52 / 32%));
+}
+
+/* Each edge rises from the same binding. Reverse the paper's curvature
+   as it crosses the spine, then reset inside the stack. */
+.loader-leaves use {
+  animation: turn-leaf 1.68s linear infinite;
+}
+.loader-leaves use:nth-child(2) { animation-delay: -210ms; }
+.loader-leaves use:nth-child(3) { animation-delay: -420ms; }
+.loader-leaves use:nth-child(4) { animation-delay: -630ms; }
+.loader-leaves use:nth-child(5) { animation-delay: -840ms; }
+.loader-leaves use:nth-child(6) { animation-delay: -1050ms; }
+.loader-leaves use:nth-child(7) { animation-delay: -1260ms; }
+.loader-leaves use:nth-child(8) { animation-delay: -1470ms; }
+
+@keyframes turn-leaf {
+  0% { transform: rotate(0deg) scaleY(.8); opacity: 0; }
+  7% { transform: rotate(-3deg) scaleY(1); opacity: 1; }
+  22% { transform: rotate(-23deg) scaleY(1.1); }
+  40% { transform: rotate(-64deg) scaleY(.68); }
+  /* Keep the edge visible even when the sheet is vertical. */
+  50% { transform: rotate(-90deg) scaleY(.01); }
+  50.01% { transform: rotate(-90deg) scaleY(-.01); }
+  60% { transform: rotate(-116deg) scaleY(-.68); }
+  78% { transform: rotate(-157deg) scaleY(-1.1); }
+  93% { transform: rotate(-177deg) scaleY(-1); opacity: 1; }
+  100% { transform: rotate(-180deg) scaleY(-.8); opacity: 0; }
+}
+
+.content-loader:not(.failed) p {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.content-loader button {
+  padding: 12px 20px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-weight: 700;
+}
+.content-loader button:hover {
+  background: white;
+  color: var(--color-fsac);
+}
+.content-loader button:focus-visible {
+  outline-color: white;
+}
+.content-loader.failed .loader-leaves use {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-leaves use {
+    animation-play-state: paused;
+  }
+}

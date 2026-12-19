@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles.css"
+        ],
+        "createdAt": "2026-12-19T22:02:06.938Z",
+        "reason": "Intentional highlight on the physical book spine in the loading animation, not a UI side-tab accent."
+      }
+    ]
+  }
+}

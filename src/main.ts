@@ -4,19 +4,29 @@ import { App } from './app/app';
 
 import { loadPublished, PUBLIC_CONTENT } from '@shared/supabase/published';
 
-loadPublished()
-  .then((content) =>
-    bootstrapApplication(App, {
-      providers: [...appConfig.providers, { provide: PUBLIC_CONTENT, useValue: content }],
-    }),
-  )
-  .catch(() => {
-    const notice = document.createElement('p');
-    notice.setAttribute('role', 'alert');
-    notice.textContent = 'Le contenu est temporairement indisponible. ';
-    const retry = document.createElement('button');
-    retry.textContent = 'Réessayer';
-    retry.onclick = () => location.reload();
-    notice.append(retry);
-    document.body.append(notice);
+const loader = document.getElementById('content-loader')!;
+const root = document.querySelector('app-root')!;
+
+async function start() {
+  const content = await loadPublished();
+  await bootstrapApplication(App, {
+    providers: [...appConfig.providers, { provide: PUBLIC_CONTENT, useValue: content }],
   });
+
+  root.removeAttribute('inert');
+  loader.style.pointerEvents = 'none';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fade = loader.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: reduced ? 100 : 250,
+    easing: 'ease-out',
+  });
+  fade.onfinish = fade.oncancel = () => loader.remove();
+}
+
+start().catch(() => {
+  loader.classList.add('failed');
+  loader.querySelector('p')!.textContent = 'Le contenu est temporairement indisponible.';
+  const retry = loader.querySelector('button')!;
+  retry.hidden = false;
+  retry.onclick = () => location.reload();
+});

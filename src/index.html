@@ -8,6 +8,52 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   </head>
   <body>
-    <app-root></app-root>
+    <app-root inert></app-root>
+    <div id="content-loader" class="content-loader">
+      <svg class="loader-book" viewBox="0 0 240 144" aria-hidden="true">
+        <defs>
+          <linearGradient id="leaf-paper">
+            <stop stop-color="#8eb5d4" />
+            <stop offset=".36" stop-color="#dcebf8" />
+            <stop offset=".88" stop-color="#fff" />
+          </linearGradient>
+          <linearGradient id="book-paper" x2="0" y2="1">
+            <stop stop-color="#fff" />
+            <stop offset=".62" stop-color="#daeaf8" />
+            <stop offset="1" stop-color="#98bddc" />
+          </linearGradient>
+          <g id="book-half">
+            <path d="M0 0C21-21 61-18 104-11L108 5Q59 1 11 7Z" fill="url(#book-paper)" />
+            <path d="M1 0Q24-17 105-6M4 2Q30-10 106-1M7 4Q34-4 107 2"
+              fill="none" stroke="#638eaf" stroke-opacity=".55" />
+            <path d="M0 0C24-26 67-23 101-16L105-10C63-15 26-17 0 0" fill="white" />
+            <path d="M0 0C25-26 63-23 101-16" fill="none" stroke="#fff" stroke-width="1.5" />
+          </g>
+          <g id="turning-leaf">
+            <path d="M0 0C29-23 66-28 101-23L108-16C65-20 32-19 0 0" fill="url(#leaf-paper)" />
+            <path d="M0 0C32-19 65-20 108-16" fill="none" stroke="white"
+              stroke-width="1.1" vector-effect="non-scaling-stroke" />
+          </g>
+        </defs>
+        <g transform="translate(120 118)">
+          <use href="#book-half" />
+          <use href="#book-half" transform="scale(-1 1)" />
+          <g class="loader-leaves">
+            <use href="#turning-leaf" />
+            <use href="#turning-leaf" />
+            <use href="#turning-leaf" />
+            <use href="#turning-leaf" />
+            <use href="#turning-leaf" />
+            <use href="#turning-leaf" />
+            <use href="#turning-leaf" />
+            <use href="#turning-leaf" />
+          </g>
+          <path d="M-112 8Q-57 5-11 10Q0-2 11 10Q57 5 112 8"
+            stroke="white" stroke-width="4" stroke-linecap="round" fill="none" />
+        </g>
+      </svg>
+      <p role="status">Chargement…</p>
+      <button type="button" hidden>Réessayer</button>
+    </div>
   </body>
 </html>
