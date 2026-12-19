@@ -1,14 +1,24 @@
 @let story = article();
 <a [routerLink]="['/actualites', story.slug]">
-  @if (story.image) {
+  @if (story.image || scrapbook()) {
     <div class="photo">
-      <img [ngSrc]="story.image" [alt]="story.alt" fill />
+      @if (story.image) {
+        <img [ngSrc]="story.image" [alt]="story.alt" fill />
+      }
+      @if (scrapbook()) {
+        <div class="story-overlay">
+          <h3>{{ story.headline }}</h3>
+          <time [attr.datetime]="story.month">{{ story.monthLabel }}</time>
+        </div>
+      }
     </div>
   }
-  <div class="metadata">
-    <isi-icon [name]="story.icon" />
-    <span>{{ story.category }}</span>
-    <time [attr.datetime]="story.month">{{ story.monthLabel }}</time>
-  </div>
-  <h3>{{ story.headline }} <isi-icon name="arrow-right" /></h3>
+  @if (!scrapbook()) {
+    <div class="metadata">
+      <isi-icon [name]="story.icon" />
+      <span>{{ story.category }}</span>
+      <time [attr.datetime]="story.month">{{ story.monthLabel }}</time>
+    </div>
+    <h3>{{ story.headline }} <isi-icon name="arrow-right" /></h3>
+  }
 </a>

@@ -9,8 +9,10 @@ import type { PublicContent } from '@shared/supabase/published';
   imports: [Icon, NgOptimizedImage, RouterLink],
   templateUrl: './news-article.html',
   styleUrl: './news-article.css',
+  host: { '[class.scrapbook]': 'scrapbook()' },
 })
 export class NewsArticle {
+  readonly scrapbook = input(false);
   readonly article =
     input.required<
       Pick<

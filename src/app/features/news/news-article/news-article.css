@@ -43,6 +43,75 @@ a:is(:hover, :focus-visible) h3 {
   @apply text-fsac;
 }
 
+:host(.scrapbook) {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+}
+
+:host(.scrapbook)::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 2px;
+  left: var(--tape-position, 50%);
+  width: clamp(38px, 5vw, 58px);
+  height: 16px;
+  background: rgb(249 218 91 / 88%);
+  box-shadow: 0 1px 3px rgb(70 60 24 / 18%);
+  transform: translateX(-50%) rotate(var(--tape-angle, -4deg));
+  pointer-events: none;
+}
+
+:host(.scrapbook) a,
+:host(.scrapbook) .photo {
+  height: 100%;
+}
+
+:host(.scrapbook) a {
+  display: block;
+  border-radius: 3px;
+  outline-offset: 4px;
+}
+
+:host(.scrapbook) .photo {
+  aspect-ratio: auto;
+}
+
+:host(.scrapbook) img {
+  @apply object-cover;
+}
+
+.story-overlay {
+  @apply absolute inset-0 flex flex-col justify-end text-white;
+  padding: clamp(16px, 2.3vw, 32px);
+  background: linear-gradient(180deg, transparent 28%, rgb(15 27 39 / 78%) 100%);
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+.story-overlay h3 {
+  @apply m-0 font-bold;
+  max-width: 30ch;
+  font-size: clamp(1.05rem, 2vw, 1.8rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.story-overlay time {
+  @apply mt-2;
+  color: rgb(255 255 255 / 82%);
+  font-size: 0.9rem;
+}
+
+:host(.scrapbook) a:is(:hover, :focus-visible) .story-overlay {
+  opacity: 1;
+}
+
+:host(.scrapbook) a:is(:hover, :focus-visible) .story-overlay h3 {
+  @apply text-white;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   img {
     transition: transform 550ms ease-out;
@@ -58,6 +127,20 @@ a:is(:hover, :focus-visible) h3 {
 
   a:is(:hover, :focus-visible) h3 .icon {
     transform: translateX(4px);
+  }
+
+  :host(.scrapbook) img {
+    transition: transform 550ms ease-out;
+  }
+
+  :host(.scrapbook) a:is(:hover, :focus-visible) img {
+    transform: scale(1.045);
+  }
+}
+
+@media (hover: none) {
+  :host(.scrapbook) .story-overlay {
+    opacity: 1;
   }
 }
 

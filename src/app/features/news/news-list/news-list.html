@@ -1,36 +1,21 @@
 @let home = site.sections['home.news'];
-@let list = site.sections['news.list'];
 @if (!homepage()) {
   @if (page) {
     <isi-page-intro [heading]="page.heading">{{ page.intro }}</isi-page-intro>
   }
-  @if (lead) {
-    <a class="lead wrap" [routerLink]="['/actualites', lead.slug]">
-      @if (lead.image) {
-        <div class="photo"><img [ngSrc]="lead.image" fill priority [alt]="lead.alt" /></div>
-      }
-      <div class="intro">
-        <div class="eyebrow"><isi-icon [name]="lead.icon" />{{ lead.category }}</div>
-        <h2>{{ lead.headline }}</h2>
-        <p>{{ lead.excerpt }}</p>
-        @if (list?.details?.['read']; as label) {
-          <span>{{ label }} <isi-icon name="arrow-right" /></span>
-        }
-      </div>
-    </a>
-  }
 }
 @if (articles.length) {
-  @let heading = homepage() ? home?.heading : list?.heading;
+  @let heading = homepage() ? home?.heading : null;
   <section [attr.aria-labelledby]="heading ? 'news-heading' : null">
     @if (heading) {
       <h2 id="news-heading" isiReveal>{{ heading }}</h2>
     }
-    <div class="articles">
-      @for (article of articles; track article.slug) {
+    <div class="articles" [class.scrapbook]="!homepage()">
+      @for (article of articles; track article.slug + $index) {
         <isi-news-article
           isiReveal
           [article]="article"
+          [scrapbook]="!homepage()"
           [style.--reveal-delay]="$index * 140 + 'ms'"
         />
       }
