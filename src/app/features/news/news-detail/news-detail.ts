@@ -14,6 +14,7 @@ import { NextPage } from '@shared/ui/next-page/next-page';
   styleUrl: './news-detail.css',
 })
 export class NewsDetail {
+  readonly fallbackImage = '/assets/images/master-isi-cover.webp';
   readonly site = inject(PUBLIC_CONTENT);
   readonly labels = this.site.sections['news.list']?.details;
   readonly page = this.site.pages['actualites'];

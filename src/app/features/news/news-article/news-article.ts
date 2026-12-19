@@ -12,6 +12,7 @@ import type { PublicContent } from '@shared/supabase/published';
   host: { '[class.scrapbook]': 'scrapbook()' },
 })
 export class NewsArticle {
+  readonly fallbackImage = '/assets/images/master-isi-cover.webp';
   readonly scrapbook = input(false);
   readonly article =
     input.required<
