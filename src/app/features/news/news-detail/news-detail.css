@@ -28,6 +28,15 @@ img {
   font-size: clamp(1rem, 1.5vw, 1.1875rem);
   line-height: 1.7;
 }
+.body a {
+  @apply font-semibold text-fsac underline underline-offset-4 decoration-1;
+}
+.body a:hover {
+  @apply text-ink decoration-2;
+}
+.body a:focus-visible {
+  @apply rounded-sm outline-2 outline-offset-4 outline-fsac;
+}
 @media (max-width: 760px) {
   .cover {
     width: 100vw;
