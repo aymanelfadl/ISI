@@ -13,16 +13,28 @@ export interface Attachment {
   url: string;
 }
 
+const signedUrls = new Map<string, { url: string; expiresAt: number }>();
+
 export async function signMedia(client: SupabaseClient, assets: (Asset | null)[]) {
   const paths = [...new Set(assets.flatMap((file) => (file ? [file.path] : [])))];
   const urls = new Map<string, string>();
-  for (let i = 0; i < paths.length; i += 100) {
+  const now = Date.now();
+  const uncached = paths.filter((path) => {
+    const cached = signedUrls.get(path);
+    if (!cached || cached.expiresAt <= now) return true;
+    urls.set(path, cached.url);
+    return false;
+  });
+  for (let i = 0; i < uncached.length; i += 100) {
     const { data, error } = await client.storage
       .from('isi-media')
-      .createSignedUrls(paths.slice(i, i + 100), 3600);
+      .createSignedUrls(uncached.slice(i, i + 100), 3600);
     if (error) throw error;
     for (const file of data) {
-      if (file.path && file.signedUrl) urls.set(file.path, file.signedUrl);
+      if (file.path && file.signedUrl) {
+        urls.set(file.path, file.signedUrl);
+        signedUrls.set(file.path, { url: file.signedUrl, expiresAt: now + 55 * 60_000 });
+      }
     }
   }
   return (file: Asset | null) => (file ? (urls.get(file.path) ?? '') : '');
