@@ -3,7 +3,7 @@
   <isi-student-index [index]="directory" [page]="page()" (selected)="showStudent.emit($event)" />
 } @else if (entries().length) {
   <div class="running-title" aria-hidden="true">
-    <span>Master ISI</span><span>{{ album().year }}</span>
+    <span>{{ site.sections['site.identity']?.heading }}</span><span>{{ album().year }}</span>
   </div>
   <div class="portraits">
     @for (student of entries(); track student.rosterName) {

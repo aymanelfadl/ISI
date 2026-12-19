@@ -33,25 +33,28 @@
     </div>
   </div>
   <div class="access wrap">
-    <a
-      [href]="itineraryLink"
-      aria-label="Itinéraire vers la FSAC"
-      target="_blank"
-      rel="noopener"
-      (click)="navigate.emit()"
-    >
-      <isi-icon name="map-pin-line" />
-      <span>Itinéraire <span class="destination">vers la FSAC</span></span>
-      <isi-icon class="external" name="arrow-up-right" />
-    </a>
-    <a
-      class="action primary"
-      href="https://www.fsac-scholar.me/"
-      target="_blank"
-      rel="noopener"
-      (click)="navigate.emit()"
-    >
-      Espace étudiant <isi-icon name="arrow-up-right" />
-    </a>
+    @if (itineraryLink) {
+      <a [href]="itineraryLink" target="_blank" rel="noopener" (click)="navigate.emit()">
+        <isi-icon name="map-pin-line" />
+        <span
+          >{{ site.sections['contact.campus']?.details?.['directions'] || 'Itinéraire' }}
+          @if (identity?.details?.['faculty_short']; as short) {
+            <span class="destination">vers la {{ short }}</span>
+          }
+        </span>
+        <isi-icon class="external" name="arrow-up-right" />
+      </a>
+    }
+    @if (portal) {
+      <a
+        class="action primary"
+        [href]="portal.url"
+        target="_blank"
+        rel="noopener"
+        (click)="navigate.emit()"
+      >
+        {{ portal.label }} <isi-icon name="arrow-up-right" />
+      </a>
+    }
   </div>
 </nav>

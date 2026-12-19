@@ -1,8 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '@shared/ui/icon/icon';
 import { ScrollReveal } from '@shared/directives/scroll-reveal';
-import { semesterModules } from '@mock/programme.json';
 import { ProgrammeScene } from './programme-scene/programme-scene';
 
 @Component({
@@ -12,6 +12,8 @@ import { ProgrammeScene } from './programme-scene/programme-scene';
   styleUrl: './programme-overview.css',
 })
 export class ProgrammeOverview {
-  readonly tracks = semesterModules.s3.options;
-  readonly selectedTrack = signal(this.tracks[0].key);
+  readonly site = inject(PUBLIC_CONTENT);
+
+  readonly tracks = this.site.programme.semesterModules.s3.options;
+  readonly selectedTrack = signal(this.tracks[0]?.key ?? '');
 }

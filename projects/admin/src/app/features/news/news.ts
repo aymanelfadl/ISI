@@ -1,5 +1,3 @@
-import seed from '@mock/news.json';
-
 export type Status = 'Publiée' | 'Brouillon' | 'Programmée' | 'Archivée';
 export interface Article {
   id: string;
@@ -9,7 +7,16 @@ export interface Article {
   excerpt: string;
   body: string;
   image: string;
-  attachments: File[];
+  slug?: string;
+  headline?: string | null;
+  icon?: string | null;
+  display_date?: string | null;
+  date_precision?: string | null;
+  position?: number | null;
+  home_position?: number | null;
+  homepage?: boolean;
+  coverId?: string;
+  attachments: (File | import('@shared/supabase/media').Attachment)[];
   lead: boolean;
   date: string;
   start: string;
@@ -35,8 +42,8 @@ export function blank(): Article {
   return {
     id: crypto.randomUUID(),
     title: '',
-    category: 'Annonce',
-    author: 'Master ISI',
+    category: '',
+    author: '',
     excerpt: '',
     body: '',
     image: '',
@@ -48,32 +55,5 @@ export function blank(): Article {
     state: 'draft',
   };
 }
-export const initialArticles: Article[] = seed.map((n) => ({
-  id: n.slug,
-  title: n.title,
-  category: n.category,
-  author: n.author,
-  excerpt: n.excerpt,
-  image: n.image,
-  body: n.blocks
-    .map((b) => {
-      const tag = b.type === 'h2' ? 'h2' : b.type === 'li' ? 'li' : 'p';
-      const text = b.text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-      return tag === 'li'
-        ? '<ul><li>' + text + '</li></ul>'
-        : '<' + tag + '>' + text + '</' + tag + '>';
-    })
-    .join('')
-    .replaceAll('</ul><ul>', ''),
-  attachments: [],
-  lead: n.lead,
-  date: n.date,
-  start: '',
-  end: '',
-  state: n.category === 'Archives' ? 'archived' : 'published',
-}));
-export const categories = [
-  ...new Set(['Annonce', 'Admission', 'Événement', ...seed.map((n) => n.category)]),
-];
 export const normalize = (text: string) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();

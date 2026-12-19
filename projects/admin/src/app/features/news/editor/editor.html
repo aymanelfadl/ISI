@@ -1,4 +1,4 @@
-<form [formGroup]="form" (ngSubmit)="save(false)">
+<form [attr.inert]="saving() ? '' : null" [formGroup]="form" (ngSubmit)="save(false)">
   <div class="heading">
     <a routerLink="/actualites"><isi-icon name="arrow-left" /> Actualités</a>
     <div class="row controls">
@@ -44,7 +44,11 @@
         }
       </button>
       @if (form.controls.image.value) {
-        <button type="button" class="clear" (click)="form.controls.image.setValue('')">
+        <button
+          type="button"
+          class="clear"
+          (click)="form.controls.image.markAsDirty(); form.controls.image.setValue('')"
+        >
           Retirer l’image
         </button>
       }
@@ -108,6 +112,20 @@
         </button>
         <button type="button" title="Lien" (click)="link()">Lien</button>
       </div>
+      @if (listIcon() !== null) {
+        <label class="list-icon"
+          >Icône de la puce
+          @if (listIcon(); as current) {
+            <isi-icon [name]="current" />
+          }
+          <select [value]="listIcon()" (change)="setListIcon($any($event.target).value)">
+            <option value="">Aucune</option>
+            @for (icon of icons; track icon) {
+              <option [value]="icon">{{ icon }}</option>
+            }
+          </select>
+        </label>
+      }
       <div class="writing" #writing></div>
     </section>
     <aside>
@@ -115,6 +133,7 @@
         <h2>Publication</h2>
         <label
           >Catégorie<select formControlName="category">
+            <option value="" disabled>Choisir une catégorie</option>
             @for (c of categories; track c) {
               <option>{{ c }}</option>
             }
@@ -130,15 +149,53 @@
           Programmer la publication</label
         >
         @if (scheduled()) {
-          <label>Publication prévue<input type="datetime-local" formControlName="start" /></label>
+          <label
+            >Publication prévue<input type="datetime-local" step="1" formControlName="start"
+          /></label>
         }
         <label
-          >Archivage automatique (facultatif)<input type="datetime-local" formControlName="end"
+          >Archivage automatique (facultatif)<input
+            type="datetime-local"
+            step="1"
+            formControlName="end"
         /></label>
-        <label class="check"
-          ><input type="checkbox" formControlName="lead" /> Mettre à la une</label
+        <label class="check"><input type="checkbox" formControlName="lead" /> Mettre à la une</label
+        ><label class="check"
+          ><input type="checkbox" formControlName="homepage" /> Afficher à l’accueil</label
         >
       </div>
+      @if (store.extended()) {
+        <div class="panel">
+          <h2>Présentation</h2>
+          <label>Titre court<input formControlName="headline" dir="auto" /></label>
+          <label
+            >Icône<select formControlName="icon">
+              <option [ngValue]="null">—</option>
+              @for (icon of icons; track icon) {
+                <option [value]="icon">{{ icon }}</option>
+              }
+            </select></label
+          >
+          <label>Date affichée<input type="date" formControlName="display_date" /></label>
+          <label
+            >Précision<select formControlName="date_precision">
+              <option [ngValue]="null">Automatique</option>
+              <option value="month">Mois et année</option>
+              <option value="day">Jour, mois et année</option>
+            </select></label
+          >
+          <label
+            >Ordre dans les actualités<input
+              type="number"
+              min="0"
+              step="1"
+              formControlName="position"
+          /></label>
+          <label
+            >Ordre à l’accueil<input type="number" min="0" step="1" formControlName="home_position"
+          /></label>
+        </div>
+      }
       <div class="panel">
         <h2>Documents joints</h2>
         @for (file of form.controls.attachments.value; track $index) {
@@ -156,7 +213,7 @@
         <input hidden type="file" #pdf multiple accept="application/pdf" (change)="attach(pdf)" />
         <button type="button" class="outline" (click)="pdf.click()">+ Ajouter un PDF</button>
       </div>
-      <p role="status">{{ message() }}. Le site public reste inchangé.</p>
+      <p role="status">{{ message() }}. La publication met à jour le site public.</p>
       <button class="clear" type="button" (click)="discard()">Abandonner les modifications</button>
     </aside>
   </div>

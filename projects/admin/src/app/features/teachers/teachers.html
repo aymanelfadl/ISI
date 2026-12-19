@@ -1,3 +1,6 @@
+@if (store.warning()) {
+  <p role="alert">{{ store.warning() }} <button (click)="store.load()">Actualiser</button></p>
+}
 <div class="heading">
   <h1>Enseignants</h1>
   <div class="tools">
@@ -20,20 +23,20 @@
       </select>
       <isi-icon name="caret-down" />
     </label>
-    <button class="primary" (click)="addTeacher()">
+    <button class="primary" [disabled]="!store.ready() || store.busy()" (click)="addTeacher()">
       <isi-icon name="plus" />Ajouter un enseignant
     </button>
   </div>
 </div>
 <section class="panel" aria-label="Enseignants">
   <nav class="section-tabs" aria-label="Semestres">
-    @for (s of semesters; track s.name; let i = $index) {
+    @for (s of store.semesters(); track s.id) {
       <button
         [attr.aria-label]="s.name"
-        [attr.aria-pressed]="semester() === i + 1"
-        (click)="semester.set(i + 1)"
+        [attr.aria-pressed]="semester() === s.id"
+        (click)="semester.set(s.id)"
       >
-        <span>{{ s.name }}</span><b>S{{ i + 1 }}</b>
+        <span>{{ s.name }}</span><b>S{{ s.id }}</b>
       </button>
     }
     <button [attr.aria-pressed]="semester() === 0" (click)="semester.set(0)">Tous</button>
@@ -47,7 +50,7 @@
         <h2>{{ group.label }}</h2>
       }
       @for (row of group.rows; track row.teacher) {
-        <button class="details" (click)="workspace.open('enseignants', row.teacher)">
+        <button class="details" (click)="workspace.open(row.teacher)">
           <span class="profile">
             <span class="initials" aria-hidden="true">{{ row.initials }}</span>
             <strong dir="auto">{{ row.teacher.title }}</strong>

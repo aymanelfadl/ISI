@@ -1,3 +1,5 @@
+import { siteFixture } from '../navigation.fixture';
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { SiteHeader } from './site-header';
@@ -6,6 +8,10 @@ async function setupHeader() {
   TestBed.configureTestingModule({
     imports: [SiteHeader],
     providers: [
+      {
+        provide: PUBLIC_CONTENT,
+        useValue: siteFixture,
+      },
       provideRouter([
         { path: '', children: [] },
         { path: 'programme', children: [] },

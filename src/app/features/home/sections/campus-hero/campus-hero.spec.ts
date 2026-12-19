@@ -1,9 +1,35 @@
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { siteFixture } from '../../../../layout/navigation.fixture';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CampusHero } from './campus-hero';
 
 it('affiche le diplôme et les liens avant le chargement du carnet', async () => {
-  TestBed.configureTestingModule({ imports: [CampusHero], providers: [provideRouter([])] });
+  TestBed.configureTestingModule({
+    imports: [CampusHero],
+    providers: [
+      provideRouter([]),
+      {
+        provide: PUBLIC_CONTENT,
+        useValue: {
+          sections: {
+            ...siteFixture.sections,
+            'home.programme': {},
+            'home.hero': {
+              eyebrow: 'Bienvenue dans votre prochain chapitre.',
+              heading: 'Master ISI',
+              body: 'Un lieu pour apprendre, expérimenter et construire ensemble',
+              details: { degree: 'Ingénierie des Systèmes Intelligents', discover: 'Découvrir' },
+              primary: '/programme',
+              primary_label: 'Explorer le programme',
+              secondary: '/admission',
+              secondary_label: 'Admission',
+            },
+          },
+        },
+      },
+    ],
+  });
   const fixture = TestBed.createComponent(CampusHero);
   await fixture.whenStable();
 

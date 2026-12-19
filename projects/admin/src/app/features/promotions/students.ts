@@ -13,6 +13,9 @@ const normalize = (s: string) => s.trim().toLowerCase().normalize('NFD').replace
 export class Students {
   readonly store = inject(PromotionStore);
 
+  constructor() {
+    if (this.store.ready() && !this.store.busy()) void this.store.load();
+  }
   private readonly year = inject(ActivatedRoute).snapshot.paramMap.get('year')?.replace('-', '–');
   readonly current = computed(() => this.store.groups().find((g) => g.year === this.year));
   readonly query = signal('');
@@ -69,8 +72,8 @@ export class Students {
     this.error = '';
     dialog.showModal();
   }
-  save(dialog: HTMLDialogElement) {
-    if (this.loading()) return;
+  async save(dialog: HTMLDialogElement) {
+    if (this.loading() || this.store.busy()) return;
     const name = this.person.name.trim();
     if (!name) {
       this.error = 'Indiquez le nom de l’étudiant.';
@@ -78,12 +81,15 @@ export class Students {
     }
     const group = this.current();
     if (!group) return;
-    this.store.save(group, {
-      ...this.person,
-      id: this.person.id || crypto.randomUUID(),
-      name,
-      quote: this.person.quote.trim(),
-    });
+    if (
+      !(await this.store.save(group, {
+        ...this.person,
+
+        name,
+        quote: this.person.quote.trim(),
+      }))
+    )
+      return;
     this.query.set('');
     this.missing.set(false);
     dialog.close();

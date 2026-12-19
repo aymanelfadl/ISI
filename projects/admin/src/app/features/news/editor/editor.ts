@@ -11,11 +11,14 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Editor } from '@tiptap/core';
+import { listIcons } from './list-icons';
 import StarterKit from '@tiptap/starter-kit';
 import { get, set, del } from 'idb-keyval';
 import { Icon } from '@shared/ui/icon/icon';
+import { Session } from '../../../auth/session';
 import { NewsStore } from '../news-store';
-import { Article, blank, categories } from '../news';
+import { Article, blank } from '../news';
+import { editorialIcons } from '../../editorial/icons';
 import { Preview } from '../preview/preview';
 
 @Component({
@@ -28,28 +31,52 @@ export class NewsEditor {
   readonly router = inject(Router);
   readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
   readonly original = this.store.articles().find((a) => a.id === this.id) ?? blank();
-  readonly categories = categories;
-  readonly message = signal('Modifications locales uniquement');
+  readonly icons = editorialIcons;
+  readonly categories = this.store.categories();
+  readonly message = signal('Prêt');
   readonly error = signal('');
   readonly ready = signal(false);
   readonly saving = signal(false);
   readonly scheduled = signal(false);
   readonly field = viewChild.required<ElementRef>('writing');
-  readonly form = inject(FormBuilder).nonNullable.group({
+  private readonly builder = inject(FormBuilder);
+  readonly form = this.builder.nonNullable.group({
     title: ['', [Validators.required, Validators.pattern(/\S/)]],
-    category: ['Annonce', Validators.required],
+    category: ['', Validators.required],
+    headline: this.builder.control<string | null>(null),
+    icon: this.builder.control<string | null>(null),
+    display_date: this.builder.control<string | null>(null),
+    date_precision: this.builder.control<string | null>(null),
+    position: this.builder.control<number | null>(null),
+    home_position: this.builder.control<number | null>(null),
     excerpt: '',
-    author: '',
+    author: ['', Validators.required],
     start: '',
     end: '',
     lead: false,
+    homepage: true,
     image: '',
-    attachments: [[] as File[]],
+    attachments: [[] as Article['attachments']],
   });
-  private readonly recovery = 'isi-recovery-' + (this.id ?? 'new');
+  private readonly recovery =
+    'isi-server-recovery-' + inject(Session).userId + '-' + (this.id ?? 'new');
   private timer?: ReturnType<typeof setTimeout>;
   private dirty = false;
   editor?: Editor;
+  readonly listIcon = signal<string | null>(null);
+  private updateListIcon(editor: Editor) {
+    this.listIcon.set(
+      editor.isActive('listItem') ? (editor.getAttributes('listItem')['icon'] ?? '') : null,
+    );
+  }
+  setListIcon(icon: string) {
+    if (icon && !this.icons.includes(icon)) return;
+    this.editor
+      ?.chain()
+      .focus()
+      .updateAttributes('listItem', { icon: icon || null })
+      .run();
+  }
   constructor() {
     const destroy = inject(DestroyRef);
     if (this.id && this.id !== this.original.id) {
@@ -61,6 +88,8 @@ export class NewsEditor {
       const recovered = await get<Article>(this.recovery).catch(() => undefined);
       if (destroy.destroyed) return;
       this.init(recovered ?? this.original);
+      if (recovered && !recovered.coverId && !recovered.image)
+        this.form.controls.image.markAsDirty();
       if (recovered) this.message.set('Modifications récupérées sur cet appareil');
     });
     destroy.onDestroy(() => {
@@ -75,24 +104,37 @@ export class NewsEditor {
     this.editor = new Editor({
       element: this.field().nativeElement,
       extensions: [
+        listIcons,
         StarterKit.configure({ heading: { levels: [2] }, link: { openOnClick: false } }),
       ],
       content: article.body,
       editorProps: {
         attributes: { dir: 'auto', 'aria-label': 'Contenu de l’article', role: 'textbox' },
       },
-      onUpdate: () => this.changed(),
+      onSelectionUpdate: ({ editor }) => this.updateListIcon(editor),
+      onUpdate: ({ editor }) => {
+        this.updateListIcon(editor);
+        this.changed();
+      },
     });
     this.ready.set(true);
   }
   changed() {
     this.dirty = true;
-    this.message.set('Enregistrement…');
+    this.message.set('Copie locale…');
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.recover(), 600);
   }
   article(): Article {
-    return { ...this.original, ...this.form.getRawValue(), body: this.editor?.getHTML() ?? '' };
+    return {
+      ...this.original,
+      ...this.form.getRawValue(),
+      coverId:
+        this.form.controls.image.dirty && !this.form.controls.image.value
+          ? undefined
+          : this.original.coverId,
+      body: this.editor?.getHTML() ?? '',
+    };
   }
   async recover() {
     try {
@@ -109,10 +151,15 @@ export class NewsEditor {
     this.router.navigateByUrl('/actualites');
   }
   async save(draft: boolean) {
+    if (this.saving() || !this.ready()) return;
     const a = this.article();
     const now = Date.now();
+    if ([a.position, a.home_position].some((p) => p != null && (!Number.isInteger(p) || p < 0))) {
+      this.error.set('Les positions doivent être des entiers positifs ou nuls.');
+      return;
+    }
     if (this.form.invalid) {
-      this.error.set('Saisissez un titre et une catégorie.');
+      this.error.set('Saisissez un titre, une catégorie et un auteur.');
       return;
     }
     if (!draft) {
@@ -138,13 +185,20 @@ export class NewsEditor {
     }
     this.saving.set(true);
     clearTimeout(this.timer);
+    await this.recover();
     a.state = draft ? 'draft' : 'published';
     if (draft) a.lead = false;
-    await this.store.save(
+    const saved = await this.store.save(
       a,
       draft ? 'Brouillon' : this.scheduled() ? 'Programmation' : 'Publication',
     );
-    if (!this.store.warning()) await del(this.recovery).catch(() => {});
+    if (!saved) {
+      this.error.set(this.store.warning());
+      this.saving.set(false);
+      return;
+    }
+    this.dirty = false;
+    await del(this.recovery).catch(() => {});
     this.router.navigateByUrl('/actualites');
   }
   cover(input: HTMLInputElement) {

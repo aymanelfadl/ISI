@@ -1,11 +1,16 @@
 import { computed, Injectable, signal } from '@angular/core';
-import { get, set } from 'idb-keyval';
-import programme from '@mock/programme.json';
+import { RemoteStore } from '../../data/remote';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Teacher } from '../../data/workspace';
+import { readSemesters, readTracks, type Semester } from '@shared/supabase/curriculum';
 
 export interface Course {
   name: string;
   prof: string;
-  teacherId?: number;
+  teacherId?: string;
+  id?: string;
+  published?: boolean;
+  position?: number;
   icon: string;
 }
 export interface Block {
@@ -14,54 +19,98 @@ export interface Block {
   label: string;
   modules: Course[];
 }
-const { s1, s2, s3, s4 } = programme.semesterModules;
-export const semesters = [s1, s2, s3, s4];
-export const curriculum: Block[] = [
-  { key: 's1', semester: 1, label: 'Tronc commun', modules: s1.modules },
-  { key: 's2', semester: 2, label: 'Tronc commun', modules: s2.modules },
-  { key: 'common', semester: 3, label: 'Modules communs', modules: s3.commonModules },
-  ...s3.options.map((o) => ({ key: o.key, semester: 3, label: o.shortName, modules: o.modules })),
-  { key: 's4', semester: 4, label: 'Stage et mémoire', modules: s4.modules },
-];
-export function updateCourse(
-  blocks: Block[],
-  original: Course | undefined,
-  destination: string,
-  course: Course,
-) {
-  return blocks.map((b) => {
-    if (b.key !== destination) return { ...b, modules: b.modules.filter((m) => m !== original) };
-    const index = b.modules.findIndex((m) => m === original);
-    const modules = [...b.modules];
-    modules[index < 0 ? modules.length : index] = course;
-    return { ...b, modules };
-  });
-}
-const key = 'isi-admin-programme-v1';
 @Injectable({ providedIn: 'root' })
-export class ProgrammeStore {
-  readonly blocks = signal(curriculum);
-  readonly ready = signal(false);
-  readonly warning = signal('');
+export class ProgrammeStore extends RemoteStore {
+  readonly extended = signal(false);
+  readonly teachers = signal<Teacher[]>([]);
+  readonly semesters = signal<Semester[]>([]);
+  readonly blocks = signal<Block[]>([]);
   readonly count = computed(() => this.blocks().reduce((n, b) => n + b.modules.length, 0));
   constructor() {
-    get<Block[]>(key)
-      .then((data) => {
-        if (data) this.blocks.set(data);
-      })
-      .catch(() => this.warn())
-      .finally(() => this.ready.set(true));
+    super();
+    void this.load();
   }
-  private warn() {
-    this.warning.set('Stockage local indisponible. Les modifications restent en mémoire.');
+  async read(db: SupabaseClient) {
+    const [teachers, modules, semesters, tracks] = await Promise.all([
+      db.from('teachers').select('*').order('name'),
+      db.from('modules').select('*').order('position').order('id'),
+      readSemesters(db),
+      readTracks(db),
+    ]);
+    if (teachers.error || modules.error) throw teachers.error ?? modules.error;
+    this.extended.set(
+      teachers.data.length
+        ? 'short_name' in teachers.data[0]
+        : !(await db.from('teachers').select('short_name', { head: true })).error,
+    );
+    this.semesters.set(semesters);
+    this.teachers.set(
+      teachers.data.map((t) => ({
+        teacherId: t.id,
+        title: t.name,
+        group: t.role,
+        detail: t.speciality ?? '',
+        shortName: t.short_name ?? '',
+        academic: t.academic_title ?? '',
+        coordinator: t.coordinator,
+        draft: !t.published,
+      })),
+    );
+    const curriculum = semesters.flatMap(({ id }) =>
+      id === 3
+        ? [
+            { key: 'common', semester: id, label: 'Modules communs' },
+            ...tracks.map((t) => ({ key: t.code, semester: id, label: t.name })),
+          ]
+        : [{ key: 's' + id, semester: id, label: id === 4 ? 'Stage et mémoire' : 'Tronc commun' }],
+    );
+    this.blocks.set(
+      curriculum.map((b) => ({
+        ...b,
+        modules: modules.data
+          .filter((m) => m.semester_id === b.semester && (m.track_code ?? null) === this.track(b))
+          .map((m) => ({
+            id: m.id,
+            name: m.name,
+            teacherId: m.teacher_id ?? undefined,
+            prof: m.external_instructor ?? '',
+            icon: m.icon,
+            published: m.published,
+            position: m.position,
+          })),
+      })),
+    );
   }
-  save(blocks: Block[]) {
-    this.blocks.set(blocks);
-    void set(key, blocks)
-      .then(() => this.warning.set(''))
-      .catch(() => this.warn());
+  private track(b: Pick<Block, 'semester' | 'key'>) {
+    return b.semester === 3 && b.key !== 'common' ? b.key : null;
+  }
+  save(block: Block, course: Course) {
+    return this.write(async (db) => {
+      const values = {
+        name: course.name,
+        teacher_id: course.teacherId ?? null,
+        external_instructor: course.teacherId ? null : course.prof || null,
+        semester_id: block.semester,
+        track_code: this.track(block),
+        icon: course.icon,
+        published: !!course.published,
+        position: block.modules.some((m) => m.id === course.id)
+          ? course.position
+          : Math.max(-1, ...block.modules.map((m) => m.position ?? 0)) + 1,
+      };
+      const table = db.from('modules');
+      const { error } = await (
+        course.id ? table.update(values).eq('id', course.id) : table.insert(values)
+      )
+        .select('id')
+        .single();
+      if (error) throw error;
+    });
   }
   remove(course: Course) {
-    this.save(this.blocks().map((b) => ({ ...b, modules: b.modules.filter((m) => m !== course) })));
+    return this.write(async (db) => {
+      const { error } = await db.from('modules').delete().eq('id', course.id).select('id').single();
+      if (error) throw error;
+    });
   }
 }

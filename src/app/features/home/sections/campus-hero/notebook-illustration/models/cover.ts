@@ -1,3 +1,4 @@
+import type { NotebookContent } from '../content/scientists';
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -17,7 +18,7 @@ export const width = pageWidth + 0.14;
 const height = pageHeight + 0.23;
 const navy = 0x09375b;
 
-export function cover(front: boolean) {
+export function cover(front: boolean, content: NotebookContent) {
   const side = front ? -1 : 1;
   const half = new Group();
   const cloth = new MeshStandardMaterial({ color: navy });
@@ -25,7 +26,7 @@ export function cover(front: boolean) {
   board.position.set((side * width) / 2, 0, -0.32);
   const print = new Mesh(
     new PlaneGeometry(width - 0.095, height - 0.095),
-    new MeshStandardMaterial({ map: binding(front) }),
+    new MeshStandardMaterial({ map: binding(front, content) }),
   );
   print.rotation.y = Math.PI;
   print.position.set((side * width) / 2, 0, -0.386);

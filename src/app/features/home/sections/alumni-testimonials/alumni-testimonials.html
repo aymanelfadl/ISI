@@ -1,35 +1,50 @@
-<section aria-labelledby="alumni-heading">
-  <div class="content">
-    <div class="heading" isiReveal>
-      <h2 id="alumni-heading"><isi-icon name="graduation-cap" /> Après le master</h2>
-      <p>Paroles d’alumni</p>
-      <div
-        class="controls"
-        (keydown.arrowleft)="changeTestimonial(-1)"
-        (keydown.arrowright)="changeTestimonial(1)"
-      >
-        <button aria-label="Témoignage précédent" (click)="changeTestimonial(-1)">
-          <isi-icon name="arrow-left" />
-        </button>
-        <button aria-label="Témoignage suivant" (click)="changeTestimonial(1)">
-          <isi-icon name="arrow-right" />
-        </button>
+@if (site.sections['home.reviews']; as section) {
+  @if (testimonials.length) {
+    <section aria-labelledby="alumni-heading">
+      <div class="content">
+        <div class="heading" isiReveal>
+          <h2 id="alumni-heading"><isi-icon name="graduation-cap" /> {{ section.heading }}</h2>
+          <p>{{ section.eyebrow }}</p>
+          <div
+            class="controls"
+            (keydown.arrowleft)="changeTestimonial(-1)"
+            (keydown.arrowright)="changeTestimonial(1)"
+          >
+            <button aria-label="Témoignage précédent" (click)="changeTestimonial(-1)">
+              <isi-icon name="arrow-left" />
+            </button>
+            <button aria-label="Témoignage suivant" (click)="changeTestimonial(1)">
+              <isi-icon name="arrow-right" />
+            </button>
+          </div>
+        </div>
+        <div class="testimonials" isiReveal aria-live="polite" aria-atomic="true">
+          @for (graduate of testimonials; track graduate.id; let index = $index) {
+            <figure [attr.aria-hidden]="index !== activeIndex()">
+              <blockquote>« {{ graduate.review }} »</blockquote>
+              <figcaption>
+                <strong>{{ graduate.name }}</strong>
+                {{ graduate.role
+                }}<span class="desktop">
+                  @if (graduate.company) {
+                    · {{ graduate.company }}
+                  }
+                  &nbsp;/&nbsp; Promotion {{ graduate.promo }}</span
+                ><span class="mobile">
+                  @if (graduate.company) {
+                    chez {{ graduate.company }}
+                  }
+                </span>
+              </figcaption>
+            </figure>
+          }
+        </div>
+        @if (section.primary && section.primary_label) {
+          <a class="action" [routerLink]="section.primary"
+            >{{ section.primary_label }} <isi-icon name="arrow-right"
+          /></a>
+        }
       </div>
-    </div>
-    <div class="testimonials" isiReveal aria-live="polite" aria-atomic="true">
-      @for (graduate of testimonials; track graduate.id; let index = $index) {
-        <figure [attr.aria-hidden]="index !== activeIndex()">
-          <blockquote>« {{ graduate.review }} »</blockquote>
-          <figcaption>
-            <strong>{{ graduate.name }}</strong>
-            {{ graduate.role
-            }}<span class="desktop">
-              · {{ graduate.company }} &nbsp;/&nbsp; Promotion {{ graduate.promo }}</span
-            ><span class="mobile"> chez {{ graduate.company }}</span>
-          </figcaption>
-        </figure>
-      }
-    </div>
-    <a class="action" routerLink="/alumni">Découvrir les alumni <isi-icon name="arrow-right" /></a>
-  </div>
-</section>
+    </section>
+  }
+}

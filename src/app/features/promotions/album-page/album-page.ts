@@ -1,4 +1,5 @@
-import { Component, computed, input, output } from '@angular/core';
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { inject, Component, computed, input, output } from '@angular/core';
 import { Icon } from '@shared/ui/icon/icon';
 import { StudentIndex } from '../student-index/student-index';
 import type { IndexPages } from '../student-index/index-pages';
@@ -12,6 +13,8 @@ import { studentsPerPage, type Album, type Student } from '../data/album';
   styleUrl: './album-page.css',
 })
 export class AlbumPage {
+  readonly site = inject(PUBLIC_CONTENT);
+
   readonly index = input<IndexPages | null>(null);
   readonly page = input.required<number>();
   readonly showStudent = output<Student>();

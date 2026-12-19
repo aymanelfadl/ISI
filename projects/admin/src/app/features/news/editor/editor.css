@@ -192,3 +192,16 @@ button:disabled {
     font-size: 11px;
   }
 }
+
+.list-icon {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--blue);
+}
+.list-icon select {
+  width: auto;
+  max-width: 100%;
+  padding: 8px;
+}

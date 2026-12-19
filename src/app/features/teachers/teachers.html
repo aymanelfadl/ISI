@@ -1,11 +1,13 @@
-<isi-page-intro heading="Enseignants">Découvrez vos enseignants</isi-page-intro>
+@if (page) {
+  <isi-page-intro [heading]="page.heading">{{ page.intro }}</isi-page-intro>
+}
 <div class="wrap curriculum">
-  @for (section of sections; track section.heading) {
+  @for (section of sections; track section.semester) {
     <details [open]="target()?.section === section">
       <summary>
         <span>{{ section.semester.name }}</span>{{ section.heading }}
       </summary>
-      @for (group of section.groups; track group.title) {
+      @for (group of section.groups; track group) {
         @if (group.title) {
           <details class="track" [open]="target()?.group === group">
             <summary>{{ group.title }}</summary>
@@ -16,8 +18,10 @@
         }
       }
     </details>
+  } @empty {
+    <p>Aucun enseignement attribué.</p>
   }
 </div>
-<isi-next-page path="/programme" heading="Le programme">
-  Explorer les enseignements par semestre
-</isi-next-page>
+@if (page?.next; as next) {
+  <isi-next-page [path]="next.path" [heading]="next.heading">{{ next.detail }}</isi-next-page>
+}

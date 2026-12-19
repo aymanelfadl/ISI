@@ -1,8 +1,29 @@
 import { TestBed } from '@angular/core/testing';
-import { scientists } from './content/scientists';
+import { scientists } from './content/scientists.fixture';
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { NotebookIllustration } from './notebook-illustration';
 
 async function setupNotebook() {
+  TestBed.configureTestingModule({
+    providers: [
+      {
+        provide: PUBLIC_CONTENT,
+        useValue: {
+          sections: {
+            'home.notebook': {
+              image: 'signed/master-isi-cover.webp',
+              heading: 'Carnet de route',
+              details: {
+                credits_label: 'Sources',
+                invitation: 'Et si votre histoire commençait ici ?',
+              },
+            },
+          },
+          notebook: scientists.map((entry, key) => ({ ...entry, key })),
+        },
+      },
+    ],
+  });
   const fixture = TestBed.createComponent(NotebookIllustration);
   await fixture.whenStable();
   const element: HTMLElement = fixture.nativeElement;
@@ -29,9 +50,8 @@ it('revient à la couverture depuis la première page au clavier ou avec la flè
   expect(element.querySelector('.invitation')).toBeNull();
   expect(transcript.textContent).toContain('Al-Khwarizmi');
   expect(transcript.textContent).toContain('كتاب الجبر والمقابلة');
-  expect(element.querySelector('.credits')?.getAttribute('href')).toBe(
-    'assets/images/notebook/credits.html',
-  );
+  expect(element.querySelector('.credits')?.textContent).toBe('Sources');
+  expect(element.querySelector('dialog a')?.getAttribute('href')).toBe(scientists[0].source);
   cover.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
   fixture.detectChanges();
   expect(transcript.textContent).toContain('Carnet de route');

@@ -1,3 +1,4 @@
+import type { NotebookContent } from '../content/scientists';
 import { dot, gold, star, stroke, surface, texture } from './drawing';
 
 export function coverCloth(width = 800, height = 1000) {
@@ -14,7 +15,7 @@ export function coverCloth(width = 800, height = 1000) {
   return pen;
 }
 
-export function binding(front: boolean) {
+export function binding(front: boolean, content: NotebookContent) {
   const pen = coverCloth();
   pen.fillStyle = '#00183485';
   pen.fillRect(front ? 47 : 745, 0, 8, 1000);
@@ -33,15 +34,15 @@ export function binding(front: boolean) {
   for (const x of [96, 704]) for (const y of [77, 923]) star(pen, x, y, 11, gold);
   pen.fillStyle = gold;
   pen.font = 'bold 72px Georgia, serif';
-  pen.fillText('MASTER ISI', 400, 210);
+  pen.fillText(content.name.toUpperCase(), 400, 210, 580);
   pen.font = 'italic 84px Georgia, serif';
   pen.fillStyle = '#fff1ca';
-  pen.fillText('Carnet de route', 400, 700, 580);
+  pen.fillText(content.title, 400, 700, 580);
   pen.font = '500 40px "Caveat Variable", cursive';
-  pen.fillText('De la curiosité à votre futur métier.', 400, 775, 572);
+  pen.fillText(content.subtitle, 400, 775, 572);
   pen.fillStyle = gold;
   pen.font = 'bold 38px Georgia, serif';
-  pen.fillText('FSAC', 400, 888);
+  pen.fillText(content.faculty, 400, 888, 180);
   stroke(pen, 'M190 875H300 M500 875H610', gold, 2);
   // A compass rose set inside three orbits.
   pen.translate(400, 421);

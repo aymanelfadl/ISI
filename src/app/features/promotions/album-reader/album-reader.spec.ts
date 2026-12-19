@@ -1,12 +1,14 @@
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { siteFixture } from '../../../layout/navigation.fixture';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import promotions from '@mock/promotions.json';
-import { albums, findStudents } from '../data/album';
-import profiles from '../data/profiles.json';
-import photos from '../data/photos.json';
+import { createAlbum, findStudents } from '../data/album';
 import { AlbumReader } from './album-reader';
 
 beforeEach(() => {
+  TestBed.configureTestingModule({
+    providers: [{ provide: PUBLIC_CONTENT, useValue: siteFixture }],
+  });
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
 });
 
@@ -15,37 +17,38 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const older = albums.find((album) => album.year === '2024–2026')!;
-const current = albums.find((album) => album.year === '2025–2027')!;
-
-it('keeps submitted profiles with the correct cohort', () => {
-  for (const [key, entry] of Object.entries(profiles)) {
-    const student = current.students.find((person) => person.rosterName === key);
-    expect(student).toMatchObject(entry);
-    if (!('quote' in entry)) expect(student?.quote).toBeUndefined();
-  }
-  expect(older.students.some((person) => person.quote || person.linkedin)).toBe(false);
+function cohort(year: string, names: string[]) {
+  const students = Array.from({ length: 40 }, (_, i) => ({
+    name: names[i] ?? 'Personne A' + i,
+    rosterName: names[i] ?? 'Personne A' + i,
+  }));
+  return createAlbum({ year, students });
+}
+const older = cohort('2024–2026', ['Amine Ikram', 'Zarri Amine']);
+const current = createAlbum({
+  year: '2025–2027',
+  students: [
+    {
+      name: 'Élève Test',
+      rosterName: 'ELEVE TEST',
+      linkedin: 'https://www.linkedin.com/in/example',
+      photo: { src: 'https://example.org/image.jpg' },
+      quote: 'Merci',
+    },
+    { name: 'Noureddine Exemple', rosterName: 'Nouredine Exemple' },
+    ...cohort('', []).students,
+  ],
 });
+const albums = [older, current];
 
-it('maps each portrait to one roster entry in the correct year', () => {
-  for (const [year, pictures] of Object.entries(photos)) {
-    const album = albums.find((entry) => entry.year === year)!;
-    for (const [name, picture] of Object.entries(pictures)) {
-      const student = album.students.find((entry) => entry.rosterName === name);
-      expect(student?.photo).toEqual(picture);
-    }
-  }
-  const paths = albums.flatMap((album) =>
-    album.students.flatMap((student) => (student.photo ? [student.photo.src] : [])),
-  );
-  expect(new Set(paths).size).toBe(paths.length);
-});
-
-it('searches submitted and roster names only in the selected index', () => {
-  expect(findStudents(current, '  El Fadl  ')).toHaveLength(1);
-  expect(findStudents(current, 'El Fadl')).toEqual(findStudents(current, 'ELFADL AYMAN'));
+it('keeps submitted details and roster names inside the selected cohort', () => {
+  expect(findStudents(current, '  Eleve  Test ')).toEqual([current.students[0]]);
+  expect(current.students[0]).toMatchObject({
+    quote: 'Merci',
+    photo: { src: 'https://example.org/image.jpg' },
+  });
   expect(findStudents(current, 'Noureddine')).toEqual(findStudents(current, 'Nouredine'));
-  expect(findStudents(older, 'El Fadl')).toEqual([]);
+  expect(findStudents(older, 'Eleve')).toEqual([]);
   expect(findStudents(older, 'Zarri Amine')).toHaveLength(1);
   expect(findStudents(current, 'Zarri Amine')).toEqual([]);
 });
@@ -67,10 +70,6 @@ for (const album of albums) {
         .forEach((name) => names.push(name.textContent!.trim()));
       reader.flip(1);
     }
-    const roster = promotions.find((group) => group.year === album.year)!;
-    expect(album.students.map((person) => person.rosterName).sort()).toEqual(
-      [...roster.students].sort(),
-    );
     expect(names).toEqual(album.students.map((student) => student.name));
     expect(new Set(names).size).toBe(names.length);
     expect(fixture.nativeElement.querySelector('.pages .next')).toBeNull();
@@ -103,6 +102,7 @@ it('restores the right bookmark when switching between books', async () => {
 
 it('keeps the selected page when changing between a phone and a spread', () => {
   const reader = TestBed.createComponent(AlbumReader).componentInstance;
+  reader.album.set(older);
   reader.mobile.set(true);
   reader.flip(1);
   expect(reader.visible()).toEqual([1]);

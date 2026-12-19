@@ -4,8 +4,7 @@
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "@shared/*": ["./src/app/shared/*"],
-      "@mock/*": ["./public/mock-data/*"]
+      "@shared/*": ["./src/app/shared/*"]
     },
     "resolveJsonModule": true,
     "noImplicitOverride": true,

@@ -1,55 +1,80 @@
-<isi-page-intro heading="Contact">Écrivez-nous ou appelez-nous</isi-page-intro>
-<section class="wrap page-content">
-  <div>
-    <h2 class="section-title">Secrétariat</h2>
-    <a class="line" [href]="'mailto:' + contact.email"
-      ><isi-icon name="envelope" /><span><small>E-mail</small>{{ contact.email }}</span
-      ><isi-icon name="arrow-up-right"
-    /></a>
-    <div class="line">
-      <isi-icon name="phone" />
-      <div class="numbers">
-        <small>Téléphone</small>
-        @for (number of [contact.phone, contact.mobile]; track number) {
-          <a [href]="'tel:' + number.replaceAll(' ', '').replaceAll('-', '')">
-            {{ number }} <isi-icon name="arrow-up-right" />
-          </a>
+@let campus = site.sections['contact.campus'];
+@if (page) {
+  <isi-page-intro [heading]="page.heading">{{ page.intro }}</isi-page-intro>
+}
+@if (contact.email) {
+  <section class="wrap page-content">
+    <div>
+      <h2 class="section-title">{{ campus?.heading }}</h2>
+      <a class="line" [href]="'mailto:' + contact.email"
+        ><isi-icon name="envelope" /><span
+          ><small>{{ campus?.details?.['email'] }}</small
+          >{{ contact.email }}</span
+        ><isi-icon name="arrow-up-right"
+      /></a>
+      @if (contact.phone || contact.mobile) {
+        <div class="line">
+          <isi-icon name="phone" />
+          <div class="numbers">
+            <small>{{ campus?.details?.['phone'] }}</small>
+            @for (number of [contact.phone, contact.mobile]; track $index) {
+              @if (number) {
+                <a [href]="'tel:' + number.replaceAll(' ', '').replaceAll('-', '')">
+                  {{ number }} <isi-icon name="arrow-up-right" />
+                </a>
+              }
+            }
+          </div>
+        </div>
+      }
+      @if (contact.address || contact.locationName) {
+        <a class="line" [attr.href]="contact.googleMapsLink || null"
+          ><isi-icon name="map-pin-line" /><span
+            ><small>{{ campus?.details?.['address'] }}</small
+            >{{ contact.locationName }}<br />{{ contact.address }}</span
+          ><isi-icon name="arrow-up-right"
+        /></a>
+      }
+      <div class="links">
+        @if (contact.itineraryLink && campus?.details?.['directions']) {
+          <a class="action primary" [href]="contact.itineraryLink"
+            >{{ campus?.details?.['directions'] }} <isi-icon name="navigation-arrow"
+          /></a>
+        }
+        @if (contact.googleMapsLink && campus?.details?.['map']) {
+          <a class="action" [href]="contact.googleMapsLink"
+            >{{ campus?.details?.['map'] }} <isi-icon name="map-trifold"
+          /></a>
         }
       </div>
     </div>
-    <a class="line" [href]="contact.googleMapsLink"
-      ><isi-icon name="map-pin-line" /><span
-        ><small>Adresse</small>{{ contact.locationName }}<br />{{ contact.address }}</span
-      ><isi-icon name="arrow-up-right"
-    /></a>
-    <div class="links">
-      <a class="action primary" [href]="contact.itineraryLink"
-        >Itinéraire <isi-icon name="navigation-arrow"
-      /></a>
-      <a class="action" [href]="contact.googleMapsLink"
-        >Voir sur la carte <isi-icon name="map-trifold"
-      /></a>
-    </div>
-  </div>
-  <div class="campus">
-    <img
-      ngSrc="assets/images/faculty.jpg"
-      alt="Façade de la Faculté des Sciences Aïn Chock"
-      fill
-      priority
-    />
-  </div>
-</section>
-<section class="hours">
-  <div class="wrap">
-    <h2 class="eyebrow"><isi-icon name="clock" />Horaires d’ouverture</h2>
-    <dl>
-      <dt>Lundi au jeudi</dt>
-      <dd>{{ contact.openingHours.week }}</dd>
-      <dt>Vendredi</dt>
-      <dd>{{ contact.openingHours.friday }}</dd>
-      <dt>Samedi et dimanche</dt>
-      <dd>{{ contact.openingHours.weekend }}</dd>
-    </dl>
-  </div>
-</section>
+    @if (campus?.image; as image) {
+      <div class="campus">
+        <img [ngSrc]="image" [alt]="campus?.alt || ''" fill priority />
+      </div>
+    }
+  </section>
+  @if (site.sections['contact.hours']; as hours) {
+    <section class="hours">
+      <div class="wrap">
+        <h2 class="eyebrow"><isi-icon name="clock" />{{ hours.heading }}</h2>
+        <dl>
+          @if (hours.details['week'] && contact.openingHours.week) {
+            <dt>{{ hours.details['week'] }}</dt>
+            <dd>{{ contact.openingHours.week }}</dd>
+          }
+          @if (hours.details['friday'] && contact.openingHours.friday) {
+            <dt>{{ hours.details['friday'] }}</dt>
+            <dd>{{ contact.openingHours.friday }}</dd>
+          }
+          @if (hours.details['weekend'] && contact.openingHours.weekend) {
+            <dt>{{ hours.details['weekend'] }}</dt>
+            <dd>{{ contact.openingHours.weekend }}</dd>
+          }
+        </dl>
+      </div>
+    </section>
+  }
+} @else {
+  <p class="wrap">Aucune coordonnée publiée.</p>
+}

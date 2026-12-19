@@ -14,7 +14,7 @@ export class TeacherList {
   readonly team = input.required<Teacher[]>();
   readonly fragment = input<string | null>();
   readonly selected = linkedSignal(
-    () => this.team().find((row) => row.anchor === this.fragment()) ?? null,
+    () => this.team().find((row) => row.lesson && row.matches(this.fragment())) ?? null,
   );
 
   // Move one board between the rows so its renderer and erase animation are preserved.

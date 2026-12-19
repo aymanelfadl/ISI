@@ -1,42 +1,46 @@
+@let home = site.sections['home.news'];
+@let list = site.sections['news.list'];
 @if (!homepage()) {
-  <isi-page-intro heading="Actualités">À la une du Master ISI</isi-page-intro>
-  <a class="lead wrap" [routerLink]="['/actualites', lead.slug]">
-    <div class="photo"><img [ngSrc]="lead.image" fill priority alt="" /></div>
-    <div class="intro">
-      <div class="eyebrow"><isi-icon [name]="lead.icon" />{{ lead.category }}</div>
-      <h2>{{ lead.headline }}</h2>
-      <p>
-        Des étudiants et chercheurs du Master ISI présentent leurs travaux sur la sécurité et les
-        systèmes intelligents.
-      </p>
-      <span>Lire l’article <isi-icon name="arrow-right" /></span>
-    </div>
-  </a>
-}
-<section aria-labelledby="news-heading">
-  <h2 id="news-heading" isiReveal>{{ homepage() ? 'Actualités' : 'À lire aussi' }}</h2>
-  <div class="articles">
-    @for (article of articles; track article.slug) {
-      <isi-news-article
-        isiReveal
-        [article]="article"
-        [style.--reveal-delay]="$index * 140 + 'ms'"
-      />
-    }
-  </div>
-  @if (homepage()) {
-    <a class="action" routerLink="/actualites"
-      >Toutes les actualités <isi-icon name="arrow-right"
-    /></a>
+  @if (page) {
+    <isi-page-intro [heading]="page.heading">{{ page.intro }}</isi-page-intro>
   }
-</section>
-@if (!homepage()) {
-  <div class="wrap archives">
-    <h2 class="eyebrow"><isi-icon name="calendar-dots" />Archives</h2>
-    @for (article of archive; track article.slug) {
-      <a [routerLink]="['/actualites', article.slug]"
-        >{{ article.headline }}<isi-icon name="arrow-right"
+  @if (lead) {
+    <a class="lead wrap" [routerLink]="['/actualites', lead.slug]">
+      @if (lead.image) {
+        <div class="photo"><img [ngSrc]="lead.image" fill priority [alt]="lead.alt" /></div>
+      }
+      <div class="intro">
+        <div class="eyebrow"><isi-icon [name]="lead.icon" />{{ lead.category }}</div>
+        <h2>{{ lead.headline }}</h2>
+        <p>{{ lead.excerpt }}</p>
+        @if (list?.details?.['read']; as label) {
+          <span>{{ label }} <isi-icon name="arrow-right" /></span>
+        }
+      </div>
+    </a>
+  }
+}
+@if (articles.length) {
+  @let heading = homepage() ? home?.heading : list?.heading;
+  <section [attr.aria-labelledby]="heading ? 'news-heading' : null">
+    @if (heading) {
+      <h2 id="news-heading" isiReveal>{{ heading }}</h2>
+    }
+    <div class="articles">
+      @for (article of articles; track article.slug) {
+        <isi-news-article
+          isiReveal
+          [article]="article"
+          [style.--reveal-delay]="$index * 140 + 'ms'"
+        />
+      }
+    </div>
+    @if (homepage() && home?.primary && home?.primary_label) {
+      <a class="action" [routerLink]="home!.primary"
+        >{{ home!.primary_label }} <isi-icon name="arrow-right"
       /></a>
     }
-  </div>
+  </section>
+} @else if (!homepage() && !lead) {
+  <p class="wrap">Aucune actualité publiée.</p>
 }

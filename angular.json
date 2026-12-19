@@ -27,7 +27,8 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "ignore": ["assets/images/promotions/*/**"]
               }
             ],
             "styles": [
@@ -114,7 +115,7 @@
               },
               {
                 "input": "public/assets/images",
-                "glob": "{logo-isi-white.png,campus-aerial.jpg,event-*.jpg,faculty.jpg,campus-casablanca.jpg,campus-walkway.png,promotions/**/*.webp}",
+                "glob": "{logo-isi-white.png,campus-aerial.jpg}",
                 "output": "assets/images"
               }
             ],

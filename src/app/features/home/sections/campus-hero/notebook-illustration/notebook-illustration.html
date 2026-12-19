@@ -12,7 +12,7 @@
   ></canvas>
   @if (mode() === 'closed') {
     <p class="invitation">
-      Et si votre histoire commençait ici ?
+      {{ section?.details?.['invitation'] }}
       <svg viewBox="0 0 114 84" aria-hidden="true">
         <path
           d="M96 5C110 28 97 51 77 46C57 41 67 20 79 30C96 45 71 73 10 70M26 57Q19 65 7 70Q17 74 25 80"
@@ -20,19 +20,14 @@
       </svg>
     </p>
   }
-  @if (mode() === 'still') {
-    <img
-      src="assets/images/master-isi-cover.webp"
-      alt="Carnet de route du Master ISI, FSAC. De la curiosité à votre futur métier."
-      width="1366"
-      height="1082"
-    />
+  @if (mode() === 'still' && section?.image) {
+    <img [src]="section!.image" [alt]="section!.alt" width="1366" height="1082" />
   }
 </div>
 <div
   class="controls"
   role="group"
-  aria-label="Carnet de route du Master ISI"
+  [attr.aria-label]="content.title"
   (keydown.arrowleft)="turn(-1)"
   (keydown.arrowright)="turn(1)"
 >
@@ -63,9 +58,30 @@
   }
 </div>
 @if (mode() === 'open') {
-  <a class="credits" href="assets/images/notebook/credits.html" target="_blank" rel="noopener">
-    Portraits et citations<span class="sr-only"> (nouvel onglet)</span>
-  </a>
+  @if (section?.details?.['credits_label']; as label) {
+    <button class="credits" (click)="credits.showModal()">{{ label }}</button>
+    <dialog #credits [attr.aria-label]="label">
+      <form method="dialog"><button>Fermer</button></form>
+      <h2>{{ label }}</h2>
+      <p>{{ section?.details?.['credits_intro'] }}</p>
+      @for (entry of entries; track entry.key) {
+        <h3>{{ entry.name }}</h3>
+        <a [href]="entry.source" target="_blank" rel="noopener">{{ entry.credit }}</a>
+        <p>
+          <a [href]="entry.portrait_url" target="_blank" rel="noopener">{{
+            entry.portrait_credit
+          }}</a>
+          @if (entry.license_url) {
+            <a [href]="entry.license_url" target="_blank" rel="noopener">{{
+              entry.license_label
+            }}</a>
+          } @else {
+            {{ entry.license_label }}
+          }
+        </p>
+      }
+    </dialog>
+  }
 }
 <div class="sr-only" aria-live="polite" aria-atomic="true">
   @if (mode() === 'open') {
@@ -75,6 +91,6 @@
     {{ author().name }}, {{ author().caption }}.
     <bdi [attr.lang]="author().language">{{ author().contribution }}</bdi>. {{ author().credit }}.
   } @else if (mode() === 'closed') {
-    Master ISI. Carnet de route. De la curiosité à votre futur métier. FSAC.
+    {{ content.name }}. {{ content.title }}. {{ content.subtitle }} {{ content.faculty }}.
   }
 </div>

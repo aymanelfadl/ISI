@@ -91,3 +91,26 @@ button:hover {
     margin-top: 4px;
   }
 }
+
+dialog {
+  margin: auto;
+  width: min(92vw, 40rem);
+  max-height: 80svh;
+  padding: 2rem;
+  color: var(--color-ink);
+  border-radius: 1rem;
+}
+dialog::backdrop {
+  background: #07243b88;
+}
+dialog form {
+  float: right;
+}
+dialog h3 {
+  font-weight: 700;
+  margin-top: 1rem;
+}
+dialog a {
+  color: var(--color-fsac);
+  text-decoration: underline;
+}

@@ -47,6 +47,9 @@ ul {
 .facts {
   @apply grid-cols-4;
 }
+.facts .sr-only {
+  @apply sr-only;
+}
 .careers {
   @apply grid-cols-2;
 }

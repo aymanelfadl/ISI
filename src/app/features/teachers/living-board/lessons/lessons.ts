@@ -1,5 +1,5 @@
-import type { Lesson } from '../chalk';
-import { cloud, distributed, microservices, security } from './networks';
+import type { Chalk, Lesson } from '../chalk';
+import { routing, cloud, distributed, microservices, security } from './networks';
 import { database, maths, neural, pixels, regression } from './data';
 import {
   agents,
@@ -11,22 +11,36 @@ import {
   semanticWeb,
 } from './software';
 
-// Keys match the stable teacher IDs in public/mock-data/teachers.json.
-export const lessons: Record<number, Lesson> = {
-  16: cloud,
-  1: distributed,
-  2: regression,
-  3: modelling,
-  4: fullStack,
-  5: semanticWeb,
-  6: maths,
-  7: neural,
-  8: database,
-  9: structures,
-  10: security,
-  11: pixels,
-  12: artificialIntelligence,
-  13: microservices,
-  14: python,
-  15: agents,
+function steps(c: Chalk) {
+  for (let i = 0; i < 3; i++) {
+    const x = 50 + i * 290;
+    c.box(x, 202, 220, 100);
+    c.label(x + 110, 266, 32);
+    if (i < 2) c.arrow(x + 226, 250, x + 282);
+  }
+}
+const diagrams: Record<string, Lesson['draw']> = {
+  steps,
+  routing,
+  cloud,
+  distributed,
+  regression,
+  modelling,
+  fullStack,
+  semanticWeb,
+  maths,
+  neural,
+  database,
+  structures,
+  security,
+  pixels,
+  artificialIntelligence,
+  microservices,
+  python,
+  agents,
 };
+export function lessonFor(course: import('@shared/course').Course): Lesson | undefined {
+  const lesson = course.lesson;
+  if (!lesson || !Object.hasOwn(diagrams, lesson.diagram_key)) return;
+  return { ...lesson, moduleTitle: course.name, draw: diagrams[lesson.diagram_key] };
+}

@@ -1,80 +1,99 @@
-import { inject, Injectable, signal } from '@angular/core';
-import { get, set } from 'idb-keyval';
-import { albums } from '../../../../../../src/app/features/promotions/data/album';
-import { Workspace } from '../../data/workspace';
-
+import { RemoteStore } from '../../data/remote';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { readRosters } from '@shared/supabase/rosters';
+import { uploadMedia } from '@shared/supabase/media';
+import { Injectable, signal } from '@angular/core';
 export interface Person {
   id: string;
   name: string;
   quote: string;
+  linkedin?: string;
+  published?: boolean;
+  photoId?: string;
   rosterName?: string;
   photo?: { src: string; position?: string } | null;
 }
 export interface Promotion {
   year: string;
+  id?: string;
+  volume?: string | null;
+  published?: boolean;
   students: Person[];
 }
-const key = 'isi-admin-promotions-v1';
-const initial: Promotion[] = albums
-  .map(({ year, index }) => ({
-    year,
-    students: index.map(({ rosterName, name, quote, photo }) => ({
-      id: rosterName,
-      photo,
-      rosterName,
-      name,
-      quote: quote ?? '',
-    })),
-  }))
-  .reverse();
 
 @Injectable({ providedIn: 'root' })
-export class PromotionStore {
-  private readonly workspace = inject(Workspace);
-  readonly groups = signal(initial);
-  readonly ready = signal(false);
-  readonly warning = signal('');
-  constructor() {
-    get<Promotion[]>(key)
-      .then((data) => {
-        if (!data) return;
-        // Earlier local rosters have no photo field. A null photo was removed intentionally.
-        for (const group of data) {
-          const original = initial.find((g) => g.year === group.year);
-          for (const student of group.students) {
-            if (student.photo === undefined)
-              student.photo = original?.students.find((s) => s.id === student.id)?.photo;
-          }
-        }
-        this.groups.set(data);
-      })
-      .catch(() => this.storageWarning())
-      .finally(() => this.ready.set(true));
+export class PromotionStore extends RemoteStore {
+  readonly publishedReviews = signal<string[]>([]);
+  countReviews(students: Person[]) {
+    const ids = new Set(students.map((s) => s.id));
+    return this.publishedReviews().filter((id) => ids.has(id)).length;
   }
-  private storageWarning() {
-    this.warning.set('Stockage local indisponible. Les modifications restent en mémoire.');
+  readonly groups = signal<Promotion[]>([]);
+  constructor() {
+    super();
+    void this.load();
+  }
+  async read(db: SupabaseClient) {
+    const [groups, reviews] = await Promise.all([
+      readRosters(db),
+      db.from('testimonials').select('student_id').eq('published', true),
+    ]);
+    if (reviews.error) throw reviews.error;
+    this.publishedReviews.set(reviews.data.map((r) => r.student_id).filter(Boolean));
+    this.groups.set(groups);
+  }
+  toggle(group: Promotion) {
+    return this.write(async (db) => {
+      const { error } = await db
+        .from('promotions')
+        .update({ published: !group.published })
+        .eq('id', group.id)
+        .select('id')
+        .single();
+      if (error) throw error;
+    });
   }
   save(group: Promotion, person?: Person) {
-    const editing = person && group.students.some((s) => s.id === person.id);
-    const updated = person
-      ? { ...group, students: [person, ...group.students.filter((s) => s.id !== person.id)] }
-      : group;
-    this.groups.update((groups) =>
-      [updated, ...groups.filter((g) => g.year !== group.year)].sort((a, b) =>
-        b.year.localeCompare(a.year),
-      ),
-    );
-    const change = {
-      title: person?.name ?? 'Promotion ' + group.year,
-      detail: 'Promotions · ' + group.year,
-      group: editing ? 'Modification' : 'Création',
-    };
-    this.workspace.content.update((data) => ({
-      ...data,
-      historique: [change, ...data.historique],
-    }));
-    void set(key, this.groups())
-      .then(() => this.warning.set(''))
-      .catch(() => this.storageWarning());
+    return this.write(async (db) => {
+      if (!person) {
+        const table = db.from('promotions');
+        const values = {
+          start_year: Number(group.year.slice(0, 4)),
+          published: !!group.published,
+          volume: group.volume || null,
+        };
+        const { error } = await (
+          group.id ? table.update(values).eq('id', group.id) : table.insert(values)
+        )
+          .select('id')
+          .single();
+        if (error) throw error;
+        return;
+      }
+      const photo_id =
+        person.photo === null
+          ? null
+          : person.photo?.src.startsWith('data:')
+            ? await uploadMedia('students', person.photo.src)
+            : (person.photoId ?? null);
+      const values = {
+        name: person.name,
+        quote: person.quote,
+        linkedin_url: person.linkedin || null,
+        published: !!person.published,
+        photo_id,
+        photo_position: person.photo?.position ?? '50% 50%',
+        promotion_id: group.id,
+      };
+      const table = db.from('students');
+      const { error } = await (
+        person.id
+          ? table.update(values).eq('id', person.id)
+          : table.insert({ ...values, position: group.students.length })
+      )
+        .select('id')
+        .single();
+      if (error) throw error;
+    });
   }
 }

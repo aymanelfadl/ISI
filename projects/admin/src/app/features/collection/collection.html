@@ -1,23 +1,156 @@
-<section class="panel" [attr.aria-label]="section.label">
-  <div class="row">
+<div class="heading">
+  <div>
+    <h1>{{ section.label }}</h1>
+  </div>
+  @if (table() === 'assets') {
+    <input
+      #file
+      hidden
+      type="file"
+      [accept]="
+        section.path === 'documents' ? 'application/pdf' : 'image/jpeg,image/png,image/webp'
+      "
+      (change)="upload(file)"
+    />
+    <button class="primary" [disabled]="busy()" (click)="file.click()">Importer un fichier</button>
+  } @else if (table() !== 'contact' || !rows().length) {
+    <button class="primary" [disabled]="busy()" (click)="open()">Ajouter</button>
+  }
+</div>
+<section class="panel">
+  @if (tabs.length > 1) {
+    <div class="section-tabs">
+      @for (t of tabs; track t) {
+        <button [disabled]="busy()" [attr.aria-pressed]="t === table()" (click)="load(t)">
+          {{ labels[t] }}
+        </button>
+      }
+    </div>
+  }
+  <div class="tools">
     <input
       type="search"
       aria-label="Rechercher"
       placeholder="Rechercher…"
-      (input)="query.set($any($event.target).value)"
-    />
-    @if (groups().length > 1) {
-      <select aria-label="Filtrer par groupe" (change)="filter.set($any($event.target).value)">
-        <option value="">Tous les groupes</option>
-        @for (group of groups(); track group) {
-          <option>{{ group }}</option>
-        }
-      </select>
-    }
-
-    <button class="primary" (click)="workspace.open(section.path)">
-      <isi-icon name="plus" />Ajouter
-    </button>
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+    /><button class="outline" [disabled]="busy()" (click)="load()">Actualiser</button>
   </div>
-  <admin-entries [section]="section" [entries]="results()" />
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (busy()) {
+    <p role="status">Chargement…</p>
+  }
+  @for (r of filtered(); track r['id']) {
+    <div class="entry">
+      @if (r['url'] && table() === 'assets') {
+        <a [href]="r['url']" target="_blank" rel="noopener">
+          @if (section.path === 'medias') {
+            <img [src]="r['url']" [alt]="r['alt_text'] || r['name']" />
+          } @else {
+            Ouvrir le PDF
+          }
+        </a>
+      }
+      <strong
+        >{{ title(r) }}
+        @if (table() === 'assets') {
+          <small>{{ r['usage'] }}</small>
+        }
+        @if (table() === 'testimonials' && r['homepage']) {
+          <small
+            >Sélection accueil ·
+            {{ r['home_position'] != null ? r['home_position'] + 1 : 'sans ordre' }}</small
+          >
+        }
+      </strong>
+      @if (table() === 'assets') {
+        <span [class.live]="r['visibility'] === 'Public'">{{ r['visibility'] }}</span>
+      }
+      @if (table() === 'assets' && !r['url']) {
+        <span>Fichier indisponible</span>
+      }
+      @if (table() !== 'assets') {
+        <span [class.live]="r['published'] && !status(r).includes('masqué')">{{ status(r) }}</span>
+      }
+      <button class="outline" [disabled]="busy()" (click)="open(r)">Modifier</button>
+    </div>
+  } @empty {
+    @if (!busy() && !error()) {
+      <p>Aucun résultat.</p>
+    }
+  }
 </section>
+<dialog #dialog (cancel)="busy() && $event.preventDefault()">
+  <form ngNativeValidate (ngSubmit)="save()">
+    <h2>{{ labels[table()] }}</h2>
+    @if (table() === 'testimonials' && extended()) {
+      <label class="check"
+        ><input name="independent" type="checkbox" [(ngModel)]="independent" />Témoignage
+        indépendant de l’album</label
+      >
+      @if (independent) {
+        <p>
+          Vérifiez l’autorisation de diffusion du nom, de l’année et du témoignage avant
+          publication.
+        </p>
+      }
+      @if (changedAttribution) {
+        <p>Enregistrez d’abord cette attribution en brouillon.</p>
+      }
+    }
+    @if (table() === 'employers' && extended()) {
+      <p>Laissez l’ordre vide pour retirer ce partenaire de la sélection de l’accueil.</p>
+    }
+    @for (k of columns(); track k) {
+      @if (visible(k)) {
+        <label [class.check]="checks.includes(k)"
+          >{{ labels[k] }}
+          @if (options[k]) {
+            <select [(ngModel)]="draft[k]" [name]="k" [required]="required.includes(k)">
+              <option [ngValue]="null">—</option>
+              @for (opt of options[k]; track opt['id']) {
+                <option [ngValue]="opt['id']">
+                  {{ opt['name'] }} {{ opt['promotion']?.start_year ?? '' }}
+                </option>
+              }
+            </select>
+          } @else if (checks.includes(k)) {
+            <input type="checkbox" [(ngModel)]="draft[k]" [name]="k" />
+          } @else if (k === 'home_position' || k === 'position' || k === 'byline_year') {
+            <input
+              type="number"
+              step="1"
+              [min]="k === 'byline_year' ? 1900 : 0"
+              [attr.max]="k === 'byline_year' ? 9997 : null"
+              [(ngModel)]="draft[k]"
+              [name]="k"
+              [required]="required.includes(k)"
+            />
+          } @else if (k === 'review' || k === 'footer_address') {
+            <textarea
+              [(ngModel)]="draft[k]"
+              [name]="k"
+              [required]="required.includes(k)"
+            ></textarea>
+          } @else {
+            <input [(ngModel)]="draft[k]" [name]="k" [required]="required.includes(k)" />
+          }
+        </label>
+      }
+    }
+    @if (table() === 'testimonials') {
+      <p>{{ status(draft) }}</p>
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <div class="row">
+      <button type="button" class="outline" [disabled]="busy()" (click)="dialog.close()">
+        Annuler
+      </button>
+      <button class="primary" [disabled]="busy()">Enregistrer</button>
+    </div>
+  </form>
+</dialog>

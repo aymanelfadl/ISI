@@ -1,7 +1,7 @@
+import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { NgOptimizedImage } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { coordinator } from '@mock/home.json';
 import { Icon } from '@shared/ui/icon/icon';
 import { ScrollReveal } from '@shared/directives/scroll-reveal';
 
@@ -12,5 +12,9 @@ import { ScrollReveal } from '@shared/directives/scroll-reveal';
   styleUrl: './faculty-introduction.css',
 })
 export class FacultyIntroduction {
-  readonly coordinator = coordinator;
+  readonly site = inject(PUBLIC_CONTENT);
+
+  readonly coordinator = this.site.teachers.find(
+    (t) => t.coordinator && t.id === this.site.sections['home.faculty']?.speaker_id,
+  );
 }

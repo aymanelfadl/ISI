@@ -1,15 +1,15 @@
 views {
   view index {
-    title 'Master ISI · Démonstration actuelle'
+    title 'Master ISI · Site public et administration'
     description '''
-      Les modifications restent locales. Explorer [[view:localAdmin|les écrans]], [[view:target|la cible Supabase]] et [[view:schema|les relations SQL]].
+      Supabase conserve les contenus. Explorer [[view:localAdmin|les écrans]], [[view:target|la publication]] et [[view:schema|les relations SQL]].
     '''
-    include staff, visitor, admin, site, fixtures, memory, local
+    include staff, visitor, admin, site, api, users, objects, local
     autoLayout LeftRight
   }
   view localAdmin {
     title 'Administration · Persistance actuelle'
-    include admin.*, memory, local
+    include admin.*, modules, teachers, promotions, students, employers, testimonials, articles, news_categories, assets, admission_faq, admission_items, contact, local
     autoLayout LeftRight
   }
   view schema {
@@ -24,7 +24,7 @@ views {
     autoLayout LeftRight
   }
   dynamic view target {
-    title 'Cible · Publication d’une actualité'
+    title 'Supabase · Publication d’une actualité'
     variant sequence
     staff -> admin.actualites 'Prépare une actualité'
     admin.actualites -> users 'Ouvre une session Auth'
@@ -41,25 +41,25 @@ views {
     site -> objects 'Demande la couverture autorisée'
   }
   view curriculum {
-    title 'Cible · Programme et enseignants'
+    title 'Supabase · Programme et enseignants'
     description 'Le parcours est facultatif et réservé au S3. Un module accepte un enseignant ou un intervenant externe.'
     include admin.programme, admin.enseignants, modules, semesters, tracks, teachers
     autoLayout LeftRight
   }
   view yearbook {
-    title 'Cible · Promotions et alumni'
+    title 'Supabase · Promotions et alumni'
     description 'Une promotion dure deux ans. Un témoignage visible requiert une fiche étudiante et une promotion publiques.'
     include admin.promotionsPage, admin.alumni, promotions, students, employers, testimonials, assets
     autoLayout LeftRight
   }
   view editorial {
-    title 'Cible · Actualités et fichiers'
+    title 'Supabase · Actualités et fichiers'
     description 'Le fichier reste privé tant qu’aucun contenu visible ne le référence.'
     include admin.actualites, admin.medias, admin.documents, articles, news_categories, article_attachments, assets, objects
     autoLayout LeftRight
   }
   view information {
-    title 'Cible · Admissions et contact'
+    title 'Supabase · Admissions et contact'
     description 'Les deux onglets des admissions sont indépendants. Une seule fiche de contact est autorisée.'
     include admin.admission, admin.contactPage, admission_faq, admission_items, contact
     autoLayout LeftRight

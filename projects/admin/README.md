@@ -2,7 +2,9 @@
 
 Depuis la racine du dépôt, lancer `npm start` pour le site public (port 4200) et `npm run start:admin` dans un second terminal pour l’administration (port 4201).
 
-Les données de démonstration proviennent des fichiers locaux. Les actualités et leurs copies de récupération sont enregistrées dans IndexedDB sur ce navigateur. La programmation et l’archivage sont simulés à partir de son horloge. Le programme, les promotions et les admissions utilisent également IndexedDB. Les autres rubriques et l’historique restent en mémoire jusqu’au rechargement. L’éditeur générique sert à essayer les parcours de navigation. Les fichiers, les comptes et la publication ne sont pas connectés. Ne pas utiliser de données confidentielles.
+Les deux applications utilisent le projet Supabase indiqué par `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` dans `.env.local` ou dans l’environnement de compilation. Les scripts npm génèrent la configuration Angular. Aucune rubrique ne charge de données de démonstration. Le site public charge les contenus publiés à chaque ouverture ou rechargement de la page avec une session distincte de celle de l’administration.
+
+Les modifications enregistrées dans l’administration sont écrites dans Supabase. Seule la copie de récupération d’un article en cours de rédaction utilise IndexedDB. Les images et les documents sont servis par des liens signés du bucket privé `isi-media`.
 
 Utiliser `npm run test:admin -- --watch=false` pour les tests et `npm run build:admin` pour générer `dist/admin/browser`.
 
@@ -14,4 +16,4 @@ Depuis la racine, `npm run build` compile le site puis place l’administration 
 
 Pour vérifier localement, lancer `npx wrangler dev --local` après la compilation. Tester `/programme`, `/admin/` et le rechargement de `/admin/actualites`. Cloudflare sert les fichiers existants. Pour les navigations restantes, `worker.js` sélectionne le point d’entrée Angular selon le préfixe de l’URL.
 
-La démo ne demande aucune authentification. Avant une mise en production privée, protéger `/admin` et `/admin/*` et vérifier les autorisations Supabase avant toute écriture réelle. Les données IndexedDB restent propres à chaque origine. Le mode démo sur le port 4201 et le site déployé ne partagent pas les brouillons.
+L’administration exige un compte Supabase Auth autorisé par `is_admin`. Voir [la configuration Supabase](../../supabase/README.md) pour les migrations, les autorisations et les règles de publication.

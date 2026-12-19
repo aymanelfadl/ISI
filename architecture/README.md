@@ -4,7 +4,7 @@ Depuis la racine du dépôt, après `npm ci`, lancer `npx likec4 serve architect
 
 | Vue | Question |
 | --- | --- |
-| index | Comment les deux applications utilisent-elles les fichiers locaux ? |
+| index | Comment les deux applications utilisent-elles Supabase ? |
 | localAdmin | Quelles modifications survivent au rechargement ? |
 | schema | Quelles clés étrangères relient les 15 tables publiques, la table privée et Auth ? |
 | curriculum | Pourquoi les modules apparaissent-ils sur la fiche de l’enseignant ? |
@@ -12,9 +12,9 @@ Depuis la racine du dépôt, après `npm ci`, lancer `npx likec4 serve architect
 | editorial | Comment une actualité référence-t-elle sa couverture et ses PDF ? |
 | information | Où enregistrer une question, une pièce du dossier ou les coordonnées ? |
 | access | Comment les politiques RLS contrôlent-elles les accès ? |
-| target | Comment publier une actualité avec Supabase à terme ? |
+| target | Comment publier une actualité avec Supabase ? |
 
-Les vues « Cible » décrivent les correspondances prévues. Les deux applications Angular fonctionnent encore avec les données locales. Aucune connexion Supabase active n’est requise pour consulter les diagrammes.
+Les deux applications utilisent le même projet Supabase. Le site public utilise une session distincte de l’administration. IndexedDB conserve uniquement une copie de récupération de l’article en cours de rédaction. Aucune connexion Supabase active n’est requise pour consulter les diagrammes.
 
 Dans `schema.c4`, la flèche va de la clé étrangère à la table référencée. Chaque ligne enfant référence un parent obligatoire (1) ou facultatif (0..1). Un parent peut avoir plusieurs enfants, sauf pour `admins.user_id`, également clé primaire. Sans mention de suppression, PostgreSQL applique NO ACTION. Le lien entre `assets.path` et Storage est logique.
 
