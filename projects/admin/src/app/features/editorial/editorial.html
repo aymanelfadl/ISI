@@ -48,6 +48,157 @@
     <p class="live notice" role="status">{{ feedback() }}</p>
   }
   @if (loaded) {
+    @if (area === 'accueil' && tab === 'home') {
+      <div class="home-canvas">
+        <div class="home-canvas-head">
+          <div>
+            <span>APERÇU DE LA PAGE</span>
+            <h2>Accueil</h2>
+          </div>
+          <p>Cliquez sur un texte pour le modifier. Chaque texte s’enregistre séparément.</p>
+        </div>
+        @for (item of rows(); track item['key']) {
+          <section class="home-section" [class.hero-section]="item['key'] === 'home.hero'">
+            <div class="home-section-meta">
+              <span>{{ title(item) }}</span>
+              <span class="home-status" [class.live]="item['published']">
+                {{ item['published'] ? 'Publié' : 'Brouillon' }}
+              </span>
+            </div>
+            <div class="home-section-copy">
+              @for (field of homeTextFields(item); track field.name) {
+                @if (inlineEdit()?.key === item['key'] && inlineEdit()?.field?.name === field.name) {
+                  <div class="inline-editor">
+                    @if (field.kind === 'long') {
+                      <textarea
+                        [attr.aria-label]="field.label"
+                        [value]="inlineDraft()"
+                        (input)="inlineDraft.set($any($event.target).value)"
+                        rows="4"
+                        autofocus
+                      ></textarea>
+                    } @else {
+                      <input
+                        [attr.aria-label]="field.label"
+                        [value]="inlineDraft()"
+                        (input)="inlineDraft.set($any($event.target).value)"
+                        autofocus
+                      />
+                    }
+                    <div class="inline-actions">
+                      <button type="button" class="primary" [disabled]="busy()" (click)="saveInline(item)">
+                        {{ busy() ? 'Enregistrement…' : 'Enregistrer' }}
+                      </button>
+                      <button type="button" class="quiet" [disabled]="busy()" (click)="cancelInlineEdit()">
+                        Annuler
+                      </button>
+                    </div>
+                    @if (inlineError()) {
+                      <p class="inline-error" role="alert">{{ inlineError() }}</p>
+                    }
+                  </div>
+                } @else {
+                  <button
+                    type="button"
+                    class="editable-text"
+                    [class.text-heading]="field.name === 'heading'"
+                    [class.text-eyebrow]="field.name === 'eyebrow'"
+                    [class.text-body]="field.name === 'body'"
+                    [disabled]="busy()"
+                    [attr.aria-label]="'Modifier : ' + field.label"
+                    (click)="startInlineEdit(item, field)"
+                  >
+                    {{ textValue(item, field) || 'Cliquer pour ajouter : ' + field.label }}
+                    <span class="edit-hint">Modifier</span>
+                  </button>
+                  @if (inlineSaved() === item['key'] + '.' + field.name) {
+                    <small class="saved-inline" role="status">Enregistré</small>
+                  }
+                }
+              }
+              @if (!homeTextFields(item).length) {
+                <p class="home-empty">Cette rubrique n’a pas de texte modifiable.</p>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    } @else if (area === 'accueil' && tab === 'notebook') {
+      <div class="home-canvas notebook-canvas">
+        <div class="home-canvas-head">
+          <div>
+            <span>APERÇU DU CONTENU</span>
+            <h2>Le carnet</h2>
+          </div>
+          <p>Cliquez sur un texte pour le modifier. Chaque texte s’enregistre séparément.</p>
+        </div>
+        @if (notebookCover; as cover) {
+          <section class="home-section hero-section">
+            <div class="home-section-meta">
+              <span>Couverture du carnet</span>
+              <span class="home-status" [class.live]="cover['published']">
+                {{ cover['published'] ? 'Publié' : 'Brouillon' }}
+              </span>
+            </div>
+            <div class="home-section-copy">
+              @for (field of inlineTextFields(cover); track field.name) {
+                @if (inlineEdit()?.key === rowKey(cover) && inlineEdit()?.field?.name === field.name) {
+                  <div class="inline-editor">
+                    @if (field.kind === 'long' || field.kind === 'lines') {
+                      <textarea [attr.aria-label]="field.label" [value]="inlineDraft()" (input)="inlineDraft.set($any($event.target).value)" rows="4" autofocus></textarea>
+                    } @else {
+                      <input [attr.aria-label]="field.label" [value]="inlineDraft()" (input)="inlineDraft.set($any($event.target).value)" autofocus />
+                    }
+                    <div class="inline-actions">
+                      <button type="button" class="primary" [disabled]="busy()" (click)="saveInline(cover)">{{ busy() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+                      <button type="button" class="quiet" [disabled]="busy()" (click)="cancelInlineEdit()">Annuler</button>
+                    </div>
+                    @if (inlineError()) { <p class="inline-error" role="alert">{{ inlineError() }}</p> }
+                  </div>
+                } @else {
+                  <button type="button" class="editable-text" [class.text-heading]="field.name === 'heading'" [class.text-eyebrow]="field.name === 'eyebrow'" [class.text-body]="field.name === 'body'" [disabled]="busy()" [attr.aria-label]="'Modifier : ' + field.label" (click)="startInlineEdit(cover, field)">
+                    {{ textValue(cover, field) || 'Cliquer pour ajouter : ' + field.label }}<span class="edit-hint">Modifier</span>
+                  </button>
+                  @if (inlineSaved() === rowKey(cover) + '.' + field.name) { <small class="saved-inline" role="status">Enregistré</small> }
+                }
+              }
+            </div>
+          </section>
+        }
+        @for (item of rows(); track item['id']) {
+          <section class="home-section notebook-entry">
+            <div class="home-section-meta">
+              <span>{{ item['name'] || 'Entrée du carnet' }}</span>
+              <span class="home-status" [class.live]="item['published']">{{ item['published'] ? 'Publié' : 'Brouillon' }}</span>
+            </div>
+            <div class="home-section-copy notebook-copy">
+              @for (field of inlineTextFields(item); track field.name) {
+                @if (inlineEdit()?.key === rowKey(item) && inlineEdit()?.field?.name === field.name) {
+                  <div class="inline-editor">
+                    @if (field.kind === 'long' || field.kind === 'lines') {
+                      <textarea [attr.aria-label]="field.label" [value]="inlineDraft()" (input)="inlineDraft.set($any($event.target).value)" rows="4" autofocus></textarea>
+                    } @else {
+                      <input [attr.aria-label]="field.label" [value]="inlineDraft()" (input)="inlineDraft.set($any($event.target).value)" autofocus />
+                    }
+                    <div class="inline-actions">
+                      <button type="button" class="primary" [disabled]="busy()" (click)="saveInline(item)">{{ busy() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+                      <button type="button" class="quiet" [disabled]="busy()" (click)="cancelInlineEdit()">Annuler</button>
+                    </div>
+                    @if (inlineError()) { <p class="inline-error" role="alert">{{ inlineError() }}</p> }
+                  </div>
+                } @else {
+                  <button type="button" class="editable-text" [class.text-heading]="field.name === 'name'" [class.text-body]="field.name === 'quote_lines'" [disabled]="busy()" [attr.aria-label]="'Modifier : ' + field.label" (click)="startInlineEdit(item, field)">
+                    {{ textValue(item, field) || 'Cliquer pour ajouter : ' + field.label }}<span class="edit-hint">Modifier</span>
+                  </button>
+                  @if (inlineSaved() === rowKey(item) + '.' + field.name) { <small class="saved-inline" role="status">Enregistré</small> }
+                }
+              }
+            </div>
+          </section>
+        }
+        @if (!rows().length) { <p class="notice">Aucune entrée du carnet n’est disponible.</p> }
+      </div>
+    } @else {
     <div class="workspace">
       <nav class="records" aria-label="Éléments">
         @if (canAdd) {
@@ -304,5 +455,6 @@
         <p class="notice">Aucun élément disponible.</p>
       }
     </div>
+    }
   }
 </section>

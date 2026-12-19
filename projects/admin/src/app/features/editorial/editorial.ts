@@ -62,6 +62,10 @@ export class Editorial {
   readonly busy = signal(false);
   readonly rows = signal<Row[]>([]);
   readonly selected = signal<Row | null>(null);
+  readonly inlineEdit = signal<{ key: string; field: Field } | null>(null);
+  readonly inlineDraft = signal('');
+  readonly inlineSaved = signal('');
+  readonly inlineError = signal('');
   readonly compact = signal(false);
   readonly icons = editorialIcons;
   readonly owners = owners;
@@ -78,6 +82,7 @@ export class Editorial {
   tab: Tab = this.groups[0][0];
   pages: Row[] = [];
   images: Row[] = [];
+  notebookCover: Row | null = null;
   coordinator?: Row;
   parentVisible = true;
   selection: Record<string, string[]> | null = null;
@@ -90,7 +95,7 @@ export class Editorial {
   private initial = '';
   private readonly changes = inject(Changes);
   constructor() {
-    this.changes.track(() => this.dirty);
+    this.changes.track(() => this.dirty || !!this.inlineEdit());
     void this.load(this.tab);
   }
   get table() {
@@ -101,6 +106,91 @@ export class Editorial {
   }
   get canAdd() {
     return additions.has(this.tab);
+  }
+  inlineTextFields(row: Row): Field[] {
+    return row['_source'] === 'notebook_entries'
+      ? fieldsFor('notebook', 'notebook').filter((field) =>
+          ['text', 'long', 'lines'].includes(field.kind),
+        )
+      : this.homeTextFields(row);
+  }
+  homeTextFields(row: Row): Field[] {
+    return fieldsFor('home', row['key']).filter(
+      (field) =>
+        ['text', 'long'].includes(field.kind) &&
+        !field.name.endsWith('_label') &&
+        field.name !== 'details.discover',
+    );
+  }
+  rowKey(row: Row): string {
+    return String(row['_source'] === 'notebook_entries' ? row['id'] : row['key'] ?? row['id']);
+  }
+  textValue(row: Row, field: Field): string {
+    const value = field.kind === 'lines'
+      ? row[field.name]?.join('\n')
+      : field.name.startsWith('details.')
+      ? row['details']?.[field.name.slice(8)]
+      : row[field.name];
+    return value ?? '';
+  }
+  startInlineEdit(row: Row, field: Field) {
+    this.error.set('');
+    this.inlineError.set('');
+    this.inlineSaved.set('');
+    this.inlineDraft.set(this.textValue(row, field));
+    this.inlineEdit.set({ key: this.rowKey(row), field });
+  }
+  cancelInlineEdit() {
+    this.inlineEdit.set(null);
+    this.inlineDraft.set('');
+    this.error.set('');
+    this.inlineError.set('');
+  }
+  async saveInline(row: Row) {
+    const edit = this.inlineEdit();
+    if (!edit || this.busy()) return;
+    const value = this.inlineDraft().trim();
+    const field = edit.field;
+    if (field.required && !value) {
+      this.inlineError.set(`${field.label} ne peut pas être vide.`);
+      return;
+    }
+    const patch: Row = field.kind === 'lines'
+      ? { [field.name]: value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean) }
+      : field.name.startsWith('details.')
+        ? { details: { ...row['details'], [field.name.slice(8)]: value } }
+        : { [field.name]: value || null };
+    const tableName = row['_source'] === 'notebook_entries' ? 'notebook_entries' : 'site_sections';
+    const primaryKey = tableName === 'site_sections' ? 'key' : 'id';
+    if (row['newRecord']) {
+      const prefix = row['key'].split('.')[0];
+      patch['key'] = row['key'];
+      patch['page_key'] = prefix === 'site' ? null : prefix === 'news' ? 'actualites' : prefix;
+    }
+    this.busy.set(true);
+    this.error.set('');
+    this.inlineError.set('');
+    try {
+      const db = await this.connect();
+      const query = db.from(tableName);
+      const result = row['newRecord']
+        ? await query.insert(patch).select('*').single()
+        : await query.update(patch).eq(primaryKey, row[primaryKey]).select('*').single();
+      if (result.error || !result.data) throw result.error;
+      const saved: Row = {
+        ...(result.data as unknown as Row),
+        _source: tableName === 'site_sections' ? 'site_sections' : 'notebook_entries',
+      };
+      if (tableName === 'site_sections' && saved['key'] === 'home.notebook') this.notebookCover = saved;
+      this.rows.update((items) => items.map((item) => (this.rowKey(item) === this.rowKey(saved) ? saved : item)));
+      this.inlineSaved.set(`${this.rowKey(saved)}.${field.name}`);
+      this.inlineEdit.set(null);
+      this.inlineDraft.set('');
+    } catch {
+      this.inlineError.set('Enregistrement impossible. Votre texte est conservé ; réessayez.');
+    } finally {
+      this.busy.set(false);
+    }
   }
   get hasPublication() {
     return !['pages', 'semesters', 'tracks', 'categories'].includes(this.tab);
@@ -203,6 +293,8 @@ export class Editorial {
           : [],
         tab === 'home' ? readHomeSelection(db).catch(() => null) : null,
       ]);
+      const cover = slots.find((s) => s['key'] === 'home.notebook');
+      this.notebookCover = tab === 'notebook' && cover ? { ...cover, _source: 'site_sections' } : null;
       this.selection = selection;
       this.coordinator = teachers.find((t) => t['published'] && t['coordinator']);
       this.parentVisible =
@@ -262,6 +354,7 @@ export class Editorial {
                 this.title(a).localeCompare(this.title(b), 'fr'),
           );
       }
+      if (tab === 'notebook') list = list.map((row) => ({ ...row, _source: 'notebook_entries' }));
       this.rows.set(list);
       this.loaded = true;
       if (list.length) this.select(list.find((r) => r[this.primary] === focus) ?? list[0], true);
