@@ -61,7 +61,15 @@ export class Editorial {
   readonly feedback = signal('');
   readonly busy = signal(false);
   readonly rows = signal<Row[]>([]);
+  readonly notebookRows = signal<Row[]>([]);
+  readonly siteCanvasGroups = signal<{ title: string; rows: Row[] }[]>([]);
   readonly selected = signal<Row | null>(null);
+  readonly inlineEdit = signal<{ key: string; field: Field } | null>(null);
+  readonly inlineRow = signal<Row | null>(null);
+  readonly inlineDraft = signal('');
+  readonly inlineSaved = signal('');
+  readonly inlineError = signal('');
+  readonly imageDialogOpen = signal(false);
   readonly compact = signal(false);
   readonly icons = editorialIcons;
   readonly owners = owners;
@@ -78,6 +86,7 @@ export class Editorial {
   tab: Tab = this.groups[0][0];
   pages: Row[] = [];
   images: Row[] = [];
+  notebookCover: Row | null = null;
   coordinator?: Row;
   parentVisible = true;
   selection: Record<string, string[]> | null = null;
@@ -90,7 +99,7 @@ export class Editorial {
   private initial = '';
   private readonly changes = inject(Changes);
   constructor() {
-    this.changes.track(() => this.dirty);
+    this.changes.track(() => this.dirty || !!this.inlineEdit());
     void this.load(this.tab);
   }
   get table() {
@@ -101,6 +110,149 @@ export class Editorial {
   }
   get canAdd() {
     return additions.has(this.tab);
+  }
+  inlineTextFields(row: Row): Field[] {
+    return row['_source'] === 'notebook_entries'
+      ? fieldsFor('notebook', 'notebook').filter((field) =>
+          ['text', 'long', 'lines', 'image'].includes(field.kind),
+        )
+      : this.homeTextFields(row);
+  }
+  siteInlineFields(row: Row): Field[] {
+    let tab: Tab;
+    if (row['_source'] === 'site_pages') tab = 'pages';
+    else if (row['_source'] === 'site_links') tab = 'links';
+    else if (row['_source'] === 'news_categories') tab = 'categories';
+    else tab = row['key']?.startsWith('site.') ? 'identity' : 'copy';
+    return fieldsFor(tab, row['key'] ?? '').filter((field) =>
+      ['text', 'long', 'image'].includes(field.kind),
+    );
+  }
+  siteFieldStyle(field: Field): string {
+    if (field.name === 'heading') return 'site-title';
+    if (field.name === 'next_heading') return 'site-subheading';
+    if (field.name === 'eyebrow') return 'site-kicker';
+    if (field.name === 'nav_label') return 'site-meta-copy';
+    if (field.name === 'primary_label') return 'site-action';
+    if (field.name === 'secondary_label') return 'site-secondary-action';
+    if (field.name === 'browser_title') return 'site-meta-copy';
+    if (field.kind === 'long' || ['intro', 'body', 'next_detail'].includes(field.name)) return 'site-body-copy';
+    return 'site-inline-copy';
+  }
+  homeTextFields(row: Row): Field[] {
+    return fieldsFor('home', row['key']).filter(
+      (field) =>
+        ['text', 'long', 'image'].includes(field.kind) &&
+        !field.name.endsWith('_label') &&
+        field.name !== 'details.discover',
+    );
+  }
+  rowKey(row: Row): string {
+    return String(
+      ['notebook_entries', 'news_categories'].includes(row['_source'])
+        ? row['id']
+        : row['key'] ?? row['id'],
+    );
+  }
+  textValue(row: Row, field: Field): string {
+    const value = field.kind === 'lines'
+      ? row[field.name]?.join('\n')
+      : field.name.startsWith('details.')
+      ? row['details']?.[field.name.slice(8)]
+      : row[field.name];
+    return value ?? '';
+  }
+  imageFor(row: Row, field: Field): Row | undefined {
+    return this.images.find((image) => image['id'] === row[field.name]);
+  }
+  portraitField(row: Row): Field | undefined {
+    return this.inlineTextFields(row).find((field) => field.name === 'portrait_id');
+  }
+  startInlineEdit(row: Row, field: Field) {
+    if (this.busy()) return;
+    this.error.set('');
+    this.inlineError.set('');
+    this.inlineSaved.set('');
+    this.inlineDraft.set(this.textValue(row, field));
+    this.inlineRow.set(row);
+    this.inlineEdit.set({ key: this.rowKey(row), field });
+    this.imageDialogOpen.set(field.kind === 'image');
+  }
+  cancelInlineEdit() {
+    this.inlineEdit.set(null);
+    this.inlineRow.set(null);
+    this.inlineDraft.set('');
+    this.imageDialogOpen.set(false);
+    this.error.set('');
+    this.inlineError.set('');
+  }
+  async saveInline(row: Row) {
+    const edit = this.inlineEdit();
+    if (!edit || this.busy()) return;
+    const value = this.inlineDraft().trim();
+    const field = edit.field;
+    if (field.required && !value) {
+      this.inlineError.set(`${field.label} ne peut pas être vide.`);
+      return;
+    }
+    const selectedImage = field.kind === 'image' ? this.images.find((image) => image['id'] === value) : null;
+    if (field.kind === 'image' && row['published'] && !selectedImage?.['alt_text']?.trim()) {
+      this.inlineError.set('Choisissez une image avec un texte alternatif pour cette rubrique publiée.');
+      return;
+    }
+    const patch: Row = field.kind === 'lines'
+      ? { [field.name]: value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean) }
+      : field.name.startsWith('details.')
+        ? { details: { ...row['details'], [field.name.slice(8)]: value } }
+        : { [field.name]: value || null };
+    const tableName = row['_source'] ?? (row['key'] ? 'site_sections' : 'notebook_entries');
+    const primaryKey = ['notebook_entries', 'news_categories'].includes(tableName) ? 'id' : 'key';
+    if (row['newRecord']) {
+      const prefix = row['key'].split('.')[0];
+      patch['key'] = row['key'];
+      patch['page_key'] = prefix === 'site' ? null : prefix === 'news' ? 'actualites' : prefix;
+    }
+    this.busy.set(true);
+    this.error.set('');
+    this.inlineError.set('');
+    try {
+      const db = await this.connect();
+      const query = db.from(tableName);
+      const result = row['newRecord']
+        ? await query.insert(patch).select('*').single()
+        : await query.update(patch).eq(primaryKey, row[primaryKey]).select('*').single();
+      if (result.error || !result.data) throw result.error;
+      const saved: Row = {
+        ...(result.data as unknown as Row),
+        _source: tableName,
+      };
+      if (tableName === 'site_sections' && saved['key'] === 'home.notebook') this.notebookCover = saved;
+      this.rows.update((items) => items.map((item) => (this.rowKey(item) === this.rowKey(saved) ? saved : item)));
+      this.notebookRows.update((items) =>
+        items.map((item) => (this.rowKey(item) === this.rowKey(saved) ? saved : item)),
+      );
+      this.siteCanvasGroups.update((groups) =>
+        groups.map((group) => ({
+          ...group,
+          rows: group.rows.map((item) => (this.rowKey(item) === this.rowKey(saved) ? saved : item)),
+        })),
+      );
+      this.inlineSaved.set(`${this.rowKey(saved)}.${field.name}`);
+      this.inlineEdit.set(null);
+      this.inlineRow.set(null);
+      this.inlineDraft.set('');
+      this.imageDialogOpen.set(false);
+    } catch {
+      this.inlineError.set('Enregistrement impossible. Votre modification est conservée ; réessayez.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+  chooseImage(row: Row, assetId: string) {
+    this.inlineDraft.set(assetId);
+  }
+  inlineChanged(row: Row, field: Field): boolean {
+    return this.inlineDraft() !== this.textValue(row, field);
   }
   get hasPublication() {
     return !['pages', 'semesters', 'tracks', 'categories'].includes(this.tab);
@@ -187,14 +339,15 @@ export class Editorial {
         return data as unknown as Row[];
       };
       const isSection = this.table === 'site_sections';
-      const [slots, records, pages, teachers, assets, modules, selection] = await Promise.all([
+      const [slots, records, notebookRecords, pages, teachers, assets, modules, selection, siteLinks, siteCategories] = await Promise.all([
         read('site_sections'),
         isSection ? [] : read(this.table),
+        tab === 'home' ? read('notebook_entries').catch(() => []) : [],
         isSection ? read('site_pages', 'key,nav_label') : [],
         tab === 'home' || tab === 'lessons'
           ? read('teachers', 'id,name,role,academic_title,coordinator,published')
           : [],
-        isSection || tab === 'notebook'
+        isSection || tab === 'notebook' || this.area === 'site'
           ? read('assets', 'id,name,path,mime_type,alt_text,students(id)')
           : [],
 
@@ -202,7 +355,11 @@ export class Editorial {
           ? read('modules', 'id,name,teacher_id,semester_id,position,published')
           : [],
         tab === 'home' ? readHomeSelection(db).catch(() => null) : null,
+        this.area === 'site' ? read('site_links') : [],
+        this.area === 'site' ? read('news_categories') : [],
       ]);
+      const cover = slots.find((s) => s['key'] === 'home.notebook');
+      this.notebookCover = tab === 'notebook' && cover ? { ...cover, _source: 'site_sections' } : null;
       this.selection = selection;
       this.coordinator = teachers.find((t) => t['published'] && t['coordinator']);
       this.parentVisible =
@@ -262,7 +419,32 @@ export class Editorial {
                 this.title(a).localeCompare(this.title(b), 'fr'),
           );
       }
+      if (tab === 'notebook') list = list.map((row) => ({ ...row, _source: 'notebook_entries' }));
+      if (this.area === 'site') {
+        const source = (items: Row[], table: string) => items.map((row) => ({ ...row, _source: table }));
+        const identityKeys = Object.keys(sectionGroups.identity);
+        const copyKeys = Object.keys(sectionGroups.copy);
+        const byResponsibility: Record<string, { title: string; rows: Row[] }> = {
+          pages: { title: 'Pages et navigation', rows: source(records, 'site_pages') },
+          identity: {
+            title: 'Identité du site',
+            rows: source(slots.filter((row) => identityKeys.includes(row['key'])), 'site_sections'),
+          },
+          copy: {
+            title: 'Textes et images',
+            rows: source(slots.filter((row) => copyKeys.includes(row['key'])), 'site_sections'),
+          },
+          links: { title: 'Liens externes', rows: source(siteLinks, 'site_links') },
+          categories: { title: 'Catégories', rows: source(siteCategories, 'news_categories') },
+        };
+        this.siteCanvasGroups.set(byResponsibility[tab] ? [byResponsibility[tab]] : []);
+      } else {
+        this.siteCanvasGroups.set([]);
+      }
       this.rows.set(list);
+      this.notebookRows.set(
+        tab === 'home' ? notebookRecords.map((row) => ({ ...row, _source: 'notebook_entries' })) : [],
+      );
       this.loaded = true;
       if (list.length) this.select(list.find((r) => r[this.primary] === focus) ?? list[0], true);
     } catch (e) {
