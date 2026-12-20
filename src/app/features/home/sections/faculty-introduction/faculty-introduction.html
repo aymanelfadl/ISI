@@ -1,9 +1,32 @@
 @if (site.sections['home.faculty']; as section) {
   <section aria-labelledby="faculty-heading">
     <div class="campus-photo" isiReveal>
-      @if (section.image) {
-        <img [ngSrc]="section.image" fill [alt]="section.alt" />
-      }
+      <video
+        #desktopClip
+        class="desktop"
+        poster="assets/video/v5/homepage.jpg"
+        [muted]="true"
+        loop
+        playsinline
+        preload="none"
+        aria-hidden="true"
+        tabindex="-1"
+      >
+        <source src="assets/video/v5/homepage.mp4" type="video/mp4" />
+      </video>
+      <video
+        #mobileClip
+        class="mobile"
+        poster="assets/video/v5/mobile.jpg"
+        [muted]="true"
+        loop
+        playsinline
+        preload="none"
+        aria-hidden="true"
+        tabindex="-1"
+      >
+        <source src="assets/video/v5/mobile.mp4" type="video/mp4" />
+      </video>
     </div>
     <div class="introduction" isiReveal="left">
       <h2 id="faculty-heading">

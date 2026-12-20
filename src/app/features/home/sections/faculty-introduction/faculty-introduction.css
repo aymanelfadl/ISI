@@ -9,11 +9,15 @@ section {
 }
 
 .campus-photo {
-  @apply relative;
+  @apply relative bg-fsac;
 }
 
-img {
-  @apply object-cover;
+video {
+  @apply absolute inset-0 h-full w-full object-cover;
+}
+
+.mobile {
+  display: none;
 }
 
 .introduction {
@@ -67,7 +71,17 @@ strong {
   }
 
   .campus-photo {
-    aspect-ratio: 390 / 231;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    max-height: 78svh;
+  }
+
+  .desktop {
+    display: none;
+  }
+
+  .mobile {
+    display: block;
   }
 
   .introduction {
