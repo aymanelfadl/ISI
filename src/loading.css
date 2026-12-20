@@ -16,42 +16,106 @@
     linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
     radial-gradient(ellipse at center, transparent 25%, rgb(4 33 62 / 42%) 100%);
-  background-position: center var(--header-height, 96px), center var(--header-height, 96px), center;
-  background-size: 28px 28px, 28px 28px, cover;
+  background-position:
+    center var(--header-height, 96px),
+    center var(--header-height, 96px),
+    center;
+  background-size:
+    28px 28px,
+    28px 28px,
+    cover;
 }
 
 .loader-book {
+  position: relative;
   width: clamp(136px, 22vw, 176px);
   max-width: 60vw;
-  height: auto;
+  aspect-ratio: 5 / 3;
   filter: drop-shadow(0 6px 5px rgb(0 24 52 / 32%));
 }
 
+.loader-book svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* Each edge rises from the same binding. Reverse the paper's curvature
-   as it crosses the spine, then reset inside the stack. */
-.loader-leaves use {
+   as it crosses the spine, then reset inside the stack. The animation
+   targets HTML wrappers so the compositor keeps turning pages even while
+   the main thread is busy bootstrapping the application. */
+.loader-leaves {
+  position: absolute;
+  inset: 0;
+}
+
+.loader-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 81.9444%;
+  will-change: transform, opacity;
   animation: turn-leaf 1.68s linear infinite;
 }
-.loader-leaves use:nth-child(2) { animation-delay: -210ms; }
-.loader-leaves use:nth-child(3) { animation-delay: -420ms; }
-.loader-leaves use:nth-child(4) { animation-delay: -630ms; }
-.loader-leaves use:nth-child(5) { animation-delay: -840ms; }
-.loader-leaves use:nth-child(6) { animation-delay: -1050ms; }
-.loader-leaves use:nth-child(7) { animation-delay: -1260ms; }
-.loader-leaves use:nth-child(8) { animation-delay: -1470ms; }
+.loader-leaf:nth-child(2) {
+  animation-delay: -210ms;
+}
+.loader-leaf:nth-child(3) {
+  animation-delay: -420ms;
+}
+.loader-leaf:nth-child(4) {
+  animation-delay: -630ms;
+}
+.loader-leaf:nth-child(5) {
+  animation-delay: -840ms;
+}
+.loader-leaf:nth-child(6) {
+  animation-delay: -1050ms;
+}
+.loader-leaf:nth-child(7) {
+  animation-delay: -1260ms;
+}
+.loader-leaf:nth-child(8) {
+  animation-delay: -1470ms;
+}
 
 @keyframes turn-leaf {
-  0% { transform: rotate(0deg) scaleY(.8); opacity: 0; }
-  7% { transform: rotate(-3deg) scaleY(1); opacity: 1; }
-  22% { transform: rotate(-23deg) scaleY(1.1); }
-  40% { transform: rotate(-64deg) scaleY(.68); }
+  0% {
+    transform: rotate(0deg) scaleY(0.8);
+    opacity: 0;
+  }
+  7% {
+    transform: rotate(-3deg) scaleY(1);
+    opacity: 1;
+  }
+  22% {
+    transform: rotate(-23deg) scaleY(1.1);
+  }
+  40% {
+    transform: rotate(-64deg) scaleY(0.68);
+  }
   /* Keep the edge visible even when the sheet is vertical. */
-  50% { transform: rotate(-90deg) scaleY(.01); }
-  50.01% { transform: rotate(-90deg) scaleY(-.01); }
-  60% { transform: rotate(-116deg) scaleY(-.68); }
-  78% { transform: rotate(-157deg) scaleY(-1.1); }
-  93% { transform: rotate(-177deg) scaleY(-1); opacity: 1; }
-  100% { transform: rotate(-180deg) scaleY(-.8); opacity: 0; }
+  50% {
+    transform: rotate(-90deg) scaleY(0.01);
+  }
+  50.01% {
+    transform: rotate(-90deg) scaleY(-0.01);
+  }
+  60% {
+    transform: rotate(-116deg) scaleY(-0.68);
+  }
+  78% {
+    transform: rotate(-157deg) scaleY(-1.1);
+  }
+  93% {
+    transform: rotate(-177deg) scaleY(-1);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-180deg) scaleY(-0.8);
+    opacity: 0;
+  }
 }
 
 .content-loader:not(.failed) p {
@@ -71,11 +135,11 @@
 .content-loader button:focus-visible {
   outline-color: white;
 }
-.content-loader.failed .loader-leaves use {
+.content-loader.failed .loader-leaf {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
-  .loader-leaves use {
+  .loader-leaf {
     animation-play-state: paused;
   }
 }
