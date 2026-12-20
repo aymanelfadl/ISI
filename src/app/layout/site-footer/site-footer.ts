@@ -38,7 +38,6 @@ export class SiteFooter {
   readonly directionsUrl = this.contact.itineraryLink || this.contact.googleMapsLink || '';
   readonly hasContact = Boolean(
     this.contact.email ||
-      this.contact.phone ||
       this.contact.mobile ||
       this.contact.footerAddress ||
       this.directionsUrl,
