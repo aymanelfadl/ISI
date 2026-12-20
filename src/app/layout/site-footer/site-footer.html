@@ -1,34 +1,165 @@
-@let university = site.links['university'];
-<footer>
-  <div class="wrap">
-    <div class="columns">
-      <div>
-        <div class="logos">
-          @if (site.sections['site.faculty_logo']; as logo) {
-            @if (logo.image) {
-              <a class="faculty" [attr.href]="university?.url"
-                ><img [src]="logo.image" width="109" height="42" [alt]="logo.alt"
-              /></a>
-            }
-          }
-          @if (site.sections['site.footer_logo']; as logo) {
-            @if (logo.image) {
-              <a routerLink="/"
-                ><img [src]="logo.image" width="121" height="54" [alt]="logo.alt"
-              /></a>
-            }
-          }
-        </div>
-        @if (identity) {
-          <p>{{ identity.details['faculty'] }}<br />{{ identity.details['university'] }}</p>
+<footer class="footer">
+  <div class="stage">
+    <div class="wrap top">
+      <div class="columns">
+        @if (formationLinks.length) {
+          <nav class="column" aria-label="Formation">
+            <h2 class="col-title">Formation</h2>
+            <ul>
+              @for (link of formationLinks; track link.path) {
+                <li>
+                  <a [routerLink]="link.path ? ['/', link.path] : ['/']">{{ link.label }}</a>
+                </li>
+              }
+            </ul>
+          </nav>
+        }
+
+        @if (communityLinks.length) {
+          <nav class="column" aria-label="Communauté">
+            <h2 class="col-title">Communauté</h2>
+            <ul>
+              @for (link of communityLinks; track link.path) {
+                <li>
+                  <a [routerLink]="link.path ? ['/', link.path] : ['/']">{{ link.label }}</a>
+                </li>
+              }
+            </ul>
+          </nav>
+        }
+
+        @if (externalLinks.length) {
+          <nav class="column" aria-label="Liens utiles">
+            <h2 class="col-title">Liens utiles</h2>
+            <ul>
+              @for (link of externalLinks; track link.key) {
+                <li>
+                  <a [href]="link.url" target="_blank" rel="noopener">
+                    {{ link.label }} <span aria-hidden="true">↗</span
+                    ><span class="sr-only"> (nouvel onglet)</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </nav>
+        }
+
+        @if (hasContact) {
+          <div class="column contact-col">
+            <h2 class="col-title">Contact</h2>
+            <address>
+              @if (contact.email) {
+                <a [href]="'mailto:' + contact.email">
+                  <isi-icon name="envelope" /><span>{{ contact.email }}</span>
+                </a>
+              }
+              @if (contact.phone) {
+                <a [href]="telHref(contact.phone)">
+                  <isi-icon name="phone" /><span>{{ contact.phone }}</span>
+                </a>
+              }
+              @if (contact.mobile && contact.mobile !== contact.phone) {
+                <a [href]="telHref(contact.mobile)">
+                  <isi-icon name="device-mobile" /><span>{{ contact.mobile }}</span>
+                </a>
+              }
+              @if (contact.footerAddress) {
+                @if (contact.googleMapsLink) {
+                  <a
+                    class="address-link"
+                    [href]="contact.googleMapsLink"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    <isi-icon name="map-pin-line" /><span class="address-text">{{
+                      contact.footerAddress
+                    }}</span>
+                    <span class="sr-only"> (nouvel onglet)</span>
+                  </a>
+                } @else {
+                  <p class="address-static">
+                    <isi-icon name="map-pin-line" /><span class="address-text">{{
+                      contact.footerAddress
+                    }}</span>
+                  </p>
+                }
+              }
+              @if (directionsUrl) {
+                <a [href]="directionsUrl" target="_blank" rel="noopener">
+                  <isi-icon name="navigation-arrow" />
+                  <span>{{ directionsLabel }} <span aria-hidden="true">↗</span></span>
+                  <span class="sr-only"> (nouvel onglet)</span>
+                </a>
+              }
+            </address>
+          </div>
         }
       </div>
-      <nav aria-label="Pied de page">
-        @for (link of links; track link.path) {
-          <a [routerLink]="['/', link.path]">{{ link.label }}</a>
+
+      <div class="brand">
+        @if (facultyLogo?.image || footerLogo?.image) {
+          <div class="logos">
+            @if (facultyLogo; as logo) {
+              @if (logo.image) {
+                <a
+                  class="faculty"
+                  [style.--faculty-logo]="`url('${logo.image}')`"
+                  [attr.href]="university?.url || null"
+                  [attr.target]="university?.url ? '_blank' : null"
+                  [attr.rel]="university?.url ? 'noopener' : null"
+                >
+                  <img [src]="logo.image" width="109" height="42" [alt]="logo.alt" />
+                </a>
+              }
+            }
+            @if (footerLogo; as logo) {
+              @if (logo.image) {
+                <a routerLink="/" class="master-logo">
+                  <img [src]="logo.image" width="121" height="54" [alt]="logo.alt" />
+                </a>
+              }
+            }
+          </div>
+        }
+        <a routerLink="/" class="wordmark">{{ identity?.heading || 'Master ISI' }}</a>
+        @if (identity) {
+          <p class="institution">
+            @if (identity.details['faculty']) {
+              <span>{{ identity.details['faculty'] }}</span>
+            }
+            @if (identity.details['university']) {
+              <span>{{ identity.details['university'] }}</span>
+            }
+          </p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="legal-band">
+    <div class="wrap legal">
+      <div class="utility-links">
+        <a routerLink="/">{{ identity?.heading || 'Accueil' }}</a>
+        @if (directionsUrl) {
+          <a [href]="directionsUrl" target="_blank" rel="noopener">
+            {{ directionsLabel }} <span aria-hidden="true">↗</span
+            ><span class="sr-only"> (nouvel onglet)</span>
+          </a>
         }
         @if (portal) {
-          <a [href]="portal.url">{{ portal.label }} ↗</a>
+          <a [href]="portal.url" target="_blank" rel="noopener">
+            {{ portal.label }} <span aria-hidden="true">↗</span
+            ><span class="sr-only"> (nouvel onglet)</span>
+          </a>
+        }
+        @if (university) {
+          <a [href]="university.url" target="_blank" rel="noopener">
+            <span class="full-label">{{ university.label }}</span>
+            <abbr class="short-label" [title]="university.label">{{
+              university.short_label || university.label
+            }}</abbr>
+            <span aria-hidden="true"> ↗</span><span class="sr-only"> (nouvel onglet)</span>
+          </a>
         }
       </nav>
       @if (contact.email) {
@@ -44,31 +175,27 @@
               <isi-icon name="whatsapp-logo" />{{ contact.mobile }}
             </a>
           }
-          @if (contact.footerAddress) {
-            <a class="address" [attr.href]="contact.googleMapsLink || null"
-              ><isi-icon name="map-pin-line" />{{ contact.footerAddress }}</a
-            >
+          @if (linkedin) {
+            <a [href]="linkedin.url" target="_blank" rel="noopener">
+              {{ linkedin.label }} <span aria-hidden="true">↗</span
+              ><span class="sr-only"> (nouvel onglet)</span>
+            </a>
           }
-        </address>
+        </div>
       }
-    </div>
-    <div class="legal">
-      <span
-        >{{ identity?.details?.['legal'] }}
-        @if (site.links['credit']; as link) {
-          <small lang="en"
-            >{{ identity?.details?.['credit'] }} <a [href]="link.url">{{ link.label }}</a></small
-          >
-        }
-      </span>
-      @if (university) {
-        <a [href]="university.url"
-          ><span>{{ university.label }}</span
-          ><abbr>{{ university.short_label || university.label }}</abbr> ↗</a
-        >
-      }
-      @if (site.links['linkedin']; as link) {
-        <a [href]="link.url">{{ link.label }} ↗</a>
+
+      @if (copyrightLine || credit) {
+        <div class="copyright">
+          @if (copyrightLine) {
+            <span>{{ copyrightLine }}</span>
+          }
+          @if (credit) {
+            <small lang="en">
+              {{ identity?.details?.['credit'] }}
+              <a [href]="credit.url" target="_blank" rel="noopener">{{ credit.label }}</a>
+            </small>
+          }
+        </div>
       }
     </div>
   </div>
