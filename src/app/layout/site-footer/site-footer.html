@@ -53,12 +53,7 @@
                   <isi-icon name="envelope" /><span>{{ contact.email }}</span>
                 </a>
               }
-              @if (contact.phone) {
-                <a [href]="telHref(contact.phone)">
-                  <isi-icon name="phone" /><span>{{ contact.phone }}</span>
-                </a>
-              }
-              @if (contact.mobile && contact.mobile !== contact.phone) {
+              @if (contact.mobile) {
                 <a [href]="telHref(contact.mobile)">
                   <isi-icon name="device-mobile" /><span>{{ contact.mobile }}</span>
                 </a>
@@ -161,7 +156,7 @@
             <span aria-hidden="true"> ↗</span><span class="sr-only"> (nouvel onglet)</span>
           </a>
         }
-      </nav>
+      </div>
       @if (contact.email) {
         <address>
           <a [href]="'mailto:' + contact.email"><isi-icon name="envelope" />{{ contact.email }}</a>
@@ -181,7 +176,7 @@
               ><span class="sr-only"> (nouvel onglet)</span>
             </a>
           }
-        </div>
+        </address>
       }
 
       @if (copyrightLine || credit) {
