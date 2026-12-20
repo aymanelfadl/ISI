@@ -18,7 +18,7 @@ export class NewsArticle {
     input.required<
       Pick<
         PublicContent['news'][number],
-        'slug' | 'alt' | 'image' | 'icon' | 'category' | 'month' | 'monthLabel' | 'headline'
+        'slug' | 'srcset' | 'alt' | 'image' | 'icon' | 'category' | 'month' | 'monthLabel' | 'headline'
       >
     >();
 }

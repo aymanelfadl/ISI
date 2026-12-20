@@ -24,7 +24,7 @@ interface Row {
   article_attachments: { position: number; asset: Asset }[];
 }
 
-export async function readArticles(db: SupabaseClient) {
+export async function readArticles(db: SupabaseClient, sources?: Record<string, string>) {
   const data: Row[] = [];
   for (;;) {
     const {
@@ -52,6 +52,7 @@ export async function readArticles(db: SupabaseClient) {
   const url = await signMedia(
     db,
     data.flatMap((row) => [row.cover, ...row.article_attachments.map((a) => a.asset)]),
+    sources,
   );
   return data.map((row) => ({
     ...row,

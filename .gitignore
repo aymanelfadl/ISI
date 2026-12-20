@@ -53,3 +53,7 @@ docs/
 /supabase/.branches/
 
 /src/app/shared/supabase/config.generated.ts
+
+# Generated from public artwork during project setup
+/public/assets/optimized/
+/src/app/shared/images.generated.ts

@@ -12,6 +12,7 @@ import {
   type ModuleLesson,
 } from './editorial';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { sources, srcsets } from '../images.generated';
 import { readArticles } from './articles';
 import { readRosters } from './rosters';
 import { signMedia, type Asset } from './media';
@@ -81,10 +82,6 @@ const imageRequired = [
   'contact.campus',
 ];
 
-// Keep successful public table reads for this page session so the background
-// completion pass can reuse the home bootstrap results.
-const publicRows = new Map<string, Promise<unknown[]>>();
-
 export async function publishedContent(db: SupabaseClient, homeOnly = false) {
   // Keep independent sections available when one query fails.
   const failures = new Set<string>();
@@ -102,14 +99,8 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
   async function isolate<T>(source: string, request: () => Promise<T[]>) {
     if (homeOnly && !homeSources.has(source)) return [];
     try {
-      let pending = publicRows.get(source) as Promise<T[]> | undefined;
-      if (!pending) {
-        pending = request();
-        publicRows.set(source, pending);
-      }
-      return await pending;
+      return await request();
     } catch {
-      publicRows.delete(source);
       failures.add(source);
       return [];
     }
@@ -140,7 +131,7 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
     programmeItems,
     lessons,
   ] = await Promise.all([
-    isolate('articles', () => readArticles(db)),
+    isolate('articles', () => readArticles(db, sources)),
     isolate('promotions', () => readRosters(db)),
     isolate('teachers', () => rows<Teacher>('teachers')),
     isolate('modules', () => rows<Module>('modules', '*', 'position')),
@@ -185,7 +176,7 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
   ]);
   async function media(source: string, files: (Asset | null)[]) {
     try {
-      return await signMedia(db, files);
+      return await signMedia(db, files, sources);
     } catch {
       failures.add(source);
       return () => '';
@@ -222,6 +213,7 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
         ...r,
         details: r.details ?? {},
         image: image(r.image),
+        srcset: srcsets[image(r.image)],
         alt: r.image?.alt_text ?? '',
         primary: path(r.primary_page_key),
         secondary: path(r.secondary_page_key),
@@ -340,6 +332,7 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
         ...a,
         headline: a.headline || a.title,
         icon: a.icon || 'newspaper',
+        srcset: srcsets[a.image],
         alt: a.cover?.alt_text ?? '',
         month: (a.display_date || a.publish_at).slice(0, 7),
         monthLabel,

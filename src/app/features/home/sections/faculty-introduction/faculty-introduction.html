@@ -2,7 +2,14 @@
   <section aria-labelledby="faculty-heading">
     <div class="campus-photo" isiReveal>
       @if (section.image) {
-        <img [ngSrc]="section.image" fill [alt]="section.alt" />
+        <img
+          [ngSrc]="section.image"
+          [attr.srcset]="section.srcset"
+          sizes="(max-width: 760px) 100vw, 48vw"
+          fetchpriority="low"
+          fill
+          [alt]="section.alt"
+        />
       }
     </div>
     <div class="introduction" isiReveal="left">
