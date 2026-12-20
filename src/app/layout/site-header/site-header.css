@@ -1,11 +1,12 @@
 @reference '../../../theme.css';
 
 :host {
-  @apply relative z-10 block;
+  @apply sticky top-0 z-30 block;
 }
 header {
   @apply relative text-fsac;
   background-color: var(--page-background);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-line) 65%, transparent);
 }
 .bar,
 .brand,
