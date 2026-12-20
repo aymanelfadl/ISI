@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" fill="none" stroke="#deb76e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <title>Entrée de la Faculté des Sciences Aïn Chock</title>
+  <defs>
+    <pattern id="rail" width="6" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0 7V0H6" stroke="#6fb3a3" stroke-width="1.25"/>
+    </pattern>
+    <pattern id="bars" width="10" height="150" patternUnits="userSpaceOnUse">
+      <path d="M2 0V150M5 0V150" stroke="#6fb3a3"/>
+    </pattern>
+    <g id="hinge" stroke="#e3d9c3" stroke-width="1.25">
+      <rect width="12" height="22" rx="2" fill="#09233b"/>
+      <path d="M3 4h6v14H3ZM0 7h12M0 15h12"/>
+    </g>
+    <g id="planter">
+      <path d="M0 0h51l-3 10H3ZM2 3h47M7 10v3h6v-3m25 0v3h6v-3" fill="#09233b"/>
+      <path stroke="#6fb3a3" d="M3-1q-5-9 4-7 2-8 9-3 6-7 11-1 7-6 11 1 9-3 10 9M13-1l-3-5m5 5 4-7m5 7 1-7m8 7-3-6m7 6 5-5"/>
+    </g>
+    <g id="floor">
+      <!-- Recessed window reveals, balcony soffits and lamps -->
+      <g stroke-width="1.2">
+        <path d="M-3-3h22v38M34-3h50v38M99-3h22v38M0 0l3 4m99-4 3 4M37 32l4-4h36l4 4M35 37h48M147 46l-12 16 12-3 38 4 10-4M139 56l9-13 69 8"/>
+        <path stroke="#6fb3a3" d="M4 21h10m91 0h10M42 8h35M43 26l10-11m15 9 8-8M158-10v28m15-28v29M135 31v22m6-29v23m22-31v25m21-23v26m21-24v26"/>
+        <ellipse cx="169" cy="55" rx="3" ry="1.3"/>
+      </g>
+      <path stroke="#e3d9c3" stroke-width="1.1" d="M-2 34h20M100 34h20M37 0l4 4m40-4-3 4M54 31V4m10 27V4M132 60l16-17 73 8M154 47l6 7h31l7-3"/>
+      <path stroke="#6fb3a3" stroke-width="1.2" d="M150 21l70 7m-70 1 70 7m-70 1 70 7M12 6l-6 7m106-7-5 7"/>
+      <path d="M0 0h16v32H0ZM37 0h44v32H37ZM102 0h16v32h-16ZM34 34h50M59 3v29M1 16h14m88 0h14"/>
+      <path stroke="#6fb3a3" d="M3 30V4h12M40 30V4h38v26M105 30V4h12M44 21l8-9m13 12 9-10"/>
+      <path d="M147 23v-38h37v42M165-14v39M150 21v-32h31v36" fill="url(#rail)"/>
+      <path d="M130 32l18-19 75 8v27l-75-8-18 18Z" fill="#09233b"/>
+      <path d="M130 32l18-19 75 8v27l-75-8-18 18Z" fill="url(#rail)"/>
+      <path d="M130 58l18-18 75 8v5l-75-8-18 18ZM151 45l-9 13 54 1M148 13v27"/>
+    </g>
+    <g id="tree">
+      <path fill="#09233b" stroke="#6fb3a3" d="M-27-30q-19-3-11-17-8-12 8-16-2-15 13-12 6-15 18-6 14-12 20 5 15-2 13 12 18 5 9 17 9 13-9 16-8 14-23 5-17 7-23-2-10 9-15-2Z"/>
+      <path stroke="#6fb3a3" d="M-34-49q7-12 14-8 3-11 13-7M-20-69q5-7 15-4m13 3q5-6 12 3l4 7M9-52q5-9 12-4 11-3 13 5M-24-41l6-5 7 2M17-36l8-6 6 3"/>
+      <path stroke="#6fb3a3" stroke-width="1.3" d="M-31-60l7-2 4-7m8 13 6-2 5-7 8 4m13 13 7-1 4 4M-30-36q4-5 11-2m24-2q6-7 12-3M-7-76l5-2 6 2m-16 26 6 2 6-5"/>
+      <path stroke="#6fb3a3" stroke-width="1.2" d="M-37-43q-6-8 3-10m8-14q3-8 10-5M-8-35q2-8 10-6 1-7 9-5M9-74q3-5 8-1m8 17q10-3 13 5M25-31q11 2 11-8M-17-21l8-8m15 4 9-6M-10-55l-4-5m28-2 5-3"/>
+      <path d="M-4 0q7-35-16-52M3 0q-3-27 16-46M0-32l4-29M-13 1H16"/>
+    </g>
+  </defs>
+  <!-- Courtyard and coastal promenade -->
+  <path d="M279 375 661 361Q744 353 800 385T926 390M395 410Q670 343 800 392Q845 410 890 394M458 470 629 379M688 374l77 96M532 427l262-9M481 456l304-8M625 421l34-45M411 439l113-42"/>
+  <path stroke="#6fb3a3" d="M699 366q48-20 93 4t97 9M743 370q42-17 87-4t61 2M759 406q58 26 143-1M787 430q41 13 103-6t66-1M810 448q31 6 63-4t49-5M848 460l27-5M568 438l53-2M688 392l42-2"/>
+  <!-- Department building -->
+  <path d="M293 278l104-10V96l154-7 58-52 67 18v306l-279 10v-73l-104 5Z" fill="#09233b"/>
+  <path d="M397 104l154-8M397 99l151-7M609 37l-7 34M612 37V9M397 305l199-8 80-7M400 311l193-7M430 363l229-8M465 369l214-7"/>
+  <use href="#floor" transform="translate(427 132) skewY(-3)"/>
+  <use href="#floor" transform="translate(431 197) skewY(-3)"/>
+  <use href="#floor" transform="translate(435 262) skewY(-3)"/>
+  <path d="M444 118Q565 57 683 34v13Q568 70 456 121Z" fill="#09233b"/>
+  <g stroke="#6fb3a3" transform="rotate(-19 555 83)">
+    <ellipse cx="471" cy="88" rx="8" ry="3"/><ellipse cx="510" cy="85" rx="8" ry="3"/>
+    <ellipse cx="549" cy="82" rx="8" ry="3"/><ellipse cx="589" cy="82" rx="8" ry="3"/>
+    <ellipse cx="630" cy="84" rx="8" ry="3"/><ellipse cx="670" cy="87" rx="8" ry="3"/>
+  </g>
+  <path fill="url(#rail)" d="M480 331h20v27h-20ZM509 330h20v27h-20ZM538 329h20v27h-20ZM590 315h52v39h-52Z"/>
+  <path d="M475 314l93-3v11l-93 3ZM586 355v-44h60v43m-30-40v41"/>
+  <use href="#tree" transform="translate(350 379) scale(1.13)"/>
+  <use href="#tree" transform="translate(470 369) scale(.76)"/>
+  <use href="#tree" transform="translate(671 363) scale(1.03)"/>
+  <use href="#tree" transform="translate(722 365) scale(.64)"/>
+  <!-- Entry wall, faculty plaque and steel grille -->
+  <path d="M0 3 267 139V470H0" fill="#09233b"/>
+  <path d="M0 11 262 144V470M0 452l261-6M18 238l213 39-2 106-211 7Z" />
+  <path d="M24 247l200 35v96l-200 6Z" fill="url(#bars)"/>
+  <path d="M24 270l200 29M24 357l200-1M125 266v114M121 266v114M277 269V52h6v216M277 93h6m-6 38h6m-6 38h6m-6 38h6"/>
+  <g transform="translate(12 55) skewY(21)">
+    <rect width="218" height="56" rx="2" fill="#09233b"/>
+    <path d="M5 5h208v46H5ZM148 5v46" stroke-width="1.2"/>
+    <g stroke="none" fill="#efe8da" font-family="Arial, sans-serif" text-anchor="middle">
+      <text x="76.5" y="24" font-size="10.5" textLength="124" lengthAdjust="spacingAndGlyphs">FACULTÉ DES SCIENCES</text>
+      <text x="76.5" y="41" font-size="12" letter-spacing="1.4">AÏN CHOCK</text>
+      <text x="180.5" y="34.5" font-size="18" font-weight="700" textLength="48" lengthAdjust="spacingAndGlyphs">FSAC</text>
+    </g>
+  </g>
+  <g stroke="#e3d9c3" stroke-width="2.4">
+    <path d="M258 270l187-22 8 222H258ZM264 277l174-21 7 159-181-4ZM264 299l104 114 72-136M265 411l79-122 100 125M264 355l31 56 58-144M392 262l-82 150M439 344l-34 70-74-145"/>
+    <path d="M288 274v137M317 271v141M348 267v145M380 264v150M411 260l4 154"/>
+    <path d="M258 411l194 4v55H258Z" fill="#09233b"/>
+    <path d="M265 469v-51l179 4v47" stroke="#6fb3a3"/>
+  </g>
+  <g stroke="#6fb3a3" stroke-width="1.3">
+    <path d="M269 464v-41l171 4v37M279 459v-30l151 4v26M294 430v29m120-26v26M18 396l211-7M16 233l218 39M232 278l4 5v101l-7 5"/>
+    <path d="M458 418l106-20 67-8M493 433l37-6M548 456l69-64M595 469l45-83M669 380l19 89M706 381l108 87M574 403l177-5M677 411l103-3M547 465l160-4"/>
+    <path d="M740 387q24-6 51 5t49 10M796 417q27 10 54 3t47-6M825 435q16 5 39-1m26 19q18-7 35-4"/>
+    <path d="M478 319l86-3M581 361l72-2M573 365l84-2M568 370l96-3"/>
+  </g>
+  <g stroke="#deb76e" stroke-width="1.4">
+    <circle cx="355" cy="446" r="11"/><path d="M355 436l3 7 7 3-7 3-3 7-3-7-7-3 7-3ZM303 445h34m36 2h33"/>
+  </g>
+  <!-- Gate hardware and inset panels -->
+  <use href="#hinge" x="253" y="281"/>
+  <use href="#hinge" x="253" y="381"/>
+  <g stroke-width="1.35">
+    <path stroke="#e3d9c3" d="M439 331h10v25h-10zM441 338h-14v4h14m2 5v4M269 281l163-20M273 406l166 4M273 460l163 3"/>
+    <path d="M279 443l8-8 7 8-7 9ZM414 446l8-8 8 8-8 8ZM300 435l32 1m-32 17 32 1m44-17 32 1m-32 17 32 1"/>
+    <path stroke="#6fb3a3" d="M9 24l240 108M16 33l222 99M10 217l230 46M10 404l230-6M21 415l206-6M15 240l-4 156 7-6M29 255l187 33M31 373l185-5"/>
+    <path d="M277 57h6m-6 29h6m-6 13h6m-6 26h6m-6 12h6m-6 26h6m-6 12h6m-6 26h6m-6 12h6M278 53l-2-4 4-4 4 4-2 4"/>
+    <!-- Roof coping and entrance steps -->
+    <path d="M401 108l98-6M404 110l5 137M410 117l6 122M610 43l45 13M668 58v211M572 373l94-3m-102 8 109-4M590 327h51m-38-12v39m26-39v39"/>
+    <path stroke="#6fb3a3" d="M567 382l111-4m-126 9 142-5M485 409l55-12m-29 39 71-12M634 467l23-80m72 63-35-63M737 411l-15-19"/>
+  </g>
+  <use href="#planter" transform="translate(493 366) scale(.9)"/>
+  <use href="#planter" transform="translate(680 367) scale(.85)"/>
+</svg>
