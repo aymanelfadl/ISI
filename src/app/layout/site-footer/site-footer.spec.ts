@@ -19,7 +19,7 @@ it('organise les colonnes, la marque et les mentions avec un contenu complet', (
     ...siteFixture,
     contact: {
       email: 'master.isi@example.org',
-      phone: '+212 5 22 00 00 00',
+      whatsappLink: 'https://wa.me/212600000000',
       mobile: '+212 6 00 00 00 00',
       footerAddress: 'Km 8, route d’El Jadida\nCasablanca',
       googleMapsLink: 'https://maps.example.org/',
@@ -83,8 +83,10 @@ it('organise les colonnes, la marque et les mentions avec un contenu complet', (
   );
   expect(host.querySelector('.wordmark')?.textContent?.trim()).toBe('Master ISI');
   expect(host.querySelector('address a[href="mailto:master.isi@example.org"]')).toBeTruthy();
-  expect(host.querySelector('address a[href="tel:+212522000000"]')).toBeTruthy();
-  expect(host.querySelector('address a[href="tel:+212600000000"]')).toBeTruthy();
+  const whatsapp = host.querySelector('.contact-col a[href="https://wa.me/212600000000"]');
+  expect(whatsapp?.textContent).toContain('+212 6 00 00 00 00');
+  expect(whatsapp?.getAttribute('target')).toBe('_blank');
+  expect(host.querySelector('address a[href^="tel:"]')).toBeNull();
   expect(host.querySelector('.utility-links abbr')?.textContent?.trim()).toBe('UH2C');
   expect(host.querySelector('.copyright')?.textContent).toContain('© Master ISI / FSAC');
   expect(host.querySelector('.copyright a')?.textContent?.trim()).toBe('aelfadl');

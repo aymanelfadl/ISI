@@ -113,9 +113,14 @@
                   <isi-icon name="envelope" /><span>{{ contact.email }}</span>
                 </a>
               }
-              @if (contact.mobile) {
-                <a [href]="telHref(contact.mobile)">
-                  <isi-icon name="device-mobile" /><span>{{ contact.mobile }}</span>
+              @if (contact.whatsappLink) {
+                <a
+                  [href]="contact.whatsappLink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [attr.aria-label]="'WhatsApp ' + contact.mobile"
+                >
+                  <isi-icon name="whatsapp-logo" /><span>{{ contact.mobile }}</span>
                 </a>
               }
               @if (contact.footerAddress) {
