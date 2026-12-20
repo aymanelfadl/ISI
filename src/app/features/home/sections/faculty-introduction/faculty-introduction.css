@@ -3,17 +3,21 @@
 section {
   overflow: clip;
   @apply grid bg-fsac text-white;
-  grid-template-columns: 47.64% 1fr;
-  column-gap: 4.8%;
-  min-height: 430px;
+  grid-template-columns: 52% 1fr;
+  column-gap: 4%;
+  align-items: center;
+  min-height: 460px;
 }
 
 .campus-photo {
   @apply relative bg-fsac;
+  width: 96%;
+  aspect-ratio: 16 / 9;
+  margin: 16px 0 16px auto;
 }
 
 video {
-  @apply absolute inset-0 h-full w-full object-cover;
+  @apply absolute inset-0 h-full w-full object-contain;
 }
 
 .mobile {
@@ -71,9 +75,9 @@ strong {
   }
 
   .campus-photo {
-    width: 100%;
+    width: min(100%, 47.25svh);
+    margin: 16px auto 0;
     aspect-ratio: 9 / 16;
-    max-height: 78svh;
   }
 
   .desktop {
