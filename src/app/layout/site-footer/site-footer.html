@@ -161,12 +161,19 @@
             <span aria-hidden="true"> ↗</span><span class="sr-only"> (nouvel onglet)</span>
           </a>
         }
-      </div>
-
-      @if (quickLinks.length || linkedin) {
-        <div class="meta-links">
-          @for (link of quickLinks; track link.path) {
-            <a [routerLink]="['/', link.path]">{{ link.label }}</a>
+      </nav>
+      @if (contact.email) {
+        <address>
+          <a [href]="'mailto:' + contact.email"><isi-icon name="envelope" />{{ contact.email }}</a>
+          @if (contact.whatsappLink) {
+            <a
+              [href]="contact.whatsappLink"
+              target="_blank"
+              rel="noopener noreferrer"
+              [attr.aria-label]="'WhatsApp ' + contact.mobile"
+            >
+              <isi-icon name="whatsapp-logo" />{{ contact.mobile }}
+            </a>
           }
           @if (linkedin) {
             <a [href]="linkedin.url" target="_blank" rel="noopener">

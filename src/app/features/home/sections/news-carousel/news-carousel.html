@@ -1,0 +1,42 @@
+<section
+  isiReveal
+  aria-roledescription="carrousel"
+  [attr.aria-label]="section?.heading || 'Actualités'"
+>
+  @if (section?.heading) {
+    <h2>{{ section?.heading }}</h2>
+  }
+  @if (visible() < articles.length) {
+    <div class="controls" (keydown.arrowleft)="move(-1)" (keydown.arrowright)="move(1)">
+      <button
+        type="button"
+        aria-label="Actualité précédente"
+        [attr.aria-disabled]="first() === 0"
+        (click)="move(-1)"
+      >
+        <isi-icon name="arrow-left" />
+      </button>
+      <button
+        type="button"
+        aria-label="Actualité suivante"
+        [attr.aria-disabled]="first() + visible() >= articles.length"
+        (click)="move(1)"
+      >
+        <isi-icon name="arrow-right" />
+      </button>
+      <span class="sr-only" aria-live="polite" aria-atomic="true">
+        Actualités {{ first() + 1 }} à {{ first() + visible() }} sur {{ articles.length }}
+      </span>
+    </div>
+  }
+  <div #track class="articles" (scroll)="updatePosition()">
+    @for (article of articles; track article.id) {
+      <isi-news-article [article]="article" />
+    }
+  </div>
+  @if (section?.primary && section?.primary_label) {
+    <a class="action" [routerLink]="section!.primary">
+      {{ section!.primary_label }} <isi-icon name="arrow-right" />
+    </a>
+  }
+</section>

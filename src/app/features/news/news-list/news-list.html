@@ -1,31 +1,19 @@
-@let home = site.sections['home.news'];
-@if (!homepage()) {
-  @if (page) {
-    <isi-page-intro [heading]="page.heading">{{ page.intro }}</isi-page-intro>
-  }
+@if (page) {
+  <isi-page-intro [heading]="page.heading">{{ page.intro }}</isi-page-intro>
 }
 @if (articles.length) {
-  @let heading = homepage() ? home?.heading : null;
-  <section [attr.aria-labelledby]="heading ? 'news-heading' : null">
-    @if (heading) {
-      <h2 id="news-heading" isiReveal>{{ heading }}</h2>
-    }
-    <div class="articles" [class.scrapbook]="!homepage()">
+  <section>
+    <div class="articles">
       @for (article of articles; track article.slug + $index) {
         <isi-news-article
           isiReveal
           [article]="article"
-          [scrapbook]="!homepage()"
+          [scrapbook]="true"
           [style.--reveal-delay]="$index * 140 + 'ms'"
         />
       }
     </div>
-    @if (homepage() && home?.primary && home?.primary_label) {
-      <a class="action" [routerLink]="home!.primary"
-        >{{ home!.primary_label }} <isi-icon name="arrow-right"
-      /></a>
-    }
   </section>
-} @else if (!homepage() && !lead) {
+} @else {
   <p class="wrap">Aucune actualité publiée.</p>
 }

@@ -12,20 +12,12 @@
           >{{ contact.email }}</span
         ><isi-icon name="arrow-up-right"
       /></a>
-      @if (contact.phone || contact.mobile) {
-        <div class="line">
-          <isi-icon name="phone" />
-          <div class="numbers">
-            <small>{{ campus?.details?.['phone'] }}</small>
-            @for (number of [contact.phone, contact.mobile]; track $index) {
-              @if (number) {
-                <a [href]="'tel:' + number.replaceAll(' ', '').replaceAll('-', '')">
-                  {{ number }} <isi-icon name="arrow-up-right" />
-                </a>
-              }
-            }
-          </div>
-        </div>
+      @if (contact.whatsappLink) {
+        <a class="line" [href]="contact.whatsappLink" target="_blank" rel="noopener noreferrer">
+          <isi-icon name="whatsapp-logo" />
+          <span><small>WhatsApp</small>{{ contact.mobile }}</span>
+          <isi-icon name="arrow-up-right" />
+        </a>
       }
       @if (contact.address || contact.locationName) {
         <a class="line" [attr.href]="contact.googleMapsLink || null"
