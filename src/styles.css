@@ -21,6 +21,9 @@
 :root:has(isi-campus-hero) {
   --page-background: var(--color-mist);
 }
+html {
+  scroll-padding-top: var(--header-height);
+}
 html:has(isi-site-header.open, isi-album-reader dialog[open]) {
   overflow: hidden;
 }

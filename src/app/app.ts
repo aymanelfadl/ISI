@@ -31,7 +31,6 @@ const notices: Record<string, { label: string; pages: string[] }> = {
       aside {
         position: relative;
         z-index: 1;
-        margin-top: var(--header-height);
         padding: 1rem;
         background: #fff3dd;
         text-align: center;
