@@ -1,6 +1,66 @@
 <footer class="footer">
   <div class="stage">
+    <svg
+      class="skyline"
+      viewBox="0 0 1760 706"
+      preserveAspectRatio="xMidYMax meet"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <image
+        href="/assets/images/footer-fsac.svg"
+        y="236"
+        width="1000"
+        height="470"
+        opacity=".32"
+      />
+      <image
+        href="/assets/images/footer-hassan-ii.svg"
+        x="880"
+        width="880"
+        height="706"
+        opacity=".38"
+      />
+    </svg>
     <div class="wrap top">
+      <div class="brand">
+        @if (facultyLogo?.image || footerLogo?.image) {
+          <div class="logos">
+            @if (facultyLogo; as logo) {
+              @if (logo.image) {
+                <a
+                  class="faculty"
+                  [style.--faculty-logo]="`url('${logo.image}')`"
+                  [attr.href]="university?.url || null"
+                  [attr.target]="university?.url ? '_blank' : null"
+                  [attr.rel]="university?.url ? 'noopener' : null"
+                >
+                  <img [src]="logo.image" width="109" height="42" [alt]="logo.alt" />
+                </a>
+              }
+            }
+            @if (footerLogo; as logo) {
+              @if (logo.image) {
+                <a routerLink="/" class="master-logo">
+                  <img [src]="logo.image" width="121" height="54" [alt]="logo.alt" />
+                </a>
+              }
+            }
+          </div>
+        }
+        <a routerLink="/" class="wordmark">{{ identity?.heading || 'Master ISI' }}</a>
+        @if (identity) {
+          <p class="institution">
+            @if (identity.details['faculty']) {
+              <span>{{ identity.details['faculty'] }}</span>
+            }
+            @if (identity.details['university']) {
+              <span>{{ identity.details['university'] }}</span>
+            }
+          </p>
+        }
+      </div>
+
       <div class="columns">
         @if (formationLinks.length) {
           <nav class="column" aria-label="Formation">
@@ -88,44 +148,6 @@
               }
             </address>
           </div>
-        }
-      </div>
-
-      <div class="brand">
-        @if (facultyLogo?.image || footerLogo?.image) {
-          <div class="logos">
-            @if (facultyLogo; as logo) {
-              @if (logo.image) {
-                <a
-                  class="faculty"
-                  [style.--faculty-logo]="`url('${logo.image}')`"
-                  [attr.href]="university?.url || null"
-                  [attr.target]="university?.url ? '_blank' : null"
-                  [attr.rel]="university?.url ? 'noopener' : null"
-                >
-                  <img [src]="logo.image" width="109" height="42" [alt]="logo.alt" />
-                </a>
-              }
-            }
-            @if (footerLogo; as logo) {
-              @if (logo.image) {
-                <a routerLink="/" class="master-logo">
-                  <img [src]="logo.image" width="121" height="54" [alt]="logo.alt" />
-                </a>
-              }
-            }
-          </div>
-        }
-        <a routerLink="/" class="wordmark">{{ identity?.heading || 'Master ISI' }}</a>
-        @if (identity) {
-          <p class="institution">
-            @if (identity.details['faculty']) {
-              <span>{{ identity.details['faculty'] }}</span>
-            }
-            @if (identity.details['university']) {
-              <span>{{ identity.details['university'] }}</span>
-            }
-          </p>
         }
       </div>
     </div>

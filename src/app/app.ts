@@ -1,4 +1,13 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { Router, RouterOutlet } from '@angular/router';
 import { SiteHeader } from './layout/site-header/site-header';
@@ -42,7 +51,7 @@ const notices: Record<string, { label: string; pages: string[] }> = {
     `,
   ],
   template: `
-    <isi-site-header #header />
+    <isi-site-header #header [class.at-end]="atEnd()" />
     <div [inert]="header.menuOpen()">
       @if (unavailable(); as names) {
         <aside role="alert">
@@ -52,10 +61,28 @@ const notices: Record<string, { label: string; pages: string[] }> = {
       }
       <main><router-outlet /></main>
       <isi-site-footer />
+      <div #pageEnd aria-hidden="true"></div>
     </div>
   `,
 })
 export class App {
+  private readonly pageEnd = viewChild.required<ElementRef<HTMLElement>>('pageEnd');
+  readonly atEnd = signal(false);
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof IntersectionObserver === 'undefined') return;
+      // Fractional layout pixels can put the page end just beyond the scroll limit.
+      const observer = new IntersectionObserver(
+        ([entry]) => this.atEnd.set(entry.isIntersecting),
+        { rootMargin: '0px 0px 1px' },
+      );
+      observer.observe(this.pageEnd().nativeElement);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
   private readonly router = inject(Router);
   private readonly failures = inject(PUBLIC_CONTENT).failures;
   readonly unavailable = computed(() => {
