@@ -130,7 +130,8 @@ export const diagrams: Record<string, [string, number]> = {
   semanticWeb: ['Web sémantique', 6],
   structures: ['Structures', 5],
   python: ['Python', 4],
-  artificialIntelligence: ['Intelligence artificielle', 3],
+  artificialIntelligence: ['Trois couches', 3],
+  mobile: ['Compteur mobile', 4],
   agents: ['Agents', 4],
 };
 export type Row = Record<string, any>;

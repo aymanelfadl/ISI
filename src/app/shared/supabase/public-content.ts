@@ -295,6 +295,14 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
       modules: [
         {
           id: 'gl-0',
+          lesson: {
+            module_id: 'gl-0',
+            diagram_key: 'mobile',
+            heading: 'Du geste à l’écran',
+            definition:
+              'Quand on touche le bouton +, l’application augmente le compteur de 1. L’écran affiche alors la nouvelle valeur.',
+            labels: ['0', 'Appui sur +', 'n ← n + 1', '1'],
+          },
           teacherId: teachers.find((teacher) => teacher.name === 'Pr. EL KASMI ALAOUI MOULAY SEDDIQ')?.id,
           name: 'Développement Mobile',
           prof: 'Pr. KASMI',
@@ -302,6 +310,14 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
         },
         {
           id: 'gl-1',
+          lesson: {
+            module_id: 'gl-1',
+            diagram_key: 'artificialIntelligence',
+            heading: 'Les couches d’une application',
+            definition:
+              'Le génie logiciel rassemble les méthodes et les outils utilisés pour concevoir, développer, tester et maintenir une application en équipe.',
+            labels: ['Interface', 'Logique métier', 'Données'],
+          },
           teacherId: teachers.find((teacher) => teacher.name === 'Pr. MADRANE NABIL')?.id,
           name: 'Techniques et outils pour la réalisation des logiciels',
           prof: 'Pr. MADRANE',
@@ -309,6 +325,14 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
         },
         {
           id: 'gl-2',
+          lesson: {
+            module_id: 'gl-2',
+            diagram_key: 'modelling',
+            heading: 'Du concept au modèle',
+            definition:
+              'Cette approche décrit un logiciel à l’aide de modèles qui servent à concevoir, vérifier et générer une partie de son code.',
+            labels: ['« Un étudiant suit un cours. »', 'Étudiant', 'nom', 'Cours', 'titre', 'suit'],
+          },
           teacherId: teachers.find((teacher) => teacher.name === 'Pr. BENABDELLAH CHAOUNI SAMIA')?.id,
           name: 'Ingénierie dirigée par les modèles',
           prof: 'Pr. BENABDELLAH',

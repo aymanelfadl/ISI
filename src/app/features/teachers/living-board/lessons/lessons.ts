@@ -3,7 +3,8 @@ import { routing, cloud, distributed, microservices, security } from './networks
 import { database, maths, neural, pixels, regression } from './data';
 import {
   agents,
-  artificialIntelligence,
+  layers,
+  mobile,
   structures,
   fullStack,
   modelling,
@@ -34,7 +35,8 @@ const diagrams: Record<string, Lesson['draw']> = {
   structures,
   security,
   pixels,
-  artificialIntelligence,
+  artificialIntelligence: layers,
+  mobile,
   microservices,
   python,
   agents,

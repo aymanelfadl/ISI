@@ -8,7 +8,8 @@ import { pageKeys } from './editorial';
 import { FacultyIntroduction } from '../../features/home/sections/faculty-introduction/faculty-introduction';
 import { Programme } from '../../features/programme/programme';
 import { teachingTeam } from '../../features/teachers/teaching-team';
-import { it, expect } from 'vitest';
+import { it, expect, vi } from 'vitest';
+import { Chalk } from '../../features/teachers/living-board/chalk';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { readArticles } from './articles';
 import { publishedContent } from './public-content';
@@ -128,6 +129,24 @@ it('restores the three GL modules for the two-track curriculum and respects publ
     ['madrane', 'module-gl-1'],
     ['benabdellah', 'module-gl-2'],
   ]);
+  expect(team.map((row) => row.lesson?.heading)).toEqual([
+    'Du geste à l’écran',
+    'Les couches d’une application',
+    'Du concept au modèle',
+  ]);
+  // The test DOM lacks SVG path geometry. Exercise label placement without rasterizing.
+  const line = vi.spyOn(Chalk.prototype, 'line').mockImplementation(() => {});
+  const text = vi.spyOn(Chalk.prototype, 'text');
+  try {
+    for (const { lesson } of team) {
+      text.mockClear();
+      new Chalk(lesson!);
+      expect(text.mock.calls.map(([label]) => label)).toEqual([lesson!.heading, ...lesson!.labels]);
+    }
+  } finally {
+    text.mockRestore();
+    line.mockRestore();
+  }
   expect(gl?.modules).toHaveLength(3);
   const updated = await publishedContent(fixture({
     tracks: [...tracks, { code: 'gl', name: 'Génie Logiciel' }],
