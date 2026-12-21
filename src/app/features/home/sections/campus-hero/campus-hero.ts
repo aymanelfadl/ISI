@@ -1,3 +1,4 @@
+import { FSAC_URL } from '@shared/institution-links';
 import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { inject, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -12,4 +13,5 @@ import { NotebookIllustration } from './notebook-illustration/notebook-illustrat
 })
 export class CampusHero {
   readonly site = inject(PUBLIC_CONTENT);
+  readonly facultyUrl = FSAC_URL;
 }

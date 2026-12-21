@@ -81,6 +81,7 @@ h1 {
 .admission {
   @apply px-0 text-fsac;
 }
+.faculty a:is(:hover, :focus-visible),
 .admission:hover {
   @apply underline underline-offset-4;
 }

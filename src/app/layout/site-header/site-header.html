@@ -1,38 +1,36 @@
 <div class="backdrop" aria-hidden="true" (click)="closeMenu(toggle)"></div>
 <header (pointerleave)="leaveMenu($event)" (document:keydown.escape)="closeMenu(toggle)">
   <div class="bar wrap">
-    <a
-      class="brand"
-      routerLink="/"
-      [attr.aria-label]="
-        identity
-          ? identity.details['faculty'] +
-            ', ' +
-            identity.details['university'] +
-            ' – ' +
-            identity.heading +
-            ', accueil'
-          : 'Accueil'
-      "
-      (click)="closeMenu()"
-    >
+    <div class="brand">
       @if (site.sections['site.faculty_logo']; as logo) {
         @if (logo.image) {
-          <span class="faculty" [style.--faculty-logo]="`url('${logo.image}')`">
+          <a
+            class="faculty"
+            [style.--faculty-logo]="`url('${logo.image}')`"
+            [href]="facultyUrl"
+            target="_blank"
+            rel="noopener"
+            [attr.aria-label]="(identity?.details?.['faculty'] || logo.alt || 'FSAC') + ' (nouvel onglet)'"
+            (click)="closeMenu()"
+          >
             <img [src]="logo.image" width="109" height="42" [alt]="logo.alt" />
-          </span>
+          </a>
         }
       }
-      @if (site.sections['site.master_logo']; as logo) {
-        @if (logo.image) {
-          <span class="master"
-            ><img [src]="logo.image" width="121" height="54" [alt]="logo.alt"
-          /></span>
+      <a
+        class="master"
+        routerLink="/"
+        [attr.aria-label]="(identity?.heading || 'Master ISI') + ', accueil'"
+        (click)="closeMenu()"
+      >
+        @let master = site.sections['site.master_logo'];
+        @if (master && master.image) {
+          <img [src]="master.image" width="121" height="54" [alt]="master.alt" />
+        } @else {
+          {{ identity?.heading || site.pages['home']?.heading || 'Accueil' }}
         }
-      } @else {
-        {{ identity?.heading || site.pages['home']?.heading || 'Accueil' }}
-      }
-    </a>
+      </a>
+    </div>
     <button
       #toggle
       type="button"

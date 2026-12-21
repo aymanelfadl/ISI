@@ -35,9 +35,10 @@ it('affiche la faculté avant le master et rend le menu accessible à la demande
     'Université Hassan II, FSAC',
     'Master ISI',
   ]);
-  expect(header.querySelector('.brand')?.getAttribute('aria-label')).toContain(
-    'Faculté des Sciences Aïn Chock, Université Hassan II',
-  );
+  expect(logos[0].closest('a')?.href).toBe('https://fsac.univh2c.ma/front/');
+  expect(logos[0].closest('a')?.target).toBe('_blank');
+  expect(logos[1].closest('a')?.getAttribute('href')).toBe('/');
+  expect(logos[1].closest('a')?.getAttribute('aria-label')).toBe('Master ISI, accueil');
   expect(menu.inert).toBe(true);
 
   toggle.click();

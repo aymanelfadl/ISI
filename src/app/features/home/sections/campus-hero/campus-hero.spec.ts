@@ -12,6 +12,7 @@ it('affiche le diplôme et les liens avant le chargement du carnet', async () =>
       {
         provide: PUBLIC_CONTENT,
         useValue: {
+          links: { university: { url: 'https://univ.example.org/' } },
           sections: {
             ...siteFixture.sections,
             'home.programme': {},
@@ -37,8 +38,13 @@ it('affiche le diplôme et les liens avant le chargement du carnet', async () =>
   expect(hero.textContent).toContain('Bienvenue dans votre prochain chapitre.');
   expect(hero.querySelector('h1')?.textContent).toContain('Master ISI');
   expect(hero.textContent).toContain('Un lieu pour apprendre, expérimenter et construire ensemble');
-  expect(hero.textContent).toContain('Faculté des Sciences Aïn Chock');
-  expect(hero.textContent).toContain('Université Hassan II de Casablanca');
+  const institutions = hero.querySelectorAll<HTMLAnchorElement>(
+    '.faculty a[target="_blank"][rel="noopener"]',
+  );
+  expect([...institutions].map((a) => [a.textContent?.trim(), a.href])).toEqual([
+    ['Faculté des Sciences Aïn Chock', 'https://fsac.univh2c.ma/front/'],
+    ['Université Hassan II de Casablanca', 'https://univ.example.org/'],
+  ]);
   expect(hero.textContent).toContain('Ingénierie des Systèmes Intelligents');
   expect(hero.querySelector('a[href="/programme"]')?.textContent).toContain(
     'Explorer le programme',

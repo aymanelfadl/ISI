@@ -19,7 +19,7 @@ it('organise les colonnes, la marque et les mentions avec un contenu complet', (
     ...siteFixture,
     contact: {
       email: 'master.isi@example.org',
-      phone: '+212 5 22 00 00 00',
+      whatsappLink: 'https://wa.me/212600000000',
       mobile: '+212 6 00 00 00 00',
       footerAddress: 'Km 8, route d’El Jadida\nCasablanca',
       googleMapsLink: 'https://maps.example.org/',
@@ -77,17 +77,27 @@ it('organise les colonnes, la marque et les mentions avec un contenu complet', (
   expect(navs[2].querySelectorAll('a[target="_blank"][rel="noopener"]').length).toBe(3);
 
   expect(host.querySelector('.arches')).toBeNull();
+  expect(host.querySelector('a.faculty')?.getAttribute('href')).toBe('https://fsac.univh2c.ma/front/');
+  for (const selector of ['.institution', '.copyright > span']) {
+    const links = host.querySelectorAll<HTMLAnchorElement>(
+      selector + ' a[target="_blank"][rel="noopener"]',
+    );
+    expect([...links].map((link) => link.href)).toEqual([
+      'https://fsac.univh2c.ma/front/',
+      'https://univ.example.org/',
+    ]);
+  }
 
   expect(host.querySelector<HTMLAnchorElement>('.faculty')?.style.getPropertyValue('--faculty-logo')).toBe(
     "url('assets/images/logo-fsac.png')",
   );
   expect(host.querySelector('.wordmark')?.textContent?.trim()).toBe('Master ISI');
   expect(host.querySelector('address a[href="mailto:master.isi@example.org"]')).toBeTruthy();
-  expect(host.querySelector('address a[href="tel:+212522000000"]')).toBeTruthy();
+  expect(host.querySelector('.legal address a[href="https://wa.me/212600000000"]')).toBeTruthy();
   expect(host.querySelector('address a[href="tel:+212600000000"]')).toBeTruthy();
   expect(host.querySelector('.utility-links abbr')?.textContent?.trim()).toBe('UH2C');
   expect(host.querySelector('.copyright')?.textContent).toContain('© Master ISI / FSAC');
-  expect(host.querySelector('.copyright a')?.textContent?.trim()).toBe('aelfadl');
+  expect(host.querySelector('.copyright small a')?.textContent?.trim()).toBe('aelfadl');
 });
 
 it('masque la colonne Contact et conserve les routes supplémentaires avec un contenu partiel', () => {
