@@ -83,9 +83,11 @@ const imageRequired = [
 
 // Keep successful public table reads for this page session so the background
 // completion pass can reuse the home bootstrap results.
-const publicRows = new Map<string, Promise<unknown[]>>();
+const rowsByClient = new WeakMap<SupabaseClient, Map<string, Promise<unknown[]>>>();
 
 export async function publishedContent(db: SupabaseClient, homeOnly = false) {
+  const publicRows = rowsByClient.get(db) ?? new Map<string, Promise<unknown[]>>();
+  rowsByClient.set(db, publicRows);
   // Keep independent sections available when one query fails.
   const failures = new Set<string>();
   const homeSources = new Set([
@@ -273,18 +275,48 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
     return { ...record, name: record?.name ?? '', modules: courses(id) };
   };
   const third = semester(3);
+  const options: {
+    key: string;
+    shortName: string;
+    icon: string;
+    modules: import('../course').Course[];
+  }[] = tracks.map((t) => ({
+    key: t.code,
+    shortName: t.name,
+    icon: t.icon,
+    modules: courses(3, t.code),
+  }));
+  // Keep the original two-track database compatible until the GL migration runs.
+  if (options.length === 2 && ['crs', 'sd'].every((key) => options.some((t) => t.key === key))) {
+    options.push({
+      key: 'gl',
+      shortName: 'Génie Logiciel',
+      icon: 'code-block',
+      modules: [
+        { id: 'gl-0', name: 'Développement Mobile', prof: 'Pr. KASMI', icon: 'device-mobile' },
+        {
+          id: 'gl-1',
+          name: 'Techniques et outils pour la réalisation des logiciels',
+          prof: 'Pr. MADRANE',
+          icon: 'wrench',
+        },
+        {
+          id: 'gl-2',
+          name: 'Ingénierie dirigée par les modèles',
+          prof: 'Pr. BENABDELLAH',
+          icon: 'blueprint',
+        },
+        { id: 'gl-3', name: 'Développement J2EE', prof: 'Pr. CHBIHI', icon: 'coffee' },
+      ],
+    });
+  }
   const semesterModules = {
     s1: semester(1),
     s2: semester(2),
     s3: {
       ...third,
       commonModules: third.modules,
-      options: tracks.map((t) => ({
-        key: t.code,
-        shortName: t.name,
-        icon: t.icon,
-        modules: courses(3, t.code),
-      })),
+      options,
     },
     s4: semester(4),
   };

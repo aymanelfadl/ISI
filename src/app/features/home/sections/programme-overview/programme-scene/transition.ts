@@ -12,10 +12,10 @@ import {
 } from 'three';
 import { colors } from './models/parts';
 
-// A shared cut through both models keeps the notebook visible during the change.
-export function createTransition(stage: Group, cloud: Group, data: Group) {
+// A shared cut through all models keeps the notebook visible during the change.
+export function createTransition(stage: Group, initial: Group, ...others: Group[]) {
   const cut = new Plane(new Vector3(0, -1, 0), 5);
-  for (const model of [cloud, data]) {
+  for (const model of [initial, ...others]) {
     model.traverse((mesh) => {
       if (!(mesh instanceof Mesh)) return;
       mesh.material.clippingPlanes = [cut];
@@ -31,17 +31,22 @@ export function createTransition(stage: Group, cloud: Group, data: Group) {
   }
   dust.frustumCulled = false;
   stage.add(dust);
-  dust.visible = data.visible = false;
+  dust.visible = false;
+  for (const model of others) model.visible = false;
 
-  // Travel in either direction along one timeline, including during rapid selections.
+  // Swap only when fully clipped. Selecting the visible model reverses the cut.
+  let current = initial;
+  let target = initial;
   let progress = 0;
-  let target = 0;
   function update(delta: number) {
-    if (progress === target) return;
-    progress += MathUtils.clamp(target - progress, -delta / 1.6, delta / 1.6);
-    cloud.visible = progress < 0.5;
-    data.visible = !cloud.visible;
-    dust.visible = progress > 0 && progress < 1;
+    if (current === target && progress === 0) return;
+    progress = MathUtils.clamp(progress + (current === target ? -delta : delta) / 1.6, 0, 0.5);
+    if (progress === 0.5) {
+      current.visible = false;
+      current = target;
+      current.visible = true;
+    }
+    dust.visible = progress > 0;
     if (!dust.visible) {
       cut.normal.set(0, -1, 0);
       cut.constant = 5;
@@ -73,8 +78,8 @@ export function createTransition(stage: Group, cloud: Group, data: Group) {
   }
   return {
     update,
-    select(showData: boolean) {
-      target = showData ? 1 : 0;
+    select(model: Group) {
+      target = model;
     },
   };
 }

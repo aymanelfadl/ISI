@@ -112,6 +112,21 @@ it('never substitutes demo records when visitor queries fail', async () => {
   expect(data.failures.size).toBe(6);
 });
 
+it('restores the four GL modules for the two-track curriculum and respects published GL data', async () => {
+  const tracks = [{ code: 'crs' }, { code: 'sd' }];
+  const legacy = await publishedContent(fixture({ tracks }), true);
+  const gl = legacy.programme.semesterModules.s3.options.find((track) => track.key === 'gl');
+  expect(gl?.shortName).toBe('Génie Logiciel');
+  expect(gl?.modules).toHaveLength(4);
+  const updated = await publishedContent(fixture({
+    tracks: [...tracks, { code: 'gl', name: 'Génie Logiciel' }],
+    modules: [{ name: 'Architecture', semester_id: 3, track_code: 'gl' }],
+  }));
+  const options = updated.programme.semesterModules.s3.options;
+  expect(options).toHaveLength(3);
+  expect(options.find((t) => t.key === 'gl')?.modules.map((m) => m.name)).toEqual(['Architecture']);
+});
+
 it('joins courses using remote IDs and uses the supplied semester and track labels', async () => {
   const content = await publishedContent(
     fixture({
