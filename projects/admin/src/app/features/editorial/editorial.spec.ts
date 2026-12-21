@@ -104,10 +104,12 @@ describe('Édition du contenu', () => {
     await vi.waitFor(() => expect(page.loaded).toBe(true));
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
-    const card = [...root.querySelectorAll<HTMLButtonElement>('.records button')].find((b) =>
-      b.textContent?.includes('coordonnateur'),
-    )!;
-    card.click();
+    const quote = () =>
+      root.querySelector<HTMLButtonElement>(
+        'button[aria-label="Modifier : Message du coordonnateur"]',
+      )!;
+    expect(quote().textContent).toContain('Citation originale');
+    quote().click();
     fixture.detectChanges();
     await fixture.whenStable();
     const message = root.querySelector('textarea') as HTMLTextAreaElement;
@@ -116,19 +118,21 @@ describe('Édition du contenu', () => {
     message.value = 'Nouveau message';
     message.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(root.querySelector('blockquote')?.textContent).toContain('Nouveau message');
-    expect(page.dirty).toBe(true);
-    (root.querySelector('button.primary') as HTMLButtonElement).click();
-    await vi.waitFor(() => expect(page.feedback()).toContain('enregistrées'));
+    expect(page.inlineDraft()).toBe('Nouveau message');
+    root.querySelector<HTMLButtonElement>('.inline-actions button.primary')!.click();
+    await vi.waitFor(() => expect(page.inlineSaved()).toBe('home.faculty.body'));
     expect(update).toHaveBeenCalledWith(
       'site_sections',
-      expect.objectContaining({ speaker_id: 'teacher', body: 'Nouveau message' }),
+      { body: 'Nouveau message' },
       'key',
       'home.faculty',
     );
-    expect(page.selected()?.['body']).toBe('Nouveau message');
+    expect(page.inlineEdit()).toBeNull();
+    await page.load('home');
+    fixture.detectChanges();
+    expect(quote().textContent).toContain('Nouveau message');
+    expect(tables['site_sections'][0]['speaker_id']).toBe('teacher');
     expect(tables['teachers'][0]['speciality']).toBe('Cloud');
-    expect(page.dirty).toBe(false);
   });
   it('requires a fresh attribution after a coordinator change', async () => {
     const { page, tables, update } = setup();
@@ -185,7 +189,7 @@ describe('Édition du contenu', () => {
   });
   it('disables editing when the database predates the schema', async () => {
     const { page } = setup('site', true);
-    await vi.waitFor(() => expect(page.error()).toContain('migrations'));
+    await vi.waitFor(() => expect(page.error()).toContain('vérifier la configuration'));
     expect(page.selected()).toBeNull();
     expect(page.loaded).toBe(false);
   });

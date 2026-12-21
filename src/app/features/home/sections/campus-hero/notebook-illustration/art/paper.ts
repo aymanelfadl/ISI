@@ -122,5 +122,13 @@ function createSpread(
 export function createSpreads(redraw: () => void, scientists: Scientist[]) {
   // Reuse one sheet of blank graph paper for all handwriting frames.
   const background = quotePaper();
-  return scientists.map((author, i) => createSpread(author, i, background, redraw));
+  const pages: ReturnType<typeof createSpread>[] = [];
+  return {
+    get(index: number) {
+      return (pages[index] ??= createSpread(scientists[index], index, background, redraw));
+    },
+    dispose() {
+      pages.forEach((page) => page.dispose());
+    },
+  };
 }

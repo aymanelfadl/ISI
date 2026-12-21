@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -22,9 +23,9 @@ import { NewsArticle } from '../../../news/news-article/news-article';
 export class NewsCarousel {
   private readonly site = inject(PUBLIC_CONTENT);
   readonly section = this.site.sections['home.news'];
-  readonly articles = this.site.homeNews;
+  readonly articles = input(this.site.homeNews);
   readonly first = signal(0);
-  readonly visible = signal(this.articles.length);
+  readonly visible = signal<number>(Infinity);
   private readonly track = viewChild.required<ElementRef<HTMLElement>>('track');
   private step = 0;
 
@@ -48,12 +49,12 @@ export class NewsCarousel {
   updatePosition() {
     if (!this.step) return;
     const index = Math.round(this.track().nativeElement.scrollLeft / this.step);
-    this.first.set(Math.max(0, Math.min(index, this.articles.length - this.visible())));
+    this.first.set(Math.max(0, Math.min(index, this.articles().length - this.visible())));
   }
 
   move(direction: -1 | 1) {
     const target = this.first() + direction;
-    if (target < 0 || target + this.visible() > this.articles.length) return;
+    if (target < 0 || target + this.visible() > this.articles().length) return;
     this.track().nativeElement.scrollTo({ left: target * this.step });
   }
 }

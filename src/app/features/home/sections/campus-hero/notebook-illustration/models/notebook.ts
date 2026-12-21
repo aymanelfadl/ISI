@@ -19,7 +19,8 @@ export function createNotebook(redraw: () => void, content: NotebookContent) {
   book.add(hinge);
 
   const spreads = createSpreads(redraw, content.entries);
-  const leaves = Array.from({ length: spreads.length - 1 }, () => {
+  const lastIndex = content.entries.length - 1;
+  const leaves = Array.from({ length: lastIndex }, () => {
     const page = createPage();
     page.group.visible = false;
     hinge.add(page.group);
@@ -46,8 +47,8 @@ export function createNotebook(redraw: () => void, content: NotebookContent) {
   }
 
   function spread(leftIndex: number, rightIndex = leftIndex) {
-    const leftSpread = spreads[leftIndex];
-    const rightSpread = spreads[rightIndex];
+    const leftSpread = spreads.get(leftIndex);
+    const rightSpread = spreads.get(rightIndex);
     first.print(leftSpread.right, leftSpread.left);
     last.print(rightSpread.right, rightSpread.left);
   }
@@ -56,22 +57,23 @@ export function createNotebook(redraw: () => void, content: NotebookContent) {
     const page = leaves[leaf];
     page.group.visible = progress > 0 && progress < 1;
     if (!page.group.visible) return;
-    page.print(spreads[from].right, spreads[to].left);
+    page.print(spreads.get(from).right, spreads.get(to).left);
     page.bend(progress);
   }
 
   return {
     book,
-    lastIndex: spreads.length - 1,
+    lastIndex,
     open,
     flipToFront,
     spread,
     turn,
     write(index: number, progress: number) {
-      spreads[index].write(progress);
+      spreads.get(index).write(progress);
     },
-    dispose() {
-      spreads.forEach((spread) => spread.dispose());
+    prepare(index: number) {
+      if (index >= 0 && index <= lastIndex) spreads.get(index);
     },
+    dispose: spreads.dispose,
   };
 }

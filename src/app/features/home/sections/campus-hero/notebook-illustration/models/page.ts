@@ -4,6 +4,10 @@ export const pageWidth = 3.22;
 export const pageHeight = 4;
 const columns = 40;
 const rows = 8;
+const ridges = Array.from({ length: columns + 1 }, (_, column) => {
+  const offset = (column / columns) * 7;
+  return 0.15 * offset * Math.exp(1 - offset);
+});
 
 export function createPage() {
   const group = new Group();
@@ -37,8 +41,7 @@ export function createPage() {
       const y = (0.5 - row / rows) * pageHeight;
       for (let col = 0; col <= columns; col++) {
         const u = col / columns;
-        const ridge = 0.15 * (u * 7) * Math.exp(1 - u * 7);
-        position.setXYZ(row * (columns + 1) + col, x, y, z + ridge * arch);
+        position.setXYZ(row * (columns + 1) + col, x, y, z + ridges[col] * arch);
         const tangent = angle + lift * (1.32 * (0.62 - u) - y * 0.06);
         x += (Math.cos(tangent) * pageWidth) / columns;
         z += (Math.sin(tangent) * pageWidth) / columns;

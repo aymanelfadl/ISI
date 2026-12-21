@@ -6,7 +6,7 @@
   @if (section?.heading) {
     <h2>{{ section?.heading }}</h2>
   }
-  @if (visible() < articles.length) {
+  @if (visible() < articles().length) {
     <div class="controls" (keydown.arrowleft)="move(-1)" (keydown.arrowright)="move(1)">
       <button
         type="button"
@@ -19,18 +19,18 @@
       <button
         type="button"
         aria-label="Actualité suivante"
-        [attr.aria-disabled]="first() + visible() >= articles.length"
+        [attr.aria-disabled]="first() + visible() >= articles().length"
         (click)="move(1)"
       >
         <isi-icon name="arrow-right" />
       </button>
       <span class="sr-only" aria-live="polite" aria-atomic="true">
-        Actualités {{ first() + 1 }} à {{ first() + visible() }} sur {{ articles.length }}
+        Actualités {{ first() + 1 }} à {{ first() + visible() }} sur {{ articles().length }}
       </span>
     </div>
   }
   <div #track class="articles" (scroll)="updatePosition()">
-    @for (article of articles; track article.id) {
+    @for (article of articles(); track article.id) {
       <isi-news-article [article]="article" />
     }
   </div>

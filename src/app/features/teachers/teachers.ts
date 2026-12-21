@@ -1,4 +1,4 @@
-import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { PUBLIC_CONTENT, pageContentProvider } from '@shared/supabase/published';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -8,6 +8,7 @@ import { teachingTeam } from './teaching-team';
 import { TeacherList } from './teacher-list/teacher-list';
 
 @Component({
+  providers: [pageContentProvider],
   imports: [PageIntro, NextPage, TeacherList],
   styleUrls: ['../programme/programme.css', './teachers.css'],
   templateUrl: './teachers.html',

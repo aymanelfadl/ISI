@@ -4,5 +4,13 @@
     <p>{{ error.message }}</p>
     <a class="action primary" routerLink="/"> <isi-icon name="house" /> Retour à l’accueil </a>
   </div>
-  <img ngSrc="assets/images/{{ error.code }}.png" width="1448" height="1086" priority alt="" />
+  <img
+    [ngSrc]="image"
+    [attr.srcset]="srcset"
+    sizes="(max-width: 760px) 90vw, 45vw"
+    width="1448"
+    height="1086"
+    priority
+    alt=""
+  />
 </section>
