@@ -68,7 +68,26 @@ export function python(c: Chalk) {
   c.label(739, 293, 55, orange);
 }
 
-export function artificialIntelligence(c: Chalk) {
+export function mobile(c: Chalk) {
+  function phone(x: number, tapped: boolean) {
+    c.box(x - 85, 122, 170, 308);
+    c.line(`M${x - 20} 143h40 M${x - 29} 410h58`, blue, 4);
+    c.label(x, 265, 88);
+    c.circle(x, 340, 32, orange);
+    c.line(`M${x - 13} 340h26 M${x} 327v26`, orange);
+    if (tapped) c.circle(x, 340, 44, blue, 3);
+  }
+
+  phone(150, true);
+  c.arrow(248, 275, 321);
+  c.label(450, 202, 40, blue);
+  c.box(334, 230, 232, 90);
+  c.label(450, 291, 46, orange);
+  c.arrow(579, 275, 652);
+  phone(750, false);
+}
+
+export function layers(c: Chalk) {
   [0, 1, 2].forEach((i) => {
     const y = 122 + i * 121;
     c.line(

@@ -8,7 +8,8 @@ import { pageKeys } from './editorial';
 import { FacultyIntroduction } from '../../features/home/sections/faculty-introduction/faculty-introduction';
 import { Programme } from '../../features/programme/programme';
 import { teachingTeam } from '../../features/teachers/teaching-team';
-import { it, expect } from 'vitest';
+import { it, expect, vi } from 'vitest';
+import { Chalk } from '../../features/teachers/living-board/chalk';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { readArticles } from './articles';
 import { publishedContent } from './public-content';
@@ -20,6 +21,13 @@ function fixture(tables: Record<string, object[]>, denied: string[] = []) {
       return {
         data: rows,
         select() {
+          return this;
+        },
+        or() {
+          return this;
+        },
+        eq(field: string, value: unknown) {
+          this.data = this.data.filter((row) => Reflect.get(row, field) === value);
           return this;
         },
         order() {
@@ -110,6 +118,58 @@ it('never substitutes demo records when visitor queries fail', async () => {
   expect(data.admission.sections.every((s) => !s.items.length)).toBe(true);
   expect(data.admission.faq[0].q).toBe('Public');
   expect(data.failures.size).toBe(6);
+});
+
+it('restores the three GL modules for the two-track curriculum and respects published GL data', async () => {
+  const tracks = [{ code: 'crs' }, { code: 'sd' }];
+  const teachers = [
+    { id: 'kasmi', name: 'Pr. EL KASMI ALAOUI MOULAY SEDDIQ' },
+    { id: 'madrane', name: 'Pr. MADRANE NABIL' },
+    { id: 'benabdellah', name: 'Pr. BENABDELLAH CHAOUNI SAMIA' },
+  ];
+  const db = fixture({ tracks, teachers });
+  const home = await publishedContent(db, 'home');
+  expect(home.failures.size).toBe(0);
+  expect(home.programme.semesterModules.s3.options.find((t) => t.key === 'gl')?.modules).toHaveLength(3);
+  const legacy = await publishedContent(db, 'enseignants');
+  expect(legacy.failures.size).toBe(0);
+  const gl = legacy.programme.semesterModules.s3.options.find((track) => track.key === 'gl');
+  expect(gl?.shortName).toBe('Génie Logiciel');
+  const team = teachingTeam(gl?.modules ?? [], legacy.teachers);
+  expect(team.map((row) => [row.id, row.anchor])).toEqual([
+    ['kasmi', 'module-gl-0'],
+    ['madrane', 'module-gl-1'],
+    ['benabdellah', 'module-gl-2'],
+  ]);
+  expect(team.map((row) => row.lesson?.heading)).toEqual([
+    'Du geste à l’écran',
+    'Les couches d’une application',
+    'Du concept au modèle',
+  ]);
+  // The test DOM lacks SVG path geometry. Exercise label placement without rasterizing.
+  const line = vi.spyOn(Chalk.prototype, 'line').mockImplementation(() => {});
+  const text = vi.spyOn(Chalk.prototype, 'text');
+  try {
+    for (const { lesson } of team) {
+      text.mockClear();
+      new Chalk(lesson!);
+      expect(text.mock.calls.map(([label]) => label)).toEqual([lesson!.heading, ...lesson!.labels]);
+    }
+  } finally {
+    text.mockRestore();
+    line.mockRestore();
+  }
+  expect(gl?.modules).toHaveLength(3);
+  const updated = await publishedContent(
+    fixture({
+      tracks: [...tracks, { code: 'gl', name: 'Génie Logiciel' }],
+      modules: [{ name: 'Architecture', semester_id: 3, track_code: 'gl' }],
+    }),
+    'programme',
+  );
+  const options = updated.programme.semesterModules.s3.options;
+  expect(options).toHaveLength(3);
+  expect(options.find((t) => t.key === 'gl')?.modules.map((m) => m.name)).toEqual(['Architecture']);
 });
 
 it('joins courses using remote IDs and uses the supplied semester and track labels', async () => {

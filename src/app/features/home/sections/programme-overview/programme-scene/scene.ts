@@ -10,6 +10,7 @@ import {
   Scene,
   WebGLRenderer,
 } from 'three';
+import { softwareModel } from './models/software-engineering';
 import { cloudModel } from './models/cloud';
 import { dataScienceModel } from './models/data-science';
 import { notebook } from './models/notebook';
@@ -38,12 +39,12 @@ export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   const stage = new Group();
   scene.add(stage);
   stage.add(notebook());
-  const models = { crs: cloudModel(), sd: dataScienceModel() };
+  const models = { crs: cloudModel(), sd: dataScienceModel(), gl: softwareModel() };
   for (const model of Object.values(models)) {
     model.update(0);
     stage.add(model.group);
   }
-  const transition = createTransition(stage, models.crs.group, models.sd.group);
+  const transition = createTransition(stage, models.crs.group, models.sd.group, models.gl.group);
 
   let elapsed = 0;
   let previous = 0;
@@ -64,6 +65,7 @@ export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     transition.update(delta);
     if (models.crs.group.visible) models.crs.update(elapsed);
     if (models.sd.group.visible) models.sd.update(elapsed);
+    if (models.gl.group.visible) models.gl.update(elapsed);
     renderer.render(scene, camera);
   }
   const observer = new IntersectionObserver(([entry]) => {
@@ -78,7 +80,7 @@ export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingC
 
   return {
     select(track: string) {
-      transition.select(track === 'sd');
+      transition.select(models[track === 'gl' || track === 'sd' ? track : 'crs'].group);
     },
     tilt(x: number, y: number) {
       tiltY = x * 0.29;

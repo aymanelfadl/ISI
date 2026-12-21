@@ -2,7 +2,7 @@
   <section id="parcours" aria-labelledby="programme-heading">
     <div class="visual">
       <h2 id="programme-heading" isiReveal>{{ section.heading }}</h2>
-      @if (selectedTrack() === 'crs' || selectedTrack() === 'sd') {
+      @if (selectedTrack() === 'crs' || selectedTrack() === 'sd' || selectedTrack() === 'gl') {
         <div class="scene" isiReveal aria-hidden="true">
           @defer (on viewport) {
             <isi-programme-scene [track]="selectedTrack()" />

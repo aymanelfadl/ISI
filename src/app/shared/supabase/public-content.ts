@@ -264,18 +264,79 @@ export async function publishedContent(db: SupabaseClient, scope?: Scope, slug?:
     return { ...record, name: record?.name ?? '', modules: courses(id) };
   };
   const third = semester(3);
+  const options: {
+    key: string;
+    shortName: string;
+    icon: string;
+    modules: import('../course').Course[];
+  }[] = tracks.map((t) => ({
+    key: t.code,
+    shortName: t.name,
+    icon: t.icon,
+    modules: courses(3, t.code),
+  }));
+  // Keep the original two-track database compatible until the GL migration runs.
+  if (options.length === 2 && ['crs', 'sd'].every((key) => options.some((t) => t.key === key))) {
+    options.push({
+      key: 'gl',
+      shortName: 'Génie Logiciel',
+      icon: 'code-block',
+      modules: [
+        {
+          id: 'gl-0',
+          lesson: {
+            module_id: 'gl-0',
+            diagram_key: 'mobile',
+            heading: 'Du geste à l’écran',
+            definition:
+              'Quand on touche le bouton +, l’application augmente le compteur de 1. L’écran affiche alors la nouvelle valeur.',
+            labels: ['0', 'Appui sur +', 'n ← n + 1', '1'],
+          },
+          teacherId: teachers.find((teacher) => teacher.name === 'Pr. EL KASMI ALAOUI MOULAY SEDDIQ')?.id,
+          name: 'Développement Mobile',
+          prof: 'Pr. KASMI',
+          icon: 'device-mobile',
+        },
+        {
+          id: 'gl-1',
+          lesson: {
+            module_id: 'gl-1',
+            diagram_key: 'artificialIntelligence',
+            heading: 'Les couches d’une application',
+            definition:
+              'Le génie logiciel rassemble les méthodes et les outils utilisés pour concevoir, développer, tester et maintenir une application en équipe.',
+            labels: ['Interface', 'Logique métier', 'Données'],
+          },
+          teacherId: teachers.find((teacher) => teacher.name === 'Pr. MADRANE NABIL')?.id,
+          name: 'Techniques et outils pour la réalisation des logiciels',
+          prof: 'Pr. MADRANE',
+          icon: 'wrench',
+        },
+        {
+          id: 'gl-2',
+          lesson: {
+            module_id: 'gl-2',
+            diagram_key: 'modelling',
+            heading: 'Du concept au modèle',
+            definition:
+              'Cette approche décrit un logiciel à l’aide de modèles qui servent à concevoir, vérifier et générer une partie de son code.',
+            labels: ['« Un étudiant suit un cours. »', 'Étudiant', 'nom', 'Cours', 'titre', 'suit'],
+          },
+          teacherId: teachers.find((teacher) => teacher.name === 'Pr. BENABDELLAH CHAOUNI SAMIA')?.id,
+          name: 'Ingénierie dirigée par les modèles',
+          prof: 'Pr. BENABDELLAH',
+          icon: 'blueprint',
+        },
+      ],
+    });
+  }
   const semesterModules = {
     s1: semester(1),
     s2: semester(2),
     s3: {
       ...third,
       commonModules: third.modules,
-      options: tracks.map((t) => ({
-        key: t.code,
-        shortName: t.name,
-        icon: t.icon,
-        modules: courses(3, t.code),
-      })),
+      options,
     },
     s4: semester(4),
   };
