@@ -6,6 +6,7 @@
     "start": "ng serve master-isi-angular",
     "build": "npm run build:site && ng build admin --configuration production,hosted",
     "build:site": "ng build master-isi-angular",
+    "postbuild:site": "node scripts/preload-fonts.mjs",
     "watch": "ng build master-isi-angular --watch --configuration development",
     "test": "ng test",
     "start:admin": "ng serve admin",
@@ -19,7 +20,7 @@
     "prewatch": "npm run prepare:site",
     "pretest": "npm run prepare:site",
     "pretest:admin": "npm run prepare:site",
-    "prepare:site": "npm run configure:supabase && node scripts/prepare-images.mjs",
+    "prepare:site": "npm run configure:supabase && node scripts/prepare-images.mjs && node scripts/prepare-icons.mjs",
     "test:worker": "npm run prepare:site && vitest run worker.spec.mjs"
   },
   "private": true,

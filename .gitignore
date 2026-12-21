@@ -57,3 +57,4 @@ docs/
 # Generated from public artwork during project setup
 /public/assets/optimized/
 /src/app/shared/images.generated.ts
+/src/icons.generated.css
