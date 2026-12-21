@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile, readdir } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, readdir, unlink } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 import sharp from 'sharp';
 
@@ -24,6 +24,7 @@ if (
   process.exit(0);
 const sources = {};
 const srcsets = {};
+const generated = new Set();
 async function prepare(name, widths = [], logo = false) {
   const source = 'assets/images/' + name;
   const original = await readFile('public/' + source);
@@ -32,15 +33,18 @@ async function prepare(name, widths = [], logo = false) {
   if (!logo || !candidates.length) candidates.push(width);
   const files = [];
   for (const size of candidates) {
-    let data = await sharp(original)
-      .resize({ width: size })
-      .webp(logo ? { lossless: true } : { quality: 86, smartSubsample: true })
-      .toBuffer();
-    // Avoid re-encoding a smaller source at its original size.
-    const keep = size === width && (extname(name) === '.webp' || original.length < data.length);
-    if (keep) data = original;
+    const encoded =
+      size === width && extname(name) === '.webp'
+        ? original
+        : await sharp(original)
+            .resize({ width: size })
+            .webp(logo ? { lossless: true } : { quality: 86, smartSubsample: true })
+            .toBuffer();
+    const keep = size === width && original.length <= encoded.length;
+    const data = keep ? original : encoded;
     const hash = createHash('sha256').update(data).digest('hex').slice(0, 16);
     const file = basename(name, extname(name)) + '-' + hash + (keep ? extname(name) : '.webp');
+    generated.add(file);
     await writeFile(output + '/' + file, data);
     const url = '/assets/optimized/' + file;
     sources[source] = url;
@@ -49,8 +53,9 @@ async function prepare(name, widths = [], logo = false) {
   if (files.length > 1) srcsets[sources[source]] = files.join(', ');
 }
 
-for (const name of ['logo-fsac', 'logo-isi', 'logo-isi-white'])
-  await prepare(name + '.png', [400], true);
+await prepare('logo-fsac.png', [400], true);
+// Half size preserves the exact 1024:462 ratio used by the auto-height footer.
+for (const name of ['logo-isi', 'logo-isi-white']) await prepare(name + '.png', [512], true);
 for (const name of ['oracle', 'spotify', 'ocp', 'dataprotect'])
   await prepare(
     'partner-' + name + '.png',
@@ -88,6 +93,13 @@ for (const name of [
   await prepare('notebook/' + name + '.webp');
 }
 await prepare('master-isi-cover.webp');
+// Only retire hashes tracked by the previous manifest in this checkout.
+for (const [, file] of previous.matchAll(/optimized\/([\w-]+-[a-f0-9]{16}\.(?:webp|jpg|png))/g)) {
+  if (available.has(file) && !generated.has(file)) {
+    await unlink(output + '/' + file);
+    available.delete(file);
+  }
+}
 await writeFile(
   manifest,
   '// ' +

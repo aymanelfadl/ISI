@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { config } from './src/app/shared/supabase/config.generated';
 import { publishedContent } from './src/app/shared/supabase/public-content';
-import { contentUrl, pageRequest, pageSources } from './src/app/shared/supabase/scopes';
+import { contentUrl, expiresAt, pageRequest, pageSources } from './src/app/shared/supabase/scopes';
 
 // The cache is local to each Cloudflare data center. Bound the lifetime even if
 // an editor publishes in another region or changes content outside the dashboard.
@@ -41,13 +41,8 @@ async function readContent(url, ctx) {
       : page;
   const body = JSON.stringify({ ...payload, failures: [...page.failures] });
   // Don't hold a scheduled story past its archive time or share temporary URLs.
-  const expires = page.news.reduce(
-    (seconds, story) =>
-      story.archive_at
-        ? Math.min(seconds, Math.floor((Date.parse(story.archive_at) - Date.now()) / 1000))
-        : seconds,
-    ttl,
-  );
+  const now = Date.now();
+  const expires = Math.floor((expiresAt(page.news, now + ttl * 1000) - now) / 1000);
   if (
     !cacheable ||
     page.failures.size ||

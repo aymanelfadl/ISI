@@ -35,3 +35,11 @@ export function pageRequest(path: string): [PageScope, string?] {
 export function contentUrl(scope: Scope, slug?: string) {
   return '/api/content/' + scope + (slug ? '?slug=' + encodeURIComponent(slug) : '');
 }
+
+// A return visit must not reuse a story past its scheduled archive time.
+export function expiresAt(stories: { archive_at: string | null }[], latest: number) {
+  return stories.reduce(
+    (until, story) => (story.archive_at ? Math.min(until, Date.parse(story.archive_at)) : until),
+    latest,
+  );
+}

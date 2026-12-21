@@ -107,5 +107,5 @@ it('keeps the loaded article intact when the save is rejected', async () => {
     expect.objectContaining({ story: expect.objectContaining({ title: 'Unsaved' }) }),
   );
   expect(store.articles()[0]).toBe(original);
-  expect(store.warning()).toContain('Échec');
+  expect(store.warning()).toContain('Enregistrement impossible');
 });

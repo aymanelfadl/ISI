@@ -58,7 +58,7 @@ export class NotebookIllustration {
     }
     try {
       // Let the text and controls paint before allocating the WebGL context.
-      const [[{ createScene }]] = await Promise.all([
+      const [{ createScene }] = await Promise.all([
         notebookResources(),
         new Promise<void>((resolve) =>
           requestAnimationFrame(() => requestAnimationFrame(() => resolve())),

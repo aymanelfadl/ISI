@@ -1,6 +1,6 @@
 import { inject, InjectionToken, isDevMode, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { contentUrl, type Scope, type PageScope } from './scopes';
+import { contentUrl, expiresAt, type Scope, type PageScope } from './scopes';
 import type { publishedContent } from './public-content';
 
 export type PublicContent = Awaited<ReturnType<typeof publishedContent>>;
@@ -55,15 +55,20 @@ export class PublishedPages {
   get(scope: Scope, slug?: string): Promise<PublicContent | HomeFeed> {
     const url = contentUrl(scope, slug);
     const now = Date.now();
-    for (const [key, entry] of this.pages) if (entry.until < now) this.pages.delete(key);
+    for (const [key, entry] of this.pages) if (entry.until <= now) this.pages.delete(key);
     const cached = this.pages.get(url);
     if (cached) return cached.value;
-    const value = readPage(scope, slug).catch((error) => {
-      this.pages.delete(url);
-      throw error;
-    });
-    this.pages.set(url, { until: now + 15000, value });
-    return value;
+    // Share slow in-flight reads too. Start the reuse period when the result arrives.
+    const entry = { until: Infinity, value: readPage(scope, slug) };
+    this.pages.set(url, entry);
+    entry.value.then(
+      (page) => {
+        const stories = 'news' in page ? page.news : page.homeNews;
+        entry.until = expiresAt(stories, Date.now() + 15000);
+      },
+      () => this.pages.delete(url),
+    );
+    return entry.value;
   }
 }
 

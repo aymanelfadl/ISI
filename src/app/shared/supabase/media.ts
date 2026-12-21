@@ -68,8 +68,12 @@ export async function optimizeUpload(file: Blob, maxSide: number): Promise<Blob>
   }
 }
 
-export async function uploadMedia(folder: 'students' | 'news' | 'library', source: string | File) {
-  const db = await adminClient();
+export async function uploadMedia(
+  folder: 'students' | 'news' | 'library',
+  source: string | File,
+  connect = adminClient,
+) {
+  const db = await connect();
   const file = typeof source === 'string' ? await (await fetch(source)).blob() : source;
   const extensions: Record<string, string> = {
     'image/jpeg': 'jpg',

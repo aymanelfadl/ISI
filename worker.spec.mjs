@@ -103,6 +103,39 @@ it('does not cache incomplete pages, signed media, rosters or article details', 
   expect(edge.size).toBe(0);
 });
 
+it('expires cached news before the earliest scheduled archive', async () => {
+  const now = Date.now();
+  tables.articles = [
+    {
+      id: 'story',
+      title: 'Story',
+      slug: 'story',
+      category: { name: 'News' },
+      homepage: true,
+      state: 'published',
+      publish_at: new Date(now - 60000).toISOString(),
+      archive_at: new Date(now + 9000).toISOString(),
+      cover: null,
+    },
+  ];
+  const feed = await request('feed');
+  expect((await feed.json()).homeNews).toHaveLength(1);
+  const cached = [...edge.values()][0];
+  expect(cached.headers.get('cache-control')).toMatch(/^public, max-age=[1-9]$/);
+});
+
+it('preloads the correct public page on navigation and leaves the admin entry alone', async () => {
+  const env = { ASSETS: { fetch: async () => new Response('app') } };
+  const navigate = (path) =>
+    worker.fetch(new Request(origin + path, { headers: { Accept: 'text/html' } }), env, {});
+  expect((await navigate('/actualites/dipl%C3%B4me')).headers.get('link')).toBe(
+    '</api/content/article?slug=dipl%C3%B4me>; rel=preload; as=fetch; crossorigin',
+  );
+  expect((await navigate('/admin/')).headers.has('link')).toBe(false);
+  expect((await navigate('/admin')).status).toBe(308);
+  expect(requests).toHaveLength(0);
+});
+
 it('invalidates only after Supabase confirms the editor is an admin', async () => {
   await request('contact');
   const init = { method: 'POST', headers: { Origin: origin, Authorization: 'Bearer editor' } };
