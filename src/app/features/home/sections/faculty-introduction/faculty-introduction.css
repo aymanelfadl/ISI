@@ -2,7 +2,7 @@
 
 section {
   overflow: clip;
-  @apply grid bg-fsac text-white;
+  @apply grid bg-zellige text-white;
   grid-template-columns: 47.64% 1fr;
   column-gap: 4.8%;
   min-height: 430px;

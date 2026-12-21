@@ -1,6 +1,6 @@
 @reference '../../../../theme.css';
 section {
-  @apply grid bg-fsac text-white;
+  @apply grid bg-zellige text-white;
   grid-template-columns: 48% 52%;
   min-height: 354px;
 }

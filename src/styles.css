@@ -12,6 +12,7 @@
 
 :root {
   @apply font-sans font-medium text-ink;
+  --zellige: url('/assets/images/footer-zellige-lattice.svg') center top / 120px repeat;
   --page-background: white;
   background-color: var(--page-background);
   --page: min(1240px, 86.11%);
@@ -153,7 +154,7 @@ h2 {
   margin-bottom: clamp(30px, 4vw, 52px);
 }
 .action.primary {
-  @apply bg-fsac text-white;
+  @apply bg-zellige text-white;
 }
 .action.primary:hover {
   @apply bg-ink;

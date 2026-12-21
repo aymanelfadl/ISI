@@ -47,7 +47,7 @@ button {
 }
 
 button:is(:hover, :focus-visible) {
-  @apply bg-fsac text-white;
+  @apply bg-zellige text-white;
 }
 
 .testimonials {
