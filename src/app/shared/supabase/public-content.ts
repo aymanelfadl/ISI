@@ -293,20 +293,27 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
       shortName: 'Génie Logiciel',
       icon: 'code-block',
       modules: [
-        { id: 'gl-0', name: 'Développement Mobile', prof: 'Pr. KASMI', icon: 'device-mobile' },
+        {
+          id: 'gl-0',
+          teacherId: teachers.find((teacher) => teacher.name === 'Pr. EL KASMI ALAOUI MOULAY SEDDIQ')?.id,
+          name: 'Développement Mobile',
+          prof: 'Pr. KASMI',
+          icon: 'device-mobile',
+        },
         {
           id: 'gl-1',
+          teacherId: teachers.find((teacher) => teacher.name === 'Pr. MADRANE NABIL')?.id,
           name: 'Techniques et outils pour la réalisation des logiciels',
           prof: 'Pr. MADRANE',
           icon: 'wrench',
         },
         {
           id: 'gl-2',
+          teacherId: teachers.find((teacher) => teacher.name === 'Pr. BENABDELLAH CHAOUNI SAMIA')?.id,
           name: 'Ingénierie dirigée par les modèles',
           prof: 'Pr. BENABDELLAH',
           icon: 'blueprint',
         },
-        { id: 'gl-3', name: 'Développement J2EE', prof: 'Pr. CHBIHI', icon: 'coffee' },
       ],
     });
   }

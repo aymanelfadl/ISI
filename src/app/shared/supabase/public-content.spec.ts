@@ -112,12 +112,23 @@ it('never substitutes demo records when visitor queries fail', async () => {
   expect(data.failures.size).toBe(6);
 });
 
-it('restores the four GL modules for the two-track curriculum and respects published GL data', async () => {
+it('restores the three GL modules for the two-track curriculum and respects published GL data', async () => {
   const tracks = [{ code: 'crs' }, { code: 'sd' }];
-  const legacy = await publishedContent(fixture({ tracks }), true);
+  const teachers = [
+    { id: 'kasmi', name: 'Pr. EL KASMI ALAOUI MOULAY SEDDIQ' },
+    { id: 'madrane', name: 'Pr. MADRANE NABIL' },
+    { id: 'benabdellah', name: 'Pr. BENABDELLAH CHAOUNI SAMIA' },
+  ];
+  const legacy = await publishedContent(fixture({ tracks, teachers }), true);
   const gl = legacy.programme.semesterModules.s3.options.find((track) => track.key === 'gl');
   expect(gl?.shortName).toBe('Génie Logiciel');
-  expect(gl?.modules).toHaveLength(4);
+  const team = teachingTeam(gl?.modules ?? [], legacy.teachers);
+  expect(team.map((row) => [row.id, row.anchor])).toEqual([
+    ['kasmi', 'module-gl-0'],
+    ['madrane', 'module-gl-1'],
+    ['benabdellah', 'module-gl-2'],
+  ]);
+  expect(gl?.modules).toHaveLength(3);
   const updated = await publishedContent(fixture({
     tracks: [...tracks, { code: 'gl', name: 'Génie Logiciel' }],
     modules: [{ name: 'Architecture', semester_id: 3, track_code: 'gl' }],
