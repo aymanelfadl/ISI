@@ -1,6 +1,7 @@
 import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { inject, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FSAC_URL } from '@shared/institution-links';
 import { Icon } from '@shared/ui/icon/icon';
 import { SiteMenu } from './site-menu/site-menu';
 
@@ -15,6 +16,7 @@ import { SiteMenu } from './site-menu/site-menu';
 })
 export class SiteHeader {
   readonly site = inject(PUBLIC_CONTENT);
+  readonly facultyUrl = FSAC_URL;
   readonly identity = this.site.sections['site.identity'];
   readonly portal = this.site.links['student_portal'];
 

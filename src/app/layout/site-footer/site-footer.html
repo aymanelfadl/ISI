@@ -31,9 +31,10 @@
                 <a
                   class="faculty"
                   [style.--faculty-logo]="`url('${logo.image}')`"
-                  [attr.href]="university?.url || null"
-                  [attr.target]="university?.url ? '_blank' : null"
-                  [attr.rel]="university?.url ? 'noopener' : null"
+                  [href]="facultyUrl"
+                  target="_blank"
+                  rel="noopener"
+                  [attr.aria-label]="(identity?.details?.['faculty'] || logo.alt || 'FSAC') + ' (nouvel onglet)'"
                 >
                   <img
                     [src]="logo.image"
@@ -63,13 +64,12 @@
           </div>
         }
         <a routerLink="/" class="wordmark">{{ identity?.heading || 'Master ISI' }}</a>
-        @if (identity) {
+        @if (institutions.length) {
           <p class="institution">
-            @if (identity.details['faculty']) {
-              <span>{{ identity.details['faculty'] }}</span>
-            }
-            @if (identity.details['university']) {
-              <span>{{ identity.details['university'] }}</span>
+            @for (institution of institutions; track $index) {
+              <a [attr.href]="institution.url || null" target="_blank" rel="noopener">
+                {{ institution.name }}
+              </a>
             }
           </p>
         }
@@ -220,10 +220,17 @@
         </address>
       }
 
-      @if (copyrightLine || credit) {
+      @if (legal || institutions.length || credit) {
         <div class="copyright">
-          @if (copyrightLine) {
-            <span>{{ copyrightLine }}</span>
+          @if (legal || institutions.length) {
+            <span>
+              {{ legal }}{{ legal && institutions.length ? ' — ' : '' }}
+              @for (institution of institutions; track $index) {
+                <a [attr.href]="institution.url || null" target="_blank" rel="noopener">{{
+                  institution.name
+                }}</a>{{ $last ? '' : ', ' }}
+              }
+            </span>
           }
           @if (credit) {
             <small lang="en">

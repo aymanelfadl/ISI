@@ -1,5 +1,4 @@
 .content-loader {
-  --grid-line: rgb(218 237 255 / 7%);
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -11,19 +10,9 @@
   overflow: auto;
   text-align: center;
   color: white;
-  background-color: var(--color-fsac);
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
-    radial-gradient(ellipse at center, transparent 25%, rgb(4 33 62 / 42%) 100%);
-  background-position:
-    center var(--header-height, 96px),
-    center var(--header-height, 96px),
-    center;
-  background-size:
-    28px 28px,
-    28px 28px,
-    cover;
+  background:
+    var(--zellige),
+    radial-gradient(ellipse at center, transparent 25%, rgb(4 33 62 / 42%)) var(--color-fsac);
 }
 
 .loader-book {

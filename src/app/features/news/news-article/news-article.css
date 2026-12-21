@@ -31,10 +31,15 @@ time {
 
 h3 {
   @apply m-0 flex justify-between items-start font-bold;
+  overflow-wrap: anywhere;
   gap: 14px;
   font-size: 1.3125rem;
   line-height: 29px;
   letter-spacing: -0.013em;
+}
+
+h3 > span {
+  @apply line-clamp-2;
 }
 
 h3 .icon {
@@ -97,7 +102,7 @@ a:is(:hover, :focus-visible) h3 {
 }
 
 .story-overlay h3 {
-  @apply m-0 font-bold;
+  @apply line-clamp-3;
   max-width: 30ch;
   font-size: clamp(0.9375rem, 1.65vw, 1.5rem);
   line-height: 1.2;
@@ -144,7 +149,7 @@ a:is(:hover, :focus-visible) h3 {
   }
 }
 
-@media (hover: none) {
+@media (hover: none), (max-width: 760px) {
   :host(.scrapbook) .story-overlay {
     opacity: 1;
   }
@@ -175,9 +180,5 @@ a:is(:hover, :focus-visible) h3 {
 
   :host(.scrapbook) img {
     object-fit: cover;
-  }
-
-  :host(.scrapbook) .story-overlay {
-    display: none;
   }
 }

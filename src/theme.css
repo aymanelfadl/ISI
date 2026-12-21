@@ -9,3 +9,7 @@
   --font-display: 'Archivo', sans-serif;
   --font-sans: 'Plus Jakarta Sans Variable', sans-serif;
 }
+
+@utility bg-zellige {
+  background: var(--color-fsac) var(--zellige);
+}

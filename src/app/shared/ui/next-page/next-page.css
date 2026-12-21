@@ -1,6 +1,6 @@
 @reference '../../../../theme.css';
 a {
-  @apply block bg-fsac text-white;
+  @apply block bg-zellige text-white;
 }
 .wrap {
   @apply flex justify-between items-center gap-4 py-10;

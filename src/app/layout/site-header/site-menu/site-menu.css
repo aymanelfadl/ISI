@@ -61,7 +61,7 @@ nav {
   --size: calc(var(--diameter) * 0.54);
 }
 .page-link:is([aria-current], :hover, :focus-visible) .station {
-  @apply bg-fsac text-white border-fsac;
+  @apply bg-zellige text-white border-fsac;
 }
 .page-link[aria-current] .station {
   outline: 3px solid var(--orange);

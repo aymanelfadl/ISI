@@ -17,8 +17,14 @@
         <p class="faculty">
           <isi-icon name="bank" />
           <span>
-            <strong>{{ identity.details['faculty'] }}</strong>
-            {{ identity.details['university'] }}
+            <strong>
+              <a [href]="facultyUrl" target="_blank" rel="noopener">{{ identity.details['faculty'] }}</a>
+            </strong>
+            @if (site.links['university']; as university) {
+              <a [href]="university.url" target="_blank" rel="noopener">{{ identity.details['university'] }}</a>
+            } @else {
+              {{ identity.details['university'] }}
+            }
           </span>
         </p>
       }

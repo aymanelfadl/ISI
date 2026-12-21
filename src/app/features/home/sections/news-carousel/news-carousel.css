@@ -39,7 +39,7 @@ button[aria-disabled='true'] {
 }
 
 button[aria-disabled='false']:is(:hover, :focus-visible) {
-  @apply bg-fsac text-white;
+  @apply bg-zellige text-white;
   outline-color: var(--color-fsac);
 }
 
