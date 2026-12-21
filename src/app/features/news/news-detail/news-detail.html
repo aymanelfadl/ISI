@@ -14,6 +14,8 @@
     <div class="cover">
       <img
         [ngSrc]="story.image || fallbackImage"
+        [attr.srcset]="story.srcset"
+        sizes="(max-width: 760px) 100vw, 86vw"
         fill
         priority
         [alt]="story.image ? story.alt : 'Master ISI'"

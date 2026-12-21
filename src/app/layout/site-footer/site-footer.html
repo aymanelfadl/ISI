@@ -36,14 +36,28 @@
                   rel="noopener"
                   [attr.aria-label]="(identity?.details?.['faculty'] || logo.alt || 'FSAC') + ' (nouvel onglet)'"
                 >
-                  <img [src]="logo.image" width="109" height="42" [alt]="logo.alt" />
+                  <img
+                    [src]="logo.image"
+                    width="109"
+                    height="42"
+                    [alt]="logo.alt"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </a>
               }
             }
             @if (footerLogo; as logo) {
               @if (logo.image) {
                 <a routerLink="/" class="master-logo">
-                  <img [src]="logo.image" width="121" height="54" [alt]="logo.alt" />
+                  <img
+                    [src]="logo.image"
+                    width="121"
+                    height="54"
+                    [alt]="logo.alt"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </a>
               }
             }
@@ -113,9 +127,14 @@
                   <isi-icon name="envelope" /><span>{{ contact.email }}</span>
                 </a>
               }
-              @if (contact.mobile) {
-                <a [href]="telHref(contact.mobile)">
-                  <isi-icon name="device-mobile" /><span>{{ contact.mobile }}</span>
+              @if (contact.whatsappLink) {
+                <a
+                  [href]="contact.whatsappLink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [attr.aria-label]="'WhatsApp ' + contact.mobile"
+                >
+                  <isi-icon name="whatsapp-logo" /><span>{{ contact.mobile }}</span>
                 </a>
               }
               @if (contact.footerAddress) {

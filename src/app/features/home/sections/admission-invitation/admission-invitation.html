@@ -18,7 +18,14 @@
     </div>
     <div class="photo" isiReveal="left">
       @if (section.image) {
-        <img [ngSrc]="section.image" [alt]="section.alt" fill />
+        <img
+          [ngSrc]="section.image"
+          [attr.srcset]="section.srcset"
+          sizes="(max-width: 760px) 100vw, 48vw"
+          fetchpriority="low"
+          [alt]="section.alt"
+          fill
+        />
       }
     </div>
   </section>

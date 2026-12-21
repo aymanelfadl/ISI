@@ -1,3 +1,4 @@
+import { sources, srcsets } from '@shared/images.generated';
 import { NgOptimizedImage } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -11,4 +12,6 @@ import { Icon } from '@shared/ui/icon/icon';
 })
 export class ErrorPage {
   protected readonly error = inject(ActivatedRoute).snapshot.data['error'];
+  protected readonly image = sources['assets/images/' + this.error.code + '.png'];
+  protected readonly srcset = srcsets[this.image];
 }

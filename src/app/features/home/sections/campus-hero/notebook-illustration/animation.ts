@@ -27,11 +27,16 @@ export function introduce(timeline: gsap.core.Timeline, notebook: Notebook) {
   pose(notebook, 0);
   flyIn(notebook, 0);
   notebook.spread(notebook.lastIndex);
+  let upcoming = notebook.lastIndex - 1;
   timeline.to(flight, {
     progress: 1,
     duration: 1.25,
     ease: 'none',
-    onUpdate: () => flyIn(notebook, flight.progress),
+    onUpdate() {
+      flyIn(notebook, flight.progress);
+      // Prepare one spread per frame before the pages fan back into view.
+      if (upcoming >= 0) notebook.prepare(upcoming--);
+    },
   });
   moveCover(timeline, notebook, 'open', 0.18);
 

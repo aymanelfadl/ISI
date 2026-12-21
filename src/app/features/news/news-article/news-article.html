@@ -1,7 +1,13 @@
 @let story = article();
 <a [routerLink]="['/actualites', story.slug]">
   <div class="photo">
-    <img [ngSrc]="story.image || fallbackImage" [alt]="story.image ? story.alt : ''" fill />
+    <img
+      [ngSrc]="story.image || fallbackImage"
+      [attr.srcset]="story.srcset"
+      sizes="(max-width: 760px) 90vw, 35vw"
+      [alt]="story.image ? story.alt : ''"
+      fill
+    />
     @if (scrapbook()) {
       <div class="story-overlay">
         <h3>{{ story.headline }}</h3>
