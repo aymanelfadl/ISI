@@ -2,7 +2,12 @@
   <isi-page-intro [heading]="page.heading">{{ page.intro }}</isi-page-intro>
 }
 @if (featured) {
-  <isi-feature-band class="reverse" [image]="feature!.image" [description]="feature!.alt">
+  <isi-feature-band
+    class="reverse"
+    [image]="feature!.image"
+    [srcset]="feature!.srcset"
+    [description]="feature!.alt"
+  >
     <isi-icon name="quotes" />
     <blockquote>« {{ featured.review }} »</blockquote>
     <strong>{{ featured.name }}</strong>

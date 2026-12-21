@@ -13,6 +13,6 @@ export class Icon {
   name = input.required<string>();
   iconUrl() {
     if (!/^[a-z0-9-]+$/.test(this.name())) return 'none';
-    return 'url("assets/icons/phosphor/' + this.name() + '-duotone.svg")';
+    return `var(--isi-${this.name()}, url("assets/icons/phosphor/${this.name()}-duotone.svg"))`;
   }
 }

@@ -1,5 +1,5 @@
 @if (site.sections['home.reviews']; as section) {
-  @if (testimonials.length) {
+  @if (testimonials().length) {
     <section aria-labelledby="alumni-heading">
       <div class="content">
         <div class="heading" isiReveal>
@@ -19,7 +19,7 @@
           </div>
         </div>
         <div class="testimonials" isiReveal aria-live="polite" aria-atomic="true">
-          @for (graduate of testimonials; track graduate.id; let index = $index) {
+          @for (graduate of testimonials(); track graduate.id; let index = $index) {
             <figure [attr.aria-hidden]="index !== activeIndex()">
               <blockquote>« {{ graduate.review }} »</blockquote>
               <figcaption>

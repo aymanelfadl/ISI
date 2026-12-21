@@ -1,10 +1,11 @@
-import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { PUBLIC_CONTENT, pageContentProvider } from '@shared/supabase/published';
 import { Component, inject } from '@angular/core';
 import { Icon } from '@shared/ui/icon/icon';
 import { PageIntro } from '@shared/ui/page-intro/page-intro';
 import { NextPage } from '@shared/ui/next-page/next-page';
 import { FeatureBand } from '@shared/ui/feature-band/feature-band';
 @Component({
+  providers: [pageContentProvider],
   imports: [Icon, PageIntro, NextPage, FeatureBand],
   templateUrl: './alumni.html',
   styleUrl: './alumni.css',

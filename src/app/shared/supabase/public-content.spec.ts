@@ -23,6 +23,13 @@ function fixture(tables: Record<string, object[]>, denied: string[] = []) {
         select() {
           return this;
         },
+        or() {
+          return this;
+        },
+        eq(field: string, value: unknown) {
+          this.data = this.data.filter((row) => Reflect.get(row, field) === value);
+          return this;
+        },
         order() {
           return this;
         },
@@ -120,7 +127,12 @@ it('restores the three GL modules for the two-track curriculum and respects publ
     { id: 'madrane', name: 'Pr. MADRANE NABIL' },
     { id: 'benabdellah', name: 'Pr. BENABDELLAH CHAOUNI SAMIA' },
   ];
-  const legacy = await publishedContent(fixture({ tracks, teachers }), true);
+  const db = fixture({ tracks, teachers });
+  const home = await publishedContent(db, 'home');
+  expect(home.failures.size).toBe(0);
+  expect(home.programme.semesterModules.s3.options.find((t) => t.key === 'gl')?.modules).toHaveLength(3);
+  const legacy = await publishedContent(db, 'enseignants');
+  expect(legacy.failures.size).toBe(0);
   const gl = legacy.programme.semesterModules.s3.options.find((track) => track.key === 'gl');
   expect(gl?.shortName).toBe('Génie Logiciel');
   const team = teachingTeam(gl?.modules ?? [], legacy.teachers);
@@ -148,10 +160,13 @@ it('restores the three GL modules for the two-track curriculum and respects publ
     line.mockRestore();
   }
   expect(gl?.modules).toHaveLength(3);
-  const updated = await publishedContent(fixture({
-    tracks: [...tracks, { code: 'gl', name: 'Génie Logiciel' }],
-    modules: [{ name: 'Architecture', semester_id: 3, track_code: 'gl' }],
-  }));
+  const updated = await publishedContent(
+    fixture({
+      tracks: [...tracks, { code: 'gl', name: 'Génie Logiciel' }],
+      modules: [{ name: 'Architecture', semester_id: 3, track_code: 'gl' }],
+    }),
+    'programme',
+  );
   const options = updated.programme.semesterModules.s3.options;
   expect(options).toHaveLength(3);
   expect(options.find((t) => t.key === 'gl')?.modules.map((m) => m.name)).toEqual(['Architecture']);

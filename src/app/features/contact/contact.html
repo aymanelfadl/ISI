@@ -42,7 +42,14 @@
     </div>
     @if (campus?.image; as image) {
       <div class="campus">
-        <img [ngSrc]="image" [alt]="campus?.alt || ''" fill priority />
+        <img
+          [ngSrc]="image"
+          [attr.srcset]="campus?.srcset"
+          sizes="(max-width: 760px) 100vw, 44vw"
+          [alt]="campus?.alt || ''"
+          fill
+          priority
+        />
       </div>
     }
   </section>

@@ -1,16 +1,29 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
+import { notebookResources } from './app/features/home/sections/campus-hero/notebook-illustration/resources';
 
-import { loadPublished, PUBLIC_CONTENT } from '@shared/supabase/published';
+import { pageRequest } from '@shared/supabase/scopes';
+import { PublishedPages, PUBLIC_CONTENT } from '@shared/supabase/published';
 
 const loader = document.getElementById('content-loader')!;
 const root = document.querySelector('app-root')!;
 
 async function start() {
-  const content = await loadPublished();
+  const pages = new PublishedPages();
+  const page = pageRequest(location.pathname);
+  const pending = pages.get(...page);
+  if (page[0] === 'home' && window.WebGL2RenderingContext) {
+    // This is optional. The notebook handles errors with its still illustration.
+    void notebookResources().catch(() => {});
+  }
+  const content = await pending;
   await bootstrapApplication(App, {
-    providers: [...appConfig.providers, { provide: PUBLIC_CONTENT, useValue: content }],
+    providers: [
+      ...appConfig.providers,
+      { provide: PublishedPages, useValue: pages },
+      { provide: PUBLIC_CONTENT, useValue: content },
+    ],
   });
 
   root.removeAttribute('inert');

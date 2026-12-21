@@ -38,15 +38,12 @@ export class SiteFooter {
   readonly directionsUrl = this.contact.itineraryLink || this.contact.googleMapsLink || '';
   readonly hasContact = Boolean(
     this.contact.email ||
-      this.contact.mobile ||
+      this.contact.whatsappLink ||
       this.contact.footerAddress ||
       this.directionsUrl,
   );
   readonly directionsLabel =
     this.site.sections['contact.campus']?.details?.['directions'] || 'Itinéraire';
-
-  readonly telHref = (value: string) =>
-    'tel:' + value.replaceAll(' ', '').replaceAll('-', '');
 
   readonly locationLine = [
     this.identity?.details?.['faculty'],

@@ -17,3 +17,7 @@
   text-transform: capitalize;
   text-decoration: underline;
 }
+
+.partner-placeholder {
+  min-height: 278px;
+}

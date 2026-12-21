@@ -1,6 +1,6 @@
 import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { NgOptimizedImage } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { ScrollReveal } from '@shared/directives/scroll-reveal';
 
 @Component({
@@ -12,5 +12,5 @@ import { ScrollReveal } from '@shared/directives/scroll-reveal';
 export class IndustryPartners {
   readonly site = inject(PUBLIC_CONTENT);
 
-  readonly partners = this.site.homePartners;
+  readonly partners = input(this.site.homePartners);
 }

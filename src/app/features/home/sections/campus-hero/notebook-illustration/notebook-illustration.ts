@@ -11,6 +11,7 @@ import {
 import { Icon } from '@shared/ui/icon/icon';
 import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import type { createScene } from './scene';
+import { notebookResources } from './resources';
 
 @Component({
   selector: 'isi-notebook-illustration',
@@ -55,19 +56,17 @@ export class NotebookIllustration {
       this.mode.set('still');
       return;
     }
-    const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
-    if (!context) {
-      this.mode.set('still');
-      return;
-    }
     try {
+      // Let the text and controls paint before allocating the WebGL context.
       const [{ createScene }] = await Promise.all([
-        import('./scene'),
-        document.fonts.load('400 72px "Aref Ruqaa"', 'الكندي'),
-        document.fonts.load('600 82px "Caveat Variable"'),
-        document.fonts.load('600 38px "Plus Jakarta Sans Variable"'),
+        notebookResources(),
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
       ]);
-      if (this.destroyRef.destroyed || context.isContextLost()) return;
+      if (this.destroyRef.destroyed) return;
+      const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
+      if (!context || context.isContextLost()) return this.showFallback();
       this.scene = createScene(canvas, context, this.content);
       this.mode.set('animating');
       this.scene.start(() => this.mode.set('closed'));

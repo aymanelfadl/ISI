@@ -1,9 +1,9 @@
 @if (site.sections['home.partners']; as section) {
-  @if (partners.length) {
+  @if (partners().length) {
     <section aria-labelledby="partners-heading">
       <h2 id="partners-heading" isiReveal>{{ section.heading }}</h2>
       <ul>
-        @for (partner of partners; track partner.id) {
+        @for (partner of partners(); track partner.id) {
           <li isiReveal [style.--reveal-delay]="$index * 100 + 'ms'">
             @if (partner.logo) {
               <img [ngSrc]="partner.logo" [alt]="partner.alt" fill />

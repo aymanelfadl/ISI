@@ -1,4 +1,4 @@
-import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { PUBLIC_CONTENT, pageContentProvider } from '@shared/supabase/published';
 import { Component, inject } from '@angular/core';
 import { NextPage } from '@shared/ui/next-page/next-page';
 
@@ -7,6 +7,7 @@ import { BookSpine } from './book-spine/book-spine';
 import { AlbumReader } from './album-reader/album-reader';
 
 @Component({
+  providers: [pageContentProvider],
   imports: [NextPage, Bookcase, BookSpine, AlbumReader],
   templateUrl: './promotions.html',
   styleUrl: './promotions.css',
