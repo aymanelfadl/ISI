@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
+import { notebookResources } from './app/features/home/sections/campus-hero/notebook-illustration/resources';
 
 import { pageRequest } from '@shared/supabase/scopes';
 import { PublishedPages, PUBLIC_CONTENT } from '@shared/supabase/published';
@@ -10,7 +11,13 @@ const root = document.querySelector('app-root')!;
 
 async function start() {
   const pages = new PublishedPages();
-  const content = await pages.get(...pageRequest(location.pathname));
+  const page = pageRequest(location.pathname);
+  const pending = pages.get(...page);
+  if (page[0] === 'home' && window.WebGL2RenderingContext) {
+    // This is optional. The notebook handles errors with its still illustration.
+    void notebookResources().catch(() => {});
+  }
+  const content = await pending;
   await bootstrapApplication(App, {
     providers: [
       ...appConfig.providers,

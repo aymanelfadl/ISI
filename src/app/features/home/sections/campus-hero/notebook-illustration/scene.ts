@@ -33,8 +33,17 @@ export function createScene(
   light.shadow.normalBias = 0.012;
   light.shadow.intensity = 0.56;
   light.shadow.radius = 5;
-  const draw = () => renderer.render(scene, camera);
-  const notebook = createNotebook(draw, content);
+  let pendingDraw = 0;
+  const draw = () => {
+    if (pendingDraw) cancelAnimationFrame(pendingDraw);
+    pendingDraw = 0;
+    renderer.render(scene, camera);
+  };
+  const timeline = gsap.timeline({ paused: true, onUpdate: draw });
+  const notebook = createNotebook(() => {
+    // Portraits can finish decoding together or during an animation frame.
+    if (!timeline.isActive() && !pendingDraw) pendingDraw = requestAnimationFrame(draw);
+  }, content);
   notebook.book.traverse((item) => {
     if (item instanceof Mesh) item.castShadow = item.receiveShadow = true;
   });
@@ -42,7 +51,6 @@ export function createScene(
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false;
-  const timeline = gsap.timeline({ paused: true, onUpdate: draw });
   function finish() {
     timeline.progress(1).pause();
   }
@@ -66,12 +74,19 @@ export function createScene(
   observer.observe(canvas);
   motion.addEventListener('change', finish);
   function size() {
-    renderer.setPixelRatio(Math.min(2.5, Math.max(1.5, devicePixelRatio)));
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    const ratio = Math.min(2.5, Math.max(1.5, devicePixelRatio));
+    const { clientWidth: width, clientHeight: height } = canvas;
+    if (
+      canvas.width === Math.floor(width * ratio) &&
+      canvas.height === Math.floor(height * ratio) &&
+      renderer.getPixelRatio() === ratio
+    )
+      return false;
+    renderer.setDrawingBufferSize(width, height, ratio);
+    return true;
   }
   const resize = new ResizeObserver(() => {
-    size();
-    draw();
+    if (size()) draw();
   });
   resize.observe(canvas);
 
@@ -94,6 +109,7 @@ export function createScene(
       moveCover(timeline, notebook, close ? 'front' : 'open');
       if (!close && !motion.matches) writeQuote(timeline, notebook, index);
       play();
+      if (!close) notebook.prepare(index + 1);
     },
     endReading(done: () => void) {
       resetTimeline();
@@ -105,11 +121,13 @@ export function createScene(
       turnPage(timeline, notebook, current, next, forward);
       if (!motion.matches) writeQuote(timeline, notebook, next);
       play();
+      notebook.prepare(next + (forward ? 1 : -1));
     },
     dispose() {
       observer.disconnect();
       resize.disconnect();
       motion.removeEventListener('change', finish);
+      if (pendingDraw) cancelAnimationFrame(pendingDraw);
       timeline.kill();
       notebook.dispose();
       scene.traverse((item) => {
