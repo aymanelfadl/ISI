@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Scope } from './scopes';
 import { signMedia, type Asset } from './media';
 
 interface Row {
@@ -24,31 +25,35 @@ interface Row {
   article_attachments: { position: number; asset: Asset }[];
 }
 
-export async function readArticles(db: SupabaseClient, sources?: Record<string, string>) {
-  const data: Row[] = [];
-  for (;;) {
-    const {
-      data: page,
-      error,
-      count,
-    } = await db
-      .from('articles')
-      .select(
-        `
-    *,
-    category:news_categories(name),cover:assets!articles_cover_id_fkey(id,path,name,alt_text),
-    article_attachments(position,asset:assets(id,path,name))
-   `,
-        { count: 'exact' },
-      )
-      .order('publish_at', { ascending: false })
-      .order('id')
-      .range(data.length, data.length + 499)
-      .returns<Row[]>();
-    if (error) throw error;
-    data.push(...page);
-    if (!page.length || data.length >= (count ?? Infinity)) break;
-  }
+const summary = `id,title,headline,icon,display_date,date_precision,position,home_position,
+  slug,state,homepage,publish_at,archive_at,category:news_categories(name),
+  cover:assets!articles_cover_id_fkey(id,path,name,alt_text)`;
+const full = `*,category:news_categories(name),cover:assets!articles_cover_id_fkey(id,path,name,alt_text),
+  article_attachments(position,asset:assets(id,path,name))`;
+
+// The editor needs full records. Public cards only need metadata. On the reader
+// route fetch the selected body and attachments alongside the ordered index.
+export async function readArticles(
+  db: SupabaseClient,
+  sources?: Record<string, string>,
+  scope?: Scope,
+  slug?: string,
+) {
+  const detail =
+    scope === 'article' && slug
+      ? db.from('articles').select(full).eq('slug', slug).maybeSingle<Row>()
+      : null;
+  const [index, selected] = await Promise.all([readIndex(db, scope), detail]);
+  if (selected?.error) throw selected.error;
+  if (scope === 'article' && !selected?.data) return [];
+  const data = index.map((row) => {
+    const story = selected?.data && row.id === selected.data.id ? selected.data : row;
+    return {
+      ...story,
+      article_attachments: story.article_attachments ?? [],
+      cover: scope === 'article' && row.slug !== slug ? null : story.cover,
+    };
+  });
   const url = await signMedia(
     db,
     data.flatMap((row) => [row.cover, ...row.article_attachments.map((a) => a.asset)]),
@@ -63,4 +68,22 @@ export async function readArticles(db: SupabaseClient, sources?: Record<string, 
       .sort((a, b) => a.position - b.position)
       .map(({ asset }) => ({ id: asset.id, name: asset.name, url: url(asset) })),
   }));
+}
+
+async function readIndex(db: SupabaseClient, scope?: Scope) {
+  const data: Row[] = [];
+  for (;;) {
+    const query = db
+      .from('articles')
+      .select(scope ? summary : full, { count: 'exact' })
+      .order('publish_at', { ascending: false })
+      .order('id')
+      .range(data.length, data.length + 499);
+    if (scope === 'feed') query.eq('homepage', true);
+    const { data: page, error, count } = await query.returns<Row[]>();
+    if (error) throw error;
+    data.push(...page);
+    if (!page.length || data.length >= (count ?? Infinity)) break;
+  }
+  return data;
 }

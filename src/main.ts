@@ -2,15 +2,21 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
 
-import { loadPublished, PUBLIC_CONTENT } from '@shared/supabase/published';
+import { pageRequest } from '@shared/supabase/scopes';
+import { PublishedPages, PUBLIC_CONTENT } from '@shared/supabase/published';
 
 const loader = document.getElementById('content-loader')!;
 const root = document.querySelector('app-root')!;
 
 async function start() {
-  const content = await loadPublished();
+  const pages = new PublishedPages();
+  const content = await pages.get(...pageRequest(location.pathname));
   await bootstrapApplication(App, {
-    providers: [...appConfig.providers, { provide: PUBLIC_CONTENT, useValue: content }],
+    providers: [
+      ...appConfig.providers,
+      { provide: PublishedPages, useValue: pages },
+      { provide: PUBLIC_CONTENT, useValue: content },
+    ],
   });
 
   root.removeAttribute('inert');

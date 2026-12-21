@@ -13,6 +13,7 @@ import {
 } from './editorial';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sources, srcsets } from '../images.generated';
+import { pageSources, type Scope } from './scopes';
 import { readArticles } from './articles';
 import { readRosters } from './rosters';
 import { signMedia, type Asset } from './media';
@@ -82,22 +83,11 @@ const imageRequired = [
   'contact.campus',
 ];
 
-export async function publishedContent(db: SupabaseClient, homeOnly = false) {
+export async function publishedContent(db: SupabaseClient, scope?: Scope, slug?: string) {
   // Keep independent sections available when one query fails.
   const failures = new Set<string>();
-  const homeSources = new Set([
-    'teachers',
-    'modules',
-    'semesters',
-    'tracks',
-    'site_pages',
-    'site_sections',
-    'site_links',
-    'notebook_entries',
-    'programme_items',
-  ]);
   async function isolate<T>(source: string, request: () => Promise<T[]>) {
-    if (homeOnly && !homeSources.has(source)) return [];
+    if (scope && !pageSources[scope].includes(source)) return [];
     try {
       return await request();
     } catch {
@@ -108,6 +98,19 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
   async function rows<T>(table: string, columns = '*', order = 'id', tie = 'id') {
     const query = db.from(table).select(columns).order(order);
     if (order !== tie) query.order(tie);
+    if (scope && table === 'site_sections') {
+      const section =
+        scope === 'enseignants'
+          ? 'programme'
+          : scope === 'article' || scope === 'actualites'
+            ? 'news'
+            : scope;
+      query.or('key.like.site.*,key.eq.contact.campus,key.like.' + section + '.*');
+    }
+    if (scope === 'home' && table === 'modules') query.eq('semester_id', 3);
+    if (scope === 'home' && table === 'teachers') query.eq('coordinator', true);
+    if (scope === 'feed' && table === 'employers') query.not('home_position', 'is', null);
+    if (scope === 'feed' && table === 'testimonials') query.eq('homepage', true);
     const { data, error } = await query.returns<T[]>();
     if (error) throw error;
     return data.filter((row) => (row as { published?: boolean }).published !== false);
@@ -131,26 +134,22 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
     programmeItems,
     lessons,
   ] = await Promise.all([
-    isolate('articles', () => readArticles(db, sources)),
+    isolate('articles', () => readArticles(db, sources, scope, slug)),
     isolate('promotions', () => readRosters(db)),
     isolate('teachers', () => rows<Teacher>('teachers')),
     isolate('modules', () => rows<Module>('modules', '*', 'position')),
-    isolate(
-      'admission_faq',
-      () => rows<{ question: string; answer: string; icon: string }>('admission_faq', '*', 'position'),
+    isolate('admission_faq', () =>
+      rows<{ question: string; answer: string; icon: string }>('admission_faq', '*', 'position'),
     ),
-    isolate(
-      'admission_items',
-      () => rows<{ section: string; label: string; icon: string }>('admission_items', '*', 'position'),
+    isolate('admission_items', () =>
+      rows<{ section: string; label: string; icon: string }>('admission_items', '*', 'position'),
     ),
     isolate('contact', () => rows<Contact>('contact')),
-    isolate(
-      'employers',
-      () => rows<Employer>('employers', '*,logo:assets(id,path,name,alt_text)', 'name'),
+    isolate('employers', () =>
+      rows<Employer>('employers', '*,logo:assets(id,path,name,alt_text)', 'name'),
     ),
-    isolate(
-      'testimonials',
-      () => rows<Review>(
+    isolate('testimonials', () =>
+      rows<Review>(
         'testimonials',
         '*,student:students(name,promotion:promotions(start_year)),company:employers(name)',
       ),
@@ -158,21 +157,21 @@ export async function publishedContent(db: SupabaseClient, homeOnly = false) {
     isolate('semesters', () => readSemesters(db)),
     isolate('tracks', () => readTracks(db)),
     isolate('site_pages', () => rows<Page>('site_pages', '*', 'key', 'key')),
-    isolate(
-      'site_sections',
-      () => rows<Section>('site_sections', '*,image:assets(id,path,name,alt_text)', 'key', 'key'),
+    isolate('site_sections', () =>
+      rows<Section>('site_sections', '*,image:assets(id,path,name,alt_text)', 'key', 'key'),
     ),
     isolate('site_links', () => rows<SiteLink>('site_links', '*', 'key', 'key')),
-    isolate(
-      'notebook_entries',
-      () => rows<NotebookEntry>(
+    isolate('notebook_entries', () =>
+      rows<NotebookEntry>(
         'notebook_entries',
         '*,portrait:assets(id,path,name,alt_text)',
         'position',
       ),
     ),
     isolate('programme_items', () => rows<ProgrammeItem>('programme_items', '*', 'position')),
-    isolate('module_lessons', () => rows<ModuleLesson>('module_lessons', '*', 'module_id', 'module_id')),
+    isolate('module_lessons', () =>
+      rows<ModuleLesson>('module_lessons', '*', 'module_id', 'module_id'),
+    ),
   ]);
   async function media(source: string, files: (Asset | null)[]) {
     try {

@@ -1,4 +1,4 @@
-import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { PUBLIC_CONTENT, pageContentProvider } from '@shared/supabase/published';
 import { Icon } from '@shared/ui/icon/icon';
 import { ModuleList } from './module-list/module-list';
 import { Component, inject } from '@angular/core';
@@ -6,6 +6,7 @@ import { Component, inject } from '@angular/core';
 import { PageIntro } from '@shared/ui/page-intro/page-intro';
 import { NextPage } from '@shared/ui/next-page/next-page';
 @Component({
+  providers: [pageContentProvider],
   imports: [Icon, PageIntro, NextPage, ModuleList],
   templateUrl: './programme.html',
   styleUrl: './programme.css',

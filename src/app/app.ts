@@ -8,7 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { PUBLIC_CONTENT } from '@shared/supabase/published';
+import { PUBLIC_CONTENT, PublishedPages } from '@shared/supabase/published';
 import { Router, RouterOutlet } from '@angular/router';
 import { SiteHeader } from './layout/site-header/site-header';
 import { SiteFooter } from './layout/site-footer/site-footer';
@@ -74,25 +74,28 @@ export class App {
     afterNextRender(() => {
       if (typeof IntersectionObserver === 'undefined') return;
       // Fractional layout pixels can put the page end just beyond the scroll limit.
-      const observer = new IntersectionObserver(
-        ([entry]) => this.atEnd.set(entry.isIntersecting),
-        { rootMargin: '0px 0px 1px' },
-      );
+      const observer = new IntersectionObserver(([entry]) => this.atEnd.set(entry.isIntersecting), {
+        rootMargin: '0px 0px 1px',
+      });
       observer.observe(this.pageEnd().nativeElement);
       destroyRef.onDestroy(() => observer.disconnect());
     });
   }
 
   private readonly router = inject(Router);
-  private readonly failures = inject(PUBLIC_CONTENT).failures;
+  private readonly initial = inject(PUBLIC_CONTENT);
+  private readonly pages = inject(PublishedPages, { optional: true });
   readonly unavailable = computed(() => {
     const path =
       this.router.lastSuccessfulNavigation()?.finalUrl?.root.children['primary']?.segments[0]
         ?.path ?? '';
+    const page = this.router.routerState.snapshot.root.firstChild?.data['content'] ?? this.initial;
+    const feed = !path && this.pages?.feedFailures();
     return Object.entries(notices)
       .filter(
         ([source, notice]) =>
-          this.failures.has(source) && (notice.pages.includes('*') || notice.pages.includes(path)),
+          (page.failures.has(source) || (feed && feed.has(source))) &&
+          (notice.pages.includes('*') || notice.pages.includes(path)),
       )
       .map(([, notice]) => notice.label)
       .join(', ');

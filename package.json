@@ -19,7 +19,8 @@
     "prewatch": "npm run prepare:site",
     "pretest": "npm run prepare:site",
     "pretest:admin": "npm run prepare:site",
-    "prepare:site": "npm run configure:supabase && node scripts/prepare-images.mjs"
+    "prepare:site": "npm run configure:supabase && node scripts/prepare-images.mjs",
+    "test:worker": "npm run prepare:site && vitest run worker.spec.mjs"
   },
   "private": true,
   "packageManager": "npm@12.1.0",
