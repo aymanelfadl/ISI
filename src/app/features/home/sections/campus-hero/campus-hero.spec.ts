@@ -2,6 +2,7 @@ import { PUBLIC_CONTENT } from '@shared/supabase/published';
 import { siteFixture } from '../../../../layout/navigation.fixture';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 import { CampusHero } from './campus-hero';
 
 it('affiche le diplôme et les liens avant le chargement du carnet', async () => {
@@ -49,6 +50,17 @@ it('affiche le diplôme et les liens avant le chargement du carnet', async () =>
   expect(hero.querySelector('a[href="/programme"]')?.textContent).toContain(
     'Explorer le programme',
   );
-  expect(hero.querySelector('a[href="/admission"]')?.textContent).toContain('Admission');
+  const brochure = hero.querySelector<HTMLButtonElement>('button.admission');
+  expect(brochure?.textContent).toContain('Brochure');
+  expect(brochure?.textContent).not.toContain('Admission');
+  expect(hero.querySelector('iframe')).toBeNull();
   expect(hero.querySelector('a[href="#parcours"]')?.textContent).toContain('Découvrir');
+
+  const dialog = hero.querySelector<HTMLDialogElement>('dialog')!;
+  dialog.showModal = vi.fn(() => dialog.setAttribute('open', ''));
+  brochure?.click();
+  fixture.detectChanges();
+  expect(dialog.showModal).toHaveBeenCalled();
+  expect(hero.querySelector('iframe')?.getAttribute('src')).toBe('/master-isi-3d.html');
+  expect(hero.querySelector('iframe')?.getAttribute('title')).toBe('Brochure Master ISI en 3D');
 });

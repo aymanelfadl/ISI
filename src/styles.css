@@ -25,7 +25,7 @@
 html {
   scroll-padding-top: var(--header-height);
 }
-html:has(isi-site-header.open, isi-album-reader dialog[open]) {
+html:has(isi-site-header.open, isi-album-reader dialog[open], dialog.brochure[open]) {
   overflow: hidden;
 }
 * {
