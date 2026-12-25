@@ -56,7 +56,6 @@ export class NewsStore {
           coverId: a.cover?.id,
           start: localTime(a.publish_at),
           end: localTime(a.archive_at),
-          date: '',
         })),
       );
       this.now.set(Date.now());

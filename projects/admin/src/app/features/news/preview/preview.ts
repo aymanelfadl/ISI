@@ -10,15 +10,7 @@ import { Article, dateLabel } from '../news';
 })
 export class Preview {
   readonly article = signal<Article | null>(null);
-  date(a: Article) {
-    if (!a.display_date) return dateLabel(a);
-    return new Date(a.display_date + 'T12:00:00Z').toLocaleDateString('fr-FR', {
-      day: a.date_precision === 'month' ? undefined : 'numeric',
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'UTC',
-    });
-  }
+  readonly date = dateLabel;
   readonly modal = viewChild.required<ElementRef<HTMLDialogElement>>('modal');
   open(item: Article) {
     this.article.set(item);
