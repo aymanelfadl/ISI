@@ -34,10 +34,16 @@
             {{ section.primary_label }} <isi-icon name="arrow-right" />
           </a>
         }
-        @if (section.secondary && section.secondary_label) {
-          <a class="action admission" [routerLink]="section.secondary">
-            {{ section.secondary_label }} <isi-icon name="arrow-right" />
-          </a>
+        @if (section.secondary) {
+          <button
+            type="button"
+            class="action admission"
+            aria-haspopup="dialog"
+            aria-controls="brochure-dialog"
+            (click)="openBrochure()"
+          >
+            Brochure <isi-icon name="arrow-up-right" />
+          </button>
         }
       </div>
     </div>
@@ -54,3 +60,21 @@
     }
   </section>
 }
+
+<dialog
+  id="brochure-dialog"
+  #brochure
+  class="brochure"
+  aria-label="Brochure Master ISI"
+  (close)="brochureOpen.set(false)"
+  (cancel)="brochureOpen.set(false)"
+  (click)="$event.target === $event.currentTarget && closeBrochure()"
+>
+  @if (brochureOpen()) {
+    <iframe src="/master-isi-3d.html" title="Brochure Master ISI en 3D" loading="eager"></iframe>
+  }
+  <p class="hint">Cliquez à gauche ou à droite pour tourner les pages</p>
+  <button type="button" class="close" aria-label="Fermer la brochure" (click)="closeBrochure()">
+    <isi-icon name="x" />
+  </button>
+</dialog>
