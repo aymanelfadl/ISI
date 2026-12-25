@@ -11,7 +11,7 @@
     @if (scrapbook()) {
       <div class="story-overlay">
         <h3>{{ story.headline }}</h3>
-        <time [attr.datetime]="story.month">{{ story.monthLabel }}</time>
+        <time [attr.datetime]="story.dateTime">{{ story.date }}</time>
       </div>
     }
   </div>
@@ -19,7 +19,7 @@
     <div class="metadata">
       <isi-icon [name]="story.icon" />
       <span>{{ story.category }}</span>
-      <time [attr.datetime]="story.month">{{ story.monthLabel }}</time>
+      <time [attr.datetime]="story.dateTime">{{ story.date }}</time>
     </div>
     <h3>
       <span>{{ story.headline }}</span>

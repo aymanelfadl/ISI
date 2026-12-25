@@ -1,3 +1,5 @@
+import { formatEventDate } from '@shared/supabase/articles';
+
 export type Status = 'Publiée' | 'Brouillon' | 'Programmée' | 'Archivée';
 export interface Article {
   id: string;
@@ -18,7 +20,6 @@ export interface Article {
   coverId?: string;
   attachments: (File | import('@shared/supabase/media').Attachment)[];
   lead: boolean;
-  date: string;
   start: string;
   end: string;
   state: 'draft' | 'published' | 'archived';
@@ -30,13 +31,14 @@ export function status(article: Article, now: number): Status {
   return article.start && Date.parse(article.start) > now ? 'Programmée' : 'Publiée';
 }
 export function dateLabel(article: Article) {
+  if (article.display_date) return formatEventDate(article.display_date, article.date_precision);
   return article.start
     ? new Date(article.start).toLocaleDateString('fr-FR', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
       })
-    : article.date;
+    : '';
 }
 export function blank(): Article {
   return {
@@ -49,7 +51,6 @@ export function blank(): Article {
     image: '',
     attachments: [],
     lead: false,
-    date: '',
     start: '',
     end: '',
     state: 'draft',

@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { Title } from '@angular/platform-browser';
 import { PUBLIC_CONTENT } from './published';
 import { routes } from '../../app.routes';
+import { NewsArticle } from '../../features/news/news-article/news-article';
 import { pageKeys } from './editorial';
 import { FacultyIntroduction } from '../../features/home/sections/faculty-introduction/faculty-introduction';
 import { Programme } from '../../features/programme/programme';
@@ -443,6 +444,40 @@ it('separates homepage ordering from directories and never converts a hidden stu
   expect(site.homeReviews.map((x) => x.name)).toEqual(['Approved', 'Visible']);
 });
 
+it('shows the full event day on both news cards and the article even before the event', async () => {
+  const site = await publishedContent(
+    fixture({
+      articles: [
+        {
+          slug: 'conference',
+          title: 'Conférence',
+          state: 'published',
+          category: { name: 'Événement' },
+          publish_at: '2024-01-01T00:00:00Z',
+          display_date: '2099-05-17',
+          date_precision: 'day',
+          article_attachments: [],
+          homepage: true,
+        },
+      ],
+    }),
+  );
+  TestBed.configureTestingModule({
+    providers: [provideRouter(routes), { provide: PUBLIC_CONTENT, useValue: site }],
+  });
+  const card = TestBed.createComponent(NewsArticle);
+  for (const scrapbook of [false, true]) {
+    card.componentRef.setInput('article', scrapbook ? site.news[0] : site.homeNews[0]);
+    card.componentRef.setInput('scrapbook', scrapbook);
+    card.detectChanges();
+    const time = card.nativeElement.querySelector('time');
+    expect(time.textContent).toBe('17 mai 2099');
+    expect(time.dateTime).toBe('2099-05-17');
+  }
+  const router = await RouterTestingHarness.create('/actualites/conference');
+  expect(router.routeNativeElement?.textContent).toContain('17 mai 2099');
+});
+
 it('uses only visible stories for ordering and keeps month precision independent of publication', async () => {
   const story = {
     state: 'published',
@@ -472,12 +507,13 @@ it('uses only visible stories for ordering and keeps month precision independent
     }),
   );
   expect(site.news.map((x) => x.id)).toEqual(['b', 'a']);
+  expect(site.news[0]).toMatchObject({ date: '1 janvier 2024', dateTime: '2024-01-01' });
   expect(site.homeNews.map((x) => x.id)).toEqual(['a', 'b']);
   expect(site.homeNews[0]).toMatchObject({
     headline: 'Court',
     title: 'Long',
     date: 'mai 2023',
-    month: '2023-05',
+    dateTime: '2023-05',
   });
 });
 

@@ -196,12 +196,6 @@ export class NewsEditor {
         this.error.set('Choisissez une fin après la publication et après maintenant.');
         return;
       }
-      if (!a.start && (!a.date || this.original.state !== 'published'))
-        a.date = new Date().toLocaleDateString('fr-FR', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        });
     }
     if (
       draft &&

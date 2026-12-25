@@ -19,7 +19,7 @@ article > p {
 }
 
 img {
-  @apply object-cover;
+  @apply object-contain;
 }
 
 .body {

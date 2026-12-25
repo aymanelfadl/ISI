@@ -14,7 +14,7 @@ import {
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sources, srcsets } from '../images.generated';
 import { pageSources, type Scope } from './scopes';
-import { readArticles } from './articles';
+import { formatEventDate, readArticles } from './articles';
 import { readRosters } from './rosters';
 import { signMedia, type Asset } from './media';
 import { admissionKeys, readSemesters, readTracks } from './curriculum';
@@ -382,24 +382,15 @@ export async function publishedContent(db: SupabaseClient, scope?: Scope, slug?:
     )
     .sort((a, b) => Date.parse(b.publish_at) - Date.parse(a.publish_at) || position(a, b))
     .map((a) => {
-      const date = new Date(a.display_date ? a.display_date + 'T12:00:00Z' : a.publish_at);
-      const monthLabel = date.toLocaleDateString('fr-FR', {
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'UTC',
-      });
+      const day = a.display_date || new Date(a.publish_at).toISOString().slice(0, 10);
       return {
         ...a,
         headline: a.headline || a.title,
         icon: a.icon || 'newspaper',
         srcset: srcsets[a.image],
         alt: a.cover?.alt_text ?? '',
-        month: (a.display_date || a.publish_at).slice(0, 7),
-        monthLabel,
-        date:
-          a.date_precision === 'month'
-            ? monthLabel
-            : date.toLocaleDateString('fr-FR', { timeZone: 'UTC' }),
+        dateTime: a.date_precision === 'month' ? day.slice(0, 7) : day,
+        date: formatEventDate(day, a.date_precision),
       };
     });
   const c = contacts[0];

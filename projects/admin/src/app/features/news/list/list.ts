@@ -61,7 +61,6 @@ export class NewsList {
           title: 'Copie · ' + a.title,
           state: 'draft',
           lead: false,
-          date: '',
           start: '',
           end: '',
         },

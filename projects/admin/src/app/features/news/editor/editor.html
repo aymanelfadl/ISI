@@ -164,6 +164,23 @@
           </select></label
         >
         <label>Auteur *<input required formControlName="author" dir="auto" /></label>
+        @if (store.extended()) {
+          <label>
+            Date de l’événement
+            <input type="date" formControlName="display_date" aria-describedby="event-date-help" />
+          </label>
+          <p id="event-date-help">
+            Cette date s’affiche sur le site. Si vous la laissez vide, le site affiche la date de
+            publication.
+          </p>
+          <label
+            >Format de la date<select formControlName="date_precision">
+              <option [ngValue]="null">Automatique</option>
+              <option value="month">Mois et année</option>
+              <option value="day">Jour, mois et année</option>
+            </select></label
+          >
+        }
         <label class="check"
           ><input
             type="checkbox"
@@ -198,14 +215,6 @@
               @for (icon of icons; track icon) {
                 <option [value]="icon">{{ icon }}</option>
               }
-            </select></label
-          >
-          <label>Date affichée<input type="date" formControlName="display_date" /></label>
-          <label
-            >Précision<select formControlName="date_precision">
-              <option [ngValue]="null">Automatique</option>
-              <option value="month">Mois et année</option>
-              <option value="day">Jour, mois et année</option>
             </select></label
           >
           <label

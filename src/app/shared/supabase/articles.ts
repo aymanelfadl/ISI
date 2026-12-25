@@ -2,6 +2,16 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Scope } from './scopes';
 import { signMedia, type Asset } from './media';
 
+export function formatEventDate(day: string, precision?: string | null) {
+  // The editor stores a calendar date, independent of the visitor's time zone.
+  return new Date(day).toLocaleDateString('fr-FR', {
+    day: precision === 'month' ? undefined : 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 interface Row {
   id: string;
   title: string;
